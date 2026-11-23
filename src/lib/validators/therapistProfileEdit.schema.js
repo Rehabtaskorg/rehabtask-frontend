@@ -75,9 +75,10 @@ export const clinicalBackgroundSchema = z.object({
         )
         .transform((val) => (val == null || val === "" ? null : Number(val))),
 
-    emr: z.string().trim().max(100, "EMR system must be 100 characters or less").optional(),
-
-    emrOther: z.string().trim().max(100, "EMR system must be 100 characters or less").optional(),
+    emr: z
+        .array(z.string().trim().min(1).max(100, "Each EMR system must be 100 characters or less"))
+        .max(5, "You can list up to 5 EMR systems")
+        .optional(),
 });
 
 const allowedAttributes = (options, label) =>

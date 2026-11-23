@@ -7,16 +7,19 @@ import { Drawer, DRAWER_SIZES } from "@/components/ui/Drawer";
 import Input from "@/components/ui/Input";
 import Button from "@/components/ui/Button";
 import Alert from "@/components/ui/Alert";
-import { EmrSelect } from "@/components/ui/EmrSelect";
+import { MultiSelectTagPicker } from "@/components/ui/MultiSelectTagPicker";
+import { useRequestOptions } from "@/hooks/useRequestOptions";
 import { useUpdateProfile } from "@/hooks/useTherapistProfile";
 import { clinicalBackgroundSchema } from "@/lib/validators/therapistProfileEdit.schema";
 import { pickChangedFields } from "@/lib/validators/pickChangedFields";
 
-const FIELDS = ["yearsInHomeHealth", "emr", "emrOther"];
+const FIELDS = ["yearsInHomeHealth", "emr"];
 
 export function ClinicalBackgroundDrawer({ isOpen, onClose, profile, onSuccess }) {
     const [alert, setAlert] = useState(null);
     const updateProfile = useUpdateProfile();
+    const { data: emrOptionData = [] } = useRequestOptions("emr");
+    const emrOptions = emrOptionData.map((option) => option.value);
 
     const {
         register,
@@ -30,8 +33,7 @@ export function ClinicalBackgroundDrawer({ isOpen, onClose, profile, onSuccess }
         reValidateMode: "onChange",
         defaultValues: {
             yearsInHomeHealth: profile?.yearsInHomeHealth ?? "",
-            emr: profile?.emr ?? "",
-            emrOther: profile?.emrOther ?? "",
+            emr: profile?.emr ?? [],
         },
     });
 
@@ -108,17 +110,29 @@ export function ClinicalBackgroundDrawer({ isOpen, onClose, profile, onSuccess }
                     {...register("yearsInHomeHealth")}
                 />
 
-                <EmrSelect
-                    value={watch("emr")}
-                    otherValue={watch("emrOther")}
-                    onChange={(emr) => setValue("emr", emr, { shouldDirty: true })}
-                    onOtherChange={(emrOther) => setValue("emrOther", emrOther, { shouldDirty: true })}
-                    label="EMR System"
-                    helperText="Shown on your public profile. You can change this at any time."
-                    labelClassName="block text-sm font-medium text-text-main mb-1.5"
-                    selectClassName="w-full rounded-xl border border-border-light px-4 py-2.5 text-sm text-text-main outline-none focus:border-primary"
-                    inputClassName="w-full rounded-xl border border-border-light px-4 py-2.5 text-sm text-text-main outline-none focus:border-primary"
-                />
+                <div>
+                    <label className="mb-1.5 block text-sm font-medium text-text-main">
+                        EMR Systems
+                    </label>
+                    <MultiSelectTagPicker
+                        options={emrOptions}
+                        selected={watch("emr") ?? []}
+                        onAdd={(value) =>
+                            setValue("emr", [...(watch("emr") ?? []), value], { shouldDirty: true })
+                        }
+                        onRemove={(value) =>
+                            setValue("emr", (watch("emr") ?? []).filter((v) => v !== value), { shouldDirty: true })
+                        }
+                        placeholder="Select an EMR system..."
+                        customPlaceholder="Add another EMR system..."
+                        allowCustom
+                        maxItems={5}
+                        error={errors.emr?.message}
+                    />
+                    <p className="mt-1.5 text-xs text-text-muted">
+                        Shown on your public profile. You can list the systems you work in, or add your own.
+                    </p>
+                </div>
             </form>
         </Drawer>
     );

@@ -149,9 +149,10 @@ export const professionalProfileSchema = z.object({
         .optional()
         .or(z.literal("")),
 
-    emr: z.string().trim().max(100, "EMR system must be 100 characters or less").optional(),
-
-    emrOther: z.string().trim().max(100, "EMR system must be 100 characters or less").optional(),
+    emr: z
+        .array(z.string().trim().min(1).max(100, "Each EMR system must be 100 characters or less"))
+        .max(5, "You can list up to 5 EMR systems")
+        .optional(),
 
     profilePhotoUrl: z
         .string()
