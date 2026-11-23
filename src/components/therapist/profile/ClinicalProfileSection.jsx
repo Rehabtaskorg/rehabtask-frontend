@@ -1,6 +1,7 @@
 "use client";
 
-import { MdVerified, MdScience, MdGroups, MdAttachMoney, MdBarChart, MdStar } from "react-icons/md";
+import { MdVerified, MdScience, MdGroups, MdAttachMoney, MdBarChart, MdStar, MdEdit } from "react-icons/md";
+import Button from "@/components/ui/Button";
 import { formatShortDate } from "@/utils/dates";
 
 /**
@@ -39,11 +40,14 @@ const DetailRow = ({ label, children }) => (
  * @param {React.ReactNode} icon
  * @param {React.ReactNode} children
  */
-const SectionCard = ({ label, icon, children }) => (
+const SectionCard = ({ label, icon, action, children }) => (
     <div className="bg-card-light border border-border-light rounded-xl shadow-sm p-6">
-        <div className="flex items-center gap-3 mb-5">
-            <div className="p-2 bg-primary/10 rounded-lg">{icon}</div>
-            <h3 className="text-lg font-bold text-text-main">{label}</h3>
+        <div className="mb-5 flex items-start justify-between gap-4">
+            <div className="flex items-center gap-3">
+                <div className="p-2 bg-primary/10 rounded-lg">{icon}</div>
+                <h3 className="text-lg font-bold text-text-main">{label}</h3>
+            </div>
+            {action}
         </div>
         {children}
     </div>
@@ -53,15 +57,29 @@ const SectionCard = ({ label, icon, children }) => (
  * Displays all new Phase-5 profile fields: clinical skills, clinical background,
  * expanded rates, availability extras, and HIPAA compliance status.
  *
- * @param {{ profile: object }} props
+ * @param {Object} props
+ * @param {Object} props.profile - Therapist profile.
+ * @param {boolean} [props.isOnboardingComplete] - Whether onboarding has been submitted.
+ * @param {() => void} [props.onEdit] - Opens the clinical profile editor. When omitted, no edit button is shown.
  */
-export function ClinicalProfileSection({ profile }) {
+export function ClinicalProfileSection({ profile, isOnboardingComplete, onEdit }) {
     const hasRates =
         profile?.evaluationRate != null || profile?.travelFee != null;
 
+    const editButton = onEdit ? (
+        <Button variant="outline" size="sm" onClick={onEdit} disabled={!isOnboardingComplete}>
+            <MdEdit className="text-base" />
+            Edit
+        </Button>
+    ) : null;
+
     return (
         <div className="space-y-6">
-            <SectionCard label="Clinical Skills" icon={<MdScience className="text-primary text-xl" />}>
+            <SectionCard
+                label="Clinical Skills"
+                icon={<MdScience className="text-primary text-xl" />}
+                action={editButton}
+            >
                 <div className="space-y-4">
                     <DetailRow label="Specialties">
                         <BadgeList items={profile?.specialties} emptyText="Not specified" />
@@ -75,7 +93,11 @@ export function ClinicalProfileSection({ profile }) {
                 </div>
             </SectionCard>
 
-            <SectionCard label="Clinical Background" icon={<MdGroups className="text-primary text-xl" />}>
+            <SectionCard
+                label="Clinical Background"
+                icon={<MdGroups className="text-primary text-xl" />}
+                action={editButton}
+            >
                 <div className="space-y-4">
                     <DetailRow label="Past Clinical Settings">
                         <BadgeList items={profile?.pastSettings} emptyText="Not specified" />
