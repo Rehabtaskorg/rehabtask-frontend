@@ -6,8 +6,7 @@ import { InfoRow } from "./InfoRow";
 
 export function ClinicalBackgroundCard({ profile, isOnboardingComplete, onEdit }) {
     const years = profile?.yearsInHomeHealth;
-    const emrValue =
-        (profile?.emr === "Other" ? profile?.emrOther : profile?.emr) || "Not set";
+    const emrSystems = Array.isArray(profile?.emr) ? profile.emr : [];
 
     return (
         <div className="rounded-xl border border-border-light bg-card-light p-6 shadow-sm">
@@ -40,7 +39,23 @@ export function ClinicalBackgroundCard({ profile, isOnboardingComplete, onEdit }
                     label="Years in Home Health"
                     value={years != null ? `${years} ${years === 1 ? "year" : "years"}` : "Not set"}
                 />
-                <InfoRow label="EMR System" value={emrValue} />
+                <div>
+                    <p className="text-sm text-text-muted">EMR Systems</p>
+                    {emrSystems.length > 0 ? (
+                        <div className="mt-1.5 flex flex-wrap gap-2">
+                            {emrSystems.map((value) => (
+                                <span
+                                    key={value}
+                                    className="inline-flex items-center rounded-full bg-primary/10 px-3 py-1 text-sm font-semibold text-primary"
+                                >
+                                    {value}
+                                </span>
+                            ))}
+                        </div>
+                    ) : (
+                        <p className="mt-1 text-base font-medium text-text-main">Not set</p>
+                    )}
+                </div>
             </div>
         </div>
     );

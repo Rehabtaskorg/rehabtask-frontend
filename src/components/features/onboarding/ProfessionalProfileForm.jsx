@@ -8,8 +8,8 @@ import { useAnalytics } from "@/hooks/useAnalytics";
 import { useOnboardingDataSync } from "@/hooks/useOnboardingDataSync";
 import useOnboardingStore from "@/stores/onboardingStore";
 import OnboardingProgressBar from "@/components/therapist/OnboardingProgressBar";
-import { EmrSelect } from "@/components/ui/EmrSelect";
 import { MultiSelectTagPicker } from "@/components/ui/MultiSelectTagPicker";
+import { useRequestOptions } from "@/hooks/useRequestOptions";
 import { professionalProfileSchema } from "@/lib/validators/onboarding.schema";
 import {
     THERAPIST_SPECIALTIES,
@@ -44,6 +44,9 @@ export function ProfessionalProfileForm() {
     const [certifications, setCertifications] = useState(professionalProfile.certifications ?? []);
     const [pastSettings, setPastSettings] = useState(professionalProfile.pastSettings ?? []);
     const [populationExperience, setPopulationExperience] = useState(professionalProfile.populationExperience ?? []);
+    const [emrSystems, setEmrSystems] = useState(professionalProfile.emr ?? []);
+    const { data: emrOptionData = [] } = useRequestOptions("emr");
+    const emrOptions = emrOptionData.map((option) => option.value);
 
     const { register, handleSubmit, formState: { errors }, setValue, reset, watch } = useForm({
         resolver: zodResolver(professionalProfileSchema),
@@ -52,8 +55,6 @@ export function ProfessionalProfileForm() {
             primaryLicenseType: professionalProfile.primaryLicenseType || "",
             yearsInHomeHealth: professionalProfile.yearsInHomeHealth?.toString() || "",
             professionalSummary: professionalProfile.professionalSummary || "",
-            emr: professionalProfile.emr || "",
-            emrOther: professionalProfile.emrOther || "",
             profilePhotoUrl: professionalProfile.profilePhotoUrl || null,
             specialties: [],
             languages: [],
@@ -80,8 +81,6 @@ export function ProfessionalProfileForm() {
                 primaryLicenseType: p.primaryLicenseType || "",
                 yearsInHomeHealth: p.yearsInHomeHealth?.toString() || "",
                 professionalSummary: p.professionalSummary || "",
-                emr: p.emr || "",
-                emrOther: p.emrOther || "",
                 profilePhotoUrl: p.profilePhotoUrl || null,
                 specialties: [],
                 languages: [],
@@ -95,6 +94,7 @@ export function ProfessionalProfileForm() {
             setCertifications(p.certifications ?? []);
             setPastSettings(p.pastSettings ?? []);
             setPopulationExperience(p.populationExperience ?? []);
+            setEmrSystems(p.emr ?? []);
         });
         // eslint-disable-next-line react-hooks/exhaustive-deps
     }, []);
@@ -142,8 +142,7 @@ export function ProfessionalProfileForm() {
                 populationExperience,
                 yearsInHomeHealth: data.yearsInHomeHealth ? Number(data.yearsInHomeHealth) : null,
                 professionalSummary: data.professionalSummary,
-                emr: data.emr || null,
-                emrOther: data.emr === "Other" ? data.emrOther : null,
+                emr: emrSystems,
                 profilePhotoUrl: data.profilePhotoUrl,
             };
 
@@ -276,21 +275,20 @@ export function ProfessionalProfileForm() {
                                 {errors.yearsInHomeHealth && <p className="text-red-500 text-sm">{errors.yearsInHomeHealth.message}</p>}
                             </div>
 
-                            <div className="md:w-1/2">
-                                <EmrSelect
-                                    value={watch("emr")}
-                                    otherValue={watch("emrOther")}
-                                    onChange={(emr) => setValue("emr", emr)}
-                                    onOtherChange={(emrOther) => setValue("emrOther", emrOther)}
-                                    label={
-                                        <>
-                                            EMR System{" "}
-                                            <span className="text-text-muted font-normal text-sm">(optional)</span>
-                                        </>
-                                    }
-                                    labelClassName="text-text-main text-base font-semibold"
-                                    selectClassName="w-full px-4 py-3 rounded-lg border border-border-light bg-input-light text-text-main focus:ring-2 focus:ring-primary focus:border-transparent transition-all outline-none appearance-none mt-2"
-                                    inputClassName="w-full px-4 py-3 rounded-lg border border-border-light bg-input-light text-text-main focus:ring-2 focus:ring-primary focus:border-transparent transition-all outline-none"
+                            <div className="flex flex-col gap-2">
+                                <label className="text-text-main text-base font-semibold">
+                                    EMR Systems{" "}
+                                    <span className="text-text-muted font-normal text-sm">(optional, multi-select)</span>
+                                </label>
+                                <MultiSelectTagPicker
+                                    options={emrOptions}
+                                    selected={emrSystems}
+                                    onAdd={(v) => setEmrSystems((p) => [...p, v])}
+                                    onRemove={(v) => setEmrSystems((p) => p.filter((x) => x !== v))}
+                                    placeholder="Select an EMR system..."
+                                    customPlaceholder="Add another EMR system..."
+                                    allowCustom
+                                    maxItems={5}
                                 />
                             </div>
 
