@@ -35,7 +35,7 @@ function OAuthOnboardingContent() {
             role: "",
             fullName: "",
             phone: "",
-            smsOptIn: false,
+            smsOptIn: true,
             customerType: "",
             agencyName: "",
         }

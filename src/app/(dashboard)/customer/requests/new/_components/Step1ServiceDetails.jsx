@@ -8,9 +8,9 @@ import { localDateStr, isDateTodayOrLater } from "@/utils/dates";
 
 const SERVICE_TYPES = [
     { value: "", label: "Select a service type..." },
-    { value: "Physical Therapy", label: "Physical Therapy" },
-    { value: "Occupational Therapy", label: "Occupational Therapy" },
-    { value: "Speech Language Pathology (SLP)", label: "Speech Language Pathology (SLP)" },
+    { value: "Physical Therapy", label: "PT — Physical Therapy" },
+    { value: "Occupational Therapy", label: "OT — Occupational Therapy" },
+    { value: "Speech Language Pathology (SLP)", label: "SLP — Speech Language Pathology" },
 ];
 
 const INPUT_CLASS =
@@ -91,25 +91,6 @@ export default function Step1ServiceDetails() {
                 )}
             </div>
 
-            {/* Description */}
-            <div>
-                <label className={LABEL_CLASS}>
-                    Description <span className="text-red-500">*</span>
-                </label>
-                <textarea
-                    rows={4}
-                    value={step1.description}
-                    onChange={(e) => setStep1({ description: e.target.value })}
-                    placeholder="Please provide details about your condition, any recent surgeries, or specific goals for therapy..."
-                    className={`${INPUT_CLASS} resize-none`}
-                />
-                {step1.description.length > 0 && step1.description.trim().length < 10 && (
-                    <p className="text-xs text-red-500 mt-1">
-                        Please provide at least 10 characters
-                    </p>
-                )}
-            </div>
-
             {/* Date + Time */}
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div>
@@ -178,9 +159,6 @@ export default function Step1ServiceDetails() {
                             </p>
                         </div>
                     )}
-                    <p className="text-xs text-text-muted  mt-1">
-                        From the doctor&apos;s referral order. Leave blank for single-visit requests.
-                    </p>
                 </div>
             )}
 
@@ -248,17 +226,22 @@ export default function Step1ServiceDetails() {
             {/* Special Instructions */}
             <div>
                 <label htmlFor="special-instructions" className={LABEL_CLASS}>
-                    Special Instructions (optional)
+                    Special Instructions <span className="text-red-500">*</span>
                 </label>
                 <textarea
                     id="special-instructions"
-                    rows={3}
+                    rows={4}
                     maxLength={1000}
                     value={step1.specialInstructions}
                     onChange={(e) => setStep1({ specialInstructions: e.target.value })}
-                    placeholder="e.g. EVV IN KINNSER"
+                    placeholder="Include scheduling details, EMR notes, access instructions, or other information therapists need before the visit."
                     className={`${INPUT_CLASS} resize-none`}
                 />
+                {step1.specialInstructions.length > 0 && step1.specialInstructions.trim().length < 10 && (
+                    <p className="text-xs text-red-500 mt-1">
+                        Please provide at least 10 characters
+                    </p>
+                )}
             </div>
         </div>
     );

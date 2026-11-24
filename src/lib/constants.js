@@ -69,6 +69,28 @@ export const DISCIPLINE_PILLS = Object.freeze([
 ]);
 
 /**
+ * Short credential title for a license type (e.g. "Physical Therapist" → "PT").
+ * @param {string|null|undefined} licenseType
+ * @returns {string|null}
+ */
+export function getTherapistTitleAcronym(licenseType) {
+    if (!licenseType) return null;
+    return LICENSE_TYPE_TO_DISCIPLINE[licenseType] ?? null;
+}
+
+/**
+ * Display name with credential title, e.g. "Sarah Chen, PT".
+ * @param {string|null|undefined} fullName
+ * @param {string|null|undefined} licenseType
+ * @returns {string}
+ */
+export function formatTherapistDisplayName(fullName, licenseType) {
+    const name = (fullName || "").trim() || "Therapist";
+    const acronym = getTherapistTitleAcronym(licenseType);
+    return acronym ? `${name}, ${acronym}` : name;
+}
+
+/**
  * Maps a license type string (as stored in the DB) to its matching DISCIPLINE_PILLS key.
  * Checks single-type pills first so "Physical Therapist Assistant" resolves to "pta", not "pt".
  * @param {string} licenseType

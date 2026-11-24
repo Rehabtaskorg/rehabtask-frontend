@@ -173,7 +173,7 @@ export default function NewRequestForm({ editId, directTo }) {
         try {
             const payload = {
                 serviceType: step1.serviceType,
-                description: step1.description,
+                description: step1.specialInstructions.trim(),
                 preferredDate: getPreferredDateISO(),
                 location: step2.address,
                 latitude: step2.latitude,

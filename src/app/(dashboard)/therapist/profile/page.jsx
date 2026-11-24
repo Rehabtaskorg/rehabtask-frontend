@@ -100,9 +100,16 @@ function TherapistProfileContent() {
                 />
                 <div>
                     <h1 className="text-2xl font-bold text-text-main ">
-                        {profile.fullName || "My Profile"}
+                        {profile.fullName
+                            ? `${profile.fullName}${profile.primaryLicenseType ? `, ${({ "Physical Therapist": "PT", "Physical Therapist Assistant": "PTA", "Occupational Therapist": "OT", "Occupational Therapist Assistant": "COTA", "Speech-Language Pathologist": "SLP" }[profile.primaryLicenseType] || "")}` : ""}`.replace(/, $/, "")
+                            : "My Profile"}
                     </h1>
                     <div className="flex items-center gap-3 mt-1 flex-wrap">
+                        {profile.primaryLicenseType && (
+                            <span className="text-sm text-primary font-medium">
+                                {profile.primaryLicenseType}
+                            </span>
+                        )}
                         {profile.specialization && (
                             <span className="text-sm text-text-muted">
                                 {profile.specialization}

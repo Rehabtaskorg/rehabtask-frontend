@@ -19,7 +19,7 @@ import { useMessageGuard } from "@/hooks/useMessageGuard";
 import { useAnalytics } from "@/hooks/useAnalytics";
 import { MessageGateModal } from "@/components/ui/MessageGateModal";
 import { UserText } from "@/components/ui/UserText";
-import { LICENSE_TYPE_TO_DISCIPLINE } from "@/lib/constants";
+import { formatTherapistDisplayName, getTherapistTitleAcronym } from "@/lib/constants";
 
 const GOOGLE_MAPS_API_KEY = process.env.NEXT_PUBLIC_GOOGLE_MAPS_API_KEY;
 
@@ -100,7 +100,7 @@ export default function TherapistProfilePage() {
                     </button>
                     <MdChevronRight className="text-text-muted " />
                     <span className="text-text-main  font-medium truncate">
-                        {therapist.fullName}
+                        {formatTherapistDisplayName(therapist.fullName, therapist.primaryLicenseType)}
                     </span>
                 </nav>
 
@@ -119,15 +119,10 @@ export default function TherapistProfilePage() {
                         {/* Info */}
                         <div className="flex-1 min-w-0">
                             {/* Name + badges */}
-                            <div className="flex items-center flex-wrap gap-2 mb-2">
+                            <div className="flex items-center flex-wrap gap-2 mb-1">
                                 <h1 className="text-2xl font-bold text-text-main ">
-                                    {therapist.fullName}
+                                    {formatTherapistDisplayName(therapist.fullName, therapist.primaryLicenseType)}
                                 </h1>
-                                {therapist.primaryLicenseType && (
-                                    <span className="bg-sky-100  text-sky-700  text-xs font-bold px-2.5 py-0.5 rounded-full uppercase">
-                                        {LICENSE_TYPE_TO_DISCIPLINE[therapist.primaryLicenseType] ?? therapist.primaryLicenseType}
-                                    </span>
-                                )}
                                 <span className="inline-flex items-center gap-0.5 bg-emerald-100  text-emerald-700  text-xs font-bold px-2.5 py-0.5 rounded-full">
                                     <MdVerified className="text-sm" />
                                     Approved
@@ -145,6 +140,10 @@ export default function TherapistProfilePage() {
                                     </span>
                                 )}
                             </div>
+
+                            {therapist.primaryLicenseType && (
+                                <p className="text-primary font-medium mb-2">{therapist.primaryLicenseType}</p>
+                            )}
 
                             {/* Info line */}
                             <div className="flex flex-wrap items-center gap-4 text-sm text-text-muted  mb-3">
@@ -462,10 +461,10 @@ export default function TherapistProfilePage() {
                         />
                         <div className="min-w-0">
                             <p className="text-sm font-bold text-text-main  truncate">
-                                {therapist.fullName}
+                                {formatTherapistDisplayName(therapist.fullName, therapist.primaryLicenseType)}
                             </p>
                             <p className="text-xs text-text-muted  truncate">
-                                {LICENSE_TYPE_TO_DISCIPLINE[therapist.primaryLicenseType] ?? therapist.primaryLicenseType}
+                                {therapist.primaryLicenseType || getTherapistTitleAcronym(therapist.primaryLicenseType) || "Therapist"}
                             </p>
                         </div>
                     </div>
