@@ -20,7 +20,7 @@ export const PHOTO_ONLY_ACCEPTED_TYPES = {
  * @param {{
  *   label: string,
  *   required?: boolean,
- *   helperText?: string,
+ *   helperText?: import('react').ReactNode,
  *   document?: { fileName: string } | null,
  *   uploading?: boolean,
  *   disabled?: boolean,
