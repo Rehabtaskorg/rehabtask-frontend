@@ -1,12 +1,5 @@
 import { z } from "zod";
 import { US_STATES } from "../constants/credentials";
-import {
-    THERAPIST_SPECIALTIES,
-    THERAPIST_LANGUAGES,
-    THERAPIST_CERTIFICATIONS,
-    THERAPIST_PAST_SETTINGS,
-    THERAPIST_POPULATIONS,
-} from "../constants/therapistAttributes";
 
 const US_STATE_CODES = US_STATES.map((s) => s.code);
 
@@ -75,27 +68,26 @@ export const clinicalBackgroundSchema = z.object({
         )
         .transform((val) => (val == null || val === "" ? null : Number(val))),
 
-    emr: z.string().trim().max(100, "EMR system must be 100 characters or less").optional(),
-
-    emrOther: z.string().trim().max(100, "EMR system must be 100 characters or less").optional(),
+    emr: z
+        .array(z.string().trim().min(1).max(100, "Each EMR system must be 100 characters or less"))
+        .max(5, "You can list up to 5 EMR systems")
+        .optional(),
 });
 
-const allowedAttributes = (options, label) =>
-    z
-        .array(
-            z.string().refine((value) => options.includes(value), {
-                message: `Not a recognised ${label}`,
-            })
-        )
+const attributeList = (opts = {}) => {
+    let schema = z
+        .array(z.string().trim().min(1, "Value cannot be empty").max(100))
         .max(20, "Select 20 or fewer");
+    if (opts.min) schema = schema.min(opts.min, opts.minMessage);
+    return schema;
+};
 
 export const clinicalProfileSchema = z.object({
-    specialties: allowedAttributes(THERAPIST_SPECIALTIES, "specialty")
-        .min(1, "At least one specialty is required"),
-    languages: allowedAttributes(THERAPIST_LANGUAGES, "language"),
-    certifications: allowedAttributes(THERAPIST_CERTIFICATIONS, "certification"),
-    pastSettings: allowedAttributes(THERAPIST_PAST_SETTINGS, "clinical setting"),
-    populationExperience: allowedAttributes(THERAPIST_POPULATIONS, "population"),
+    specialties: attributeList({ min: 1, minMessage: "At least one specialty is required" }),
+    languages: attributeList(),
+    certifications: attributeList(),
+    pastSettings: attributeList(),
+    populationExperience: attributeList(),
 });
 
 export const availabilityDetailsSchema = z.object({
