@@ -282,7 +282,7 @@ function PaymentSidePanel({ payment, onClose }) {
                         </p>
                         <div className="flex items-center gap-2">
                             <div className="w-8 h-8 rounded-full bg-green-100  text-green-700  flex items-center justify-center text-xs font-semibold shrink-0">
-                                {formatTherapistDisplayName(payment.therapist?.fullName, payment.therapist?.primaryLicenseType)?.[0] ?? "?"}
+                                {payment.therapist?.fullName?.[0] ?? "?"}
                             </div>
                             <div>
                                 <p className="text-sm font-medium text-text-main ">

@@ -155,8 +155,6 @@ export function ClinicalProfileDrawer({ isOpen, onClose, profile, onSuccess }) {
                                     }
                                     placeholder={placeholder}
                                     error={errors[name]?.message}
-                                    allowOther
-                                    otherPlaceholder={`Please specify ${label.toLowerCase()}...`}
                                 />
                             )}
                         />

@@ -27,7 +27,7 @@ export const therapistRegistrationSchema = z
 
         phone: phoneSchema,
 
-        smsOptIn: z.boolean().optional().default(true),
+        smsOptIn: z.boolean().optional().default(false),
 
         password: z
             .string()
@@ -53,7 +53,7 @@ export const customerRegistrationSchema = z.object({
 
     phone: phoneSchema,
 
-    smsOptIn: z.boolean().optional().default(true),
+    smsOptIn: z.boolean().optional().default(false),
 
     password: z
         .string()
@@ -104,7 +104,7 @@ export const oauthOnboardingSchema = z.object({
 
     phone: phoneSchema,
 
-    smsOptIn: z.boolean().optional().default(true),
+    smsOptIn: z.boolean().optional().default(false),
 
     // Customer fields - transform empty strings to undefined
     customerType: z

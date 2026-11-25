@@ -37,7 +37,7 @@ export const useCustomerRegistration = (redirectTo = null) => {
                 phone: formData.phone,
                 phoneVerification: formData.phoneVerification,
                 customerType: formData.customerType,
-                smsOptIn: formData.smsOptIn ?? true,
+                smsOptIn: formData.smsOptIn ?? false,
                 agencyName: formData.customerType === CUSTOMER_TYPES.AGENCY
                     ? formData.agencyName
                     : undefined,

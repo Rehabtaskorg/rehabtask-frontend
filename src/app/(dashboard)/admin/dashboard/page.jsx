@@ -296,7 +296,11 @@ export default function AdminDashboardPage() {
                                                 </div>
                                                 <div className="flex-1 min-w-0">
                                                     <p className="text-sm font-medium text-text-main  truncate">
-                                                        {t.therapistProfile?.fullName ?? '—'}
+                                                        <TherapistDisplayName
+                                                            fullName={t.therapistProfile?.fullName}
+                                                            licenseType={t.therapistProfile?.primaryLicenseType}
+                                                            fallback="—"
+                                                        />
                                                     </p>
                                                     <p className="text-xs text-text-muted  truncate">
                                                         {t.therapistProfile?.primaryLicenseType || 'Therapist'} · Applied {fmtDate(t.createdAt)}

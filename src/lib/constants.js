@@ -55,58 +55,9 @@ export const LICENSE_TYPE_TO_DISCIPLINE = Object.freeze({
     "Physical Therapist": "PT",
     "Physical Therapist Assistant": "PTA",
     "Occupational Therapist": "OT",
-    "Occupational Therapist Assistant": "OTA",
+    "Occupational Therapist Assistant": "COTA",
     "Speech-Language Pathologist": "SLP",
 });
-
-/** Fallback when only a service-type label is available (e.g. booking request). */
-export const SERVICE_TYPE_TO_DISCIPLINE = Object.freeze({
-    "Physical Therapy": "PT",
-    "Occupational Therapy": "OT",
-    "Speech Language Pathology (SLP)": "SLP",
-    "Speech-Language Pathology": "SLP",
-});
-
-/**
- * Resolves a license type (or service type) to its short title acronym.
- * @param {string|null|undefined} licenseOrServiceType
- * @returns {string|null}
- */
-export function getTherapistTitleAcronym(licenseOrServiceType) {
-    if (!licenseOrServiceType) return null;
-    const exact =
-        LICENSE_TYPE_TO_DISCIPLINE[licenseOrServiceType] ||
-        SERVICE_TYPE_TO_DISCIPLINE[licenseOrServiceType];
-    if (exact) return exact;
-
-    const lower = licenseOrServiceType.toLowerCase();
-    const licenseKey = Object.keys(LICENSE_TYPE_TO_DISCIPLINE).find(
-        (k) => k.toLowerCase() === lower
-    );
-    if (licenseKey) return LICENSE_TYPE_TO_DISCIPLINE[licenseKey];
-
-    const serviceKey = Object.keys(SERVICE_TYPE_TO_DISCIPLINE).find(
-        (k) => k.toLowerCase() === lower
-    );
-    return serviceKey ? SERVICE_TYPE_TO_DISCIPLINE[serviceKey] : null;
-}
-
-/**
- * Formats a therapist display name with discipline acronym, e.g. "Aura doe, OT".
- * Safe to call when license type is missing — returns the plain name.
- * @param {string|null|undefined} fullName
- * @param {string|null|undefined} licenseOrServiceType
- * @returns {string}
- */
-export function formatTherapistDisplayName(fullName, licenseOrServiceType) {
-    const name = (fullName || "").trim() || "Therapist";
-    const acronym = getTherapistTitleAcronym(licenseOrServiceType);
-    if (!acronym) return name;
-
-    const suffix = `, ${acronym}`;
-    if (name.endsWith(suffix) || name.endsWith(` ${acronym}`)) return name;
-    return `${name}${suffix}`;
-}
 
 export const DISCIPLINE_PILLS = Object.freeze([
     { key: "all", label: "All", licenseTypes: [] },
@@ -128,7 +79,8 @@ export function getTherapistTitleAcronym(licenseType) {
 }
 
 /**
- * Display name with credential title, e.g. "Sarah Chen, PT".
+ * Plain-text display name with credential title, e.g. "Sarah Chen, PT".
+ * Prefer `TherapistDisplayName` in UI so the abbreviation can be colored.
  * @param {string|null|undefined} fullName
  * @param {string|null|undefined} licenseType
  * @returns {string}
@@ -264,49 +216,6 @@ export const INSURANCE_DOCUMENT_TYPES = Object.freeze([
     "general_liability",
     "professional_liability",
     "auto_insurance",
-]);
-
-/**
- * Human-readable titles for therapist documentType values.
- * Used in onboarding labels, own-profile Documents card, and public profile.
- */
-export const THERAPIST_DOCUMENT_TYPE_LABELS = Object.freeze({
-    license: "Professional License Certificate",
-    general_liability: "General Liability Insurance",
-    professional_liability: "Professional Liability Insurance",
-    auto_insurance: "Auto Insurance Certificate",
-    w9: "W-9 Tax Form",
-    hipaa_certificate: "HIPAA Training Certificate",
-    drivers_license: "Driver's License",
-    government_id_front: "Government ID — Front",
-    government_id_back: "Government ID — Back",
-});
-
-/**
- * Document types safe to list (and view) on public therapist profiles.
- * Identity docs and W-9 are excluded — they contain PII / tax data.
- */
-export const THERAPIST_PUBLIC_DOCUMENT_TYPES = Object.freeze([
-    "license",
-    "general_liability",
-    "professional_liability",
-    "auto_insurance",
-    "hipaa_certificate",
-]);
-
-/**
- * Ordered slots for the therapist's own Documents card.
- */
-export const THERAPIST_DOCUMENT_SLOTS = Object.freeze([
-    { key: "license", label: THERAPIST_DOCUMENT_TYPE_LABELS.license },
-    { key: "general_liability", label: THERAPIST_DOCUMENT_TYPE_LABELS.general_liability },
-    { key: "professional_liability", label: THERAPIST_DOCUMENT_TYPE_LABELS.professional_liability },
-    { key: "auto_insurance", label: THERAPIST_DOCUMENT_TYPE_LABELS.auto_insurance },
-    { key: "hipaa_certificate", label: THERAPIST_DOCUMENT_TYPE_LABELS.hipaa_certificate },
-    { key: "w9", label: THERAPIST_DOCUMENT_TYPE_LABELS.w9 },
-    { key: "drivers_license", label: THERAPIST_DOCUMENT_TYPE_LABELS.drivers_license },
-    { key: "government_id_front", label: THERAPIST_DOCUMENT_TYPE_LABELS.government_id_front },
-    { key: "government_id_back", label: THERAPIST_DOCUMENT_TYPE_LABELS.government_id_back },
 ]);
 
 /**

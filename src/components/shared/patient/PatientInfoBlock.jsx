@@ -10,10 +10,8 @@ import { TherapistDisplayName } from "@/components/ui/TherapistDisplayName";
  * @param {{ fullName: string, email?: string, phone?: string, dateOfBirth?: string, gender?: string, certificationStart?: string, certificationEnd?: string, agency?: { agencyName?: string } }} props.patient
  * @param {{ fullName?: string, primaryLicenseType?: string }} [props.therapist] - Booking-level clinician info
  * @param {string} [props.note]
- * @param {boolean} [props.showAgency=true]
- * @param {boolean} [props.showClinician=true]
  */
-export function PatientInfoBlock({ patient, therapist, note, showAgency = true, showClinician = true }) {
+export function PatientInfoBlock({ patient, therapist, note }) {
     if (!patient) return null;
 
     const certPeriod =
@@ -21,24 +19,20 @@ export function PatientInfoBlock({ patient, therapist, note, showAgency = true, 
             ? `${formatShortDate(patient.certificationStart)} – ${formatShortDate(patient.certificationEnd)}`
             : null;
 
-    const clinicianName = therapist?.fullName ? (
-        <TherapistDisplayName
-            fullName={therapist.fullName}
-            licenseType={therapist.primaryLicenseType}
-        />
-    ) : null;
-
     const rows = [
         patient.dateOfBirth && { label: "DOB", value: formatShortDate(patient.dateOfBirth) },
         patient.gender && { label: "Gender", value: patient.gender.charAt(0).toUpperCase() + patient.gender.slice(1) },
         certPeriod && { label: "Cert Period", value: certPeriod },
-<<<<<<< Updated upstream
-        showAgency && patient.agency?.agencyName && { label: "Agency", value: patient.agency.agencyName },
-        showClinician && therapist?.fullName && { label: "Clinician", value: therapist.fullName },
-=======
         patient.agency?.agencyName && { label: "Agency", value: patient.agency.agencyName },
-        clinicianName && { label: "Clinician", value: clinicianName },
->>>>>>> Stashed changes
+        therapist?.fullName && {
+            label: "Clinician",
+            value: (
+                <TherapistDisplayName
+                    fullName={therapist.fullName}
+                    licenseType={therapist.primaryLicenseType}
+                />
+            ),
+        },
         therapist?.primaryLicenseType && { label: "Discipline", value: therapist.primaryLicenseType },
         patient.email && { label: "Email", value: patient.email, icon: <MdEmail className="text-sm shrink-0" /> },
         patient.phone && { label: "Phone", value: patient.phone, icon: <MdPhone className="text-sm shrink-0" /> },
