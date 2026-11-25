@@ -5,7 +5,13 @@ import { FileRow } from "@/components/ui/FileRow";
 import { BADGE_VARIANTS } from "@/components/ui/Badge";
 import Alert from "@/components/ui/Alert";
 import ConfirmModal from "@/components/ui/ConfirmModal";
-import { DOCUMENT_MIME_TYPES, LICENSE_DOCUMENT_TYPES, INSURANCE_DOCUMENT_TYPES } from "@/lib/constants";
+import {
+    DOCUMENT_MIME_TYPES,
+    LICENSE_DOCUMENT_TYPES,
+    INSURANCE_DOCUMENT_TYPES,
+    THERAPIST_DOCUMENT_SLOTS,
+    THERAPIST_DOCUMENT_TYPE_LABELS,
+} from "@/lib/constants";
 import { formatShortDate } from "@/utils/dates";
 import { useDocumentActions } from "@/hooks/useDocumentActions";
 import { DocumentStatusFlags } from "../DocumentStatusFlags";
@@ -41,13 +47,17 @@ function resolveVerificationStatus(documentType, profile) {
     return null;
 }
 
+function documentTitle(documentType) {
+    return THERAPIST_DOCUMENT_TYPE_LABELS[documentType] || documentType;
+}
+
 /**
- * License documents list with always-visible view and replace actions.
+ * Therapist documents list with per-type titles, view, and replace actions.
  *
- * The status pill reflects the profile-level `licenseVerified`/`insuranceVerified`
- * flags rather than `doc.status`, which is provisioned but never written by the
- * backend. Each document only gets the pill that actually applies to its type —
- * a document with no matching flag (e.g. a government ID) gets none at all.
+ * Renders known slots in display order (with their titles), then any extra
+ * uploaded docs that are not in the slot list. The status pill reflects the
+ * profile-level `licenseVerified`/`insuranceVerified` flags rather than
+ * `doc.status`, which is provisioned but never written by the backend.
  *
  * @param {Object} props
  * @param {Object} props.profile - Therapist profile, supplies `licenseDocuments` and review timestamps.
@@ -69,6 +79,66 @@ export function DocumentsCard({ profile, footerAction }) {
     } = useDocumentActions();
 
     const documents = profile?.licenseDocuments ?? [];
+    const docsByType = documents.reduce((acc, doc) => {
+        if (!acc[doc.documentType]) acc[doc.documentType] = [];
+        acc[doc.documentType].push(doc);
+        return acc;
+    }, {});
+
+    const slottedTypes = new Set(THERAPIST_DOCUMENT_SLOTS.map((s) => s.key));
+    const extraDocs = documents.filter((doc) => !slottedTypes.has(doc.documentType));
+
+    const renderDocRow = (doc, title) => {
+        const verification = resolveVerificationStatus(doc.documentType, profile);
+        const meta = [
+            title,
+            doc.uploadedAt ? `Uploaded ${formatShortDate(doc.uploadedAt)}` : null,
+        ]
+            .filter(Boolean)
+            .join(" · ");
+
+        return (
+            <FileRow
+                key={doc.id}
+                fileName={doc.fileName}
+                mimeType={doc.mimeType}
+                meta={meta}
+                statusLabel={verification?.label}
+                statusVariant={verification?.variant}
+                footer={
+                    <DocumentStatusFlags
+                        uploadedAt={doc.uploadedAt}
+                        reviewStartedAt={profile?.reviewStartedAt}
+                        supersedesId={doc.supersedesId}
+                    />
+                }
+                actions={
+                    <>
+                        <button
+                            type="button"
+                            onClick={() => handleViewDocument(doc.id)}
+                            disabled={viewingDocId === doc.id}
+                            className={ACTION_CLASS}
+                        >
+                            <MdOpenInNew className="text-base" aria-hidden="true" />
+                            {viewingDocId === doc.id ? "Opening..." : "View"}
+                        </button>
+                        <button
+                            type="button"
+                            onClick={() => startReplace(doc.id)}
+                            disabled={replacingDocId === doc.id}
+                            className={ACTION_CLASS}
+                        >
+                            <MdSwapHoriz className="text-base" aria-hidden="true" />
+                            {replacingDocId === doc.id ? "Replacing..." : "Replace"}
+                        </button>
+                    </>
+                }
+            />
+        );
+    };
+
+    const hasAnyDocument = documents.length > 0;
 
     return (
         <div className="rounded-xl border border-border-light bg-card-light p-6 shadow-sm">
@@ -76,7 +146,7 @@ export function DocumentsCard({ profile, footerAction }) {
                 <div className="rounded-lg bg-primary/10 p-2">
                     <MdDescription className="text-xl text-primary" />
                 </div>
-                <h3 className="text-lg font-bold text-text-main">License Documents</h3>
+                <h3 className="text-lg font-bold text-text-main">Documents</h3>
             </div>
 
             {error && (
@@ -85,51 +155,19 @@ export function DocumentsCard({ profile, footerAction }) {
                 </div>
             )}
 
-            {documents.length > 0 ? (
+            {hasAnyDocument ? (
                 <div className="space-y-3">
-                    {documents.map((doc) => {
-                        const verification = resolveVerificationStatus(doc.documentType, profile);
-
-                        return (
-                            <FileRow
-                                key={doc.id}
-                                fileName={doc.fileName}
-                                mimeType={doc.mimeType}
-                                meta={doc.uploadedAt ? `Uploaded ${formatShortDate(doc.uploadedAt)}` : undefined}
-                                statusLabel={verification?.label}
-                                statusVariant={verification?.variant}
-                                footer={
-                                    <DocumentStatusFlags
-                                        uploadedAt={doc.uploadedAt}
-                                        reviewStartedAt={profile?.reviewStartedAt}
-                                        supersedesId={doc.supersedesId}
-                                    />
-                                }
-                                actions={
-                                    <>
-                                        <button
-                                            type="button"
-                                            onClick={() => handleViewDocument(doc.id)}
-                                            disabled={viewingDocId === doc.id}
-                                            className={ACTION_CLASS}
-                                        >
-                                            <MdOpenInNew className="text-base" aria-hidden="true" />
-                                            {viewingDocId === doc.id ? "Opening..." : "View"}
-                                        </button>
-                                        <button
-                                            type="button"
-                                            onClick={() => startReplace(doc.id)}
-                                            disabled={replacingDocId === doc.id}
-                                            className={ACTION_CLASS}
-                                        >
-                                            <MdSwapHoriz className="text-base" aria-hidden="true" />
-                                            {replacingDocId === doc.id ? "Replacing..." : "Replace"}
-                                        </button>
-                                    </>
-                                }
-                            />
+                    {THERAPIST_DOCUMENT_SLOTS.map((slot) => {
+                        const typedDocs = docsByType[slot.key] || [];
+                        if (typedDocs.length === 0) return null;
+                        return typedDocs.map((doc, i) =>
+                            renderDocRow(
+                                doc,
+                                typedDocs.length > 1 ? `${slot.label} (${i + 1})` : slot.label
+                            )
                         );
                     })}
+                    {extraDocs.map((doc) => renderDocRow(doc, documentTitle(doc.documentType)))}
                 </div>
             ) : (
                 <p className="py-4 text-center text-sm text-text-muted">No documents uploaded</p>

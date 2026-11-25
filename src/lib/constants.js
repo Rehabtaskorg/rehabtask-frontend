@@ -218,6 +218,49 @@ export const INSURANCE_DOCUMENT_TYPES = Object.freeze([
 ]);
 
 /**
+ * Human-readable titles for therapist documentType values.
+ * Used in onboarding labels, own-profile Documents card, and public profile.
+ */
+export const THERAPIST_DOCUMENT_TYPE_LABELS = Object.freeze({
+    license: "Professional License Certificate",
+    general_liability: "General Liability Insurance",
+    professional_liability: "Professional Liability Insurance",
+    auto_insurance: "Auto Insurance Certificate",
+    w9: "W-9 Tax Form",
+    hipaa_certificate: "HIPAA Training Certificate",
+    drivers_license: "Driver's License",
+    government_id_front: "Government ID — Front",
+    government_id_back: "Government ID — Back",
+});
+
+/**
+ * Document types safe to list (and view) on public therapist profiles.
+ * Identity docs and W-9 are excluded — they contain PII / tax data.
+ */
+export const THERAPIST_PUBLIC_DOCUMENT_TYPES = Object.freeze([
+    "license",
+    "general_liability",
+    "professional_liability",
+    "auto_insurance",
+    "hipaa_certificate",
+]);
+
+/**
+ * Ordered slots for the therapist's own Documents card.
+ */
+export const THERAPIST_DOCUMENT_SLOTS = Object.freeze([
+    { key: "license", label: THERAPIST_DOCUMENT_TYPE_LABELS.license },
+    { key: "general_liability", label: THERAPIST_DOCUMENT_TYPE_LABELS.general_liability },
+    { key: "professional_liability", label: THERAPIST_DOCUMENT_TYPE_LABELS.professional_liability },
+    { key: "auto_insurance", label: THERAPIST_DOCUMENT_TYPE_LABELS.auto_insurance },
+    { key: "hipaa_certificate", label: THERAPIST_DOCUMENT_TYPE_LABELS.hipaa_certificate },
+    { key: "w9", label: THERAPIST_DOCUMENT_TYPE_LABELS.w9 },
+    { key: "drivers_license", label: THERAPIST_DOCUMENT_TYPE_LABELS.drivers_license },
+    { key: "government_id_front", label: THERAPIST_DOCUMENT_TYPE_LABELS.government_id_front },
+    { key: "government_id_back", label: THERAPIST_DOCUMENT_TYPE_LABELS.government_id_back },
+]);
+
+/**
  * Document slots shown on a customer's profile, in display order.
  *
  * The agency list carries five entries while the backend's

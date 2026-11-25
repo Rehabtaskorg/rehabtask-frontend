@@ -17,6 +17,7 @@ import Footer from "@/components/landing/Footer";
 import Navbar from "@/components/landing/Navbar";
 import { useAnalytics } from "@/hooks/useAnalytics";
 import { REVIEW_CATEGORIES } from "@/lib/constants";
+import { TherapistPublicDocuments } from "@/components/public/TherapistPublicDocuments";
 
 function formatTime(t) {
     if (!t) return "";
@@ -275,6 +276,18 @@ function TherapistPublicProfileContent() {
                                             </div>
                                         )}
                                     </div>
+                                </motion.section>
+                            )}
+
+                            {profile.documents?.length > 0 && (
+                                <motion.section initial={{ opacity: 0, y: 15 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }} transition={{ duration: 0.5 }}>
+                                    <TherapistPublicDocuments
+                                        therapistId={profile.id}
+                                        documents={profile.documents}
+                                        licenseVerified={profile.licenseVerified}
+                                        insuranceVerified={profile.insuranceVerified}
+                                        variant="public"
+                                    />
                                 </motion.section>
                             )}
 

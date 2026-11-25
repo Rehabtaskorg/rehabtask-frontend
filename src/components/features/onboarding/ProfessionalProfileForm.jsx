@@ -8,8 +8,7 @@ import { useAnalytics } from "@/hooks/useAnalytics";
 import { useOnboardingDataSync } from "@/hooks/useOnboardingDataSync";
 import useOnboardingStore from "@/stores/onboardingStore";
 import OnboardingProgressBar from "@/components/therapist/OnboardingProgressBar";
-import { MultiSelectTagPicker } from "@/components/ui/MultiSelectTagPicker";
-import { useRequestOptions } from "@/hooks/useRequestOptions";
+import { MultiSelectTagPicker, OTHER_OPTION_VALUE } from "@/components/ui/MultiSelectTagPicker";
 import { professionalProfileSchema } from "@/lib/validators/onboarding.schema";
 import {
     THERAPIST_SPECIALTIES,
@@ -21,6 +20,13 @@ import {
 import { LICENSE_TYPES } from "@/lib/constants/credentials";
 import { onboardingAPI } from "@/services/onboarding.api";
 import { usePageTitle } from "@/hooks/usePageTitle";
+
+const KNOWN_LICENSE_VALUES = LICENSE_TYPES.map((t) => t.value);
+
+const resolveLicenseSelectValue = (licenseType) => {
+    if (!licenseType) return "";
+    return KNOWN_LICENSE_VALUES.includes(licenseType) ? licenseType : OTHER_OPTION_VALUE;
+};
 
 /**
  * Professional profile form — onboarding Step 2.
@@ -44,9 +50,16 @@ export function ProfessionalProfileForm() {
     const [certifications, setCertifications] = useState(professionalProfile.certifications ?? []);
     const [pastSettings, setPastSettings] = useState(professionalProfile.pastSettings ?? []);
     const [populationExperience, setPopulationExperience] = useState(professionalProfile.populationExperience ?? []);
-    const [emrSystems, setEmrSystems] = useState(professionalProfile.emr ?? []);
-    const { data: emrOptionData = [] } = useRequestOptions("emr");
-    const emrOptions = emrOptionData.map((option) => option.value);
+    const [licenseSelectValue, setLicenseSelectValue] = useState(
+        resolveLicenseSelectValue(professionalProfile.primaryLicenseType)
+    );
+    const [licenseOtherText, setLicenseOtherText] = useState(
+        professionalProfile.primaryLicenseType &&
+            !KNOWN_LICENSE_VALUES.includes(professionalProfile.primaryLicenseType)
+            ? professionalProfile.primaryLicenseType
+            : ""
+    );
+    const [licenseOtherError, setLicenseOtherError] = useState("");
 
     const { register, handleSubmit, formState: { errors }, setValue, reset, watch } = useForm({
         resolver: zodResolver(professionalProfileSchema),
@@ -66,6 +79,18 @@ export function ProfessionalProfileForm() {
     });
 
     useEffect(() => { setValue("specialties", specialties); }, [specialties, setValue]);
+
+    const handleLicenseSelectChange = (e) => {
+        const next = e.target.value;
+        setLicenseSelectValue(next);
+        setLicenseOtherError("");
+        if (next === OTHER_OPTION_VALUE) {
+            setValue("primaryLicenseType", licenseOtherText.trim(), { shouldValidate: false });
+            return;
+        }
+        setLicenseOtherText("");
+        setValue("primaryLicenseType", next, { shouldValidate: true });
+    };
 
     useEffect(() => {
         trackEvent("onboarding_step_viewed", { step: 2, step_name: "profile" });
@@ -94,7 +119,12 @@ export function ProfessionalProfileForm() {
             setCertifications(p.certifications ?? []);
             setPastSettings(p.pastSettings ?? []);
             setPopulationExperience(p.populationExperience ?? []);
-            setEmrSystems(p.emr ?? []);
+            setLicenseSelectValue(resolveLicenseSelectValue(p.primaryLicenseType));
+            setLicenseOtherText(
+                p.primaryLicenseType && !KNOWN_LICENSE_VALUES.includes(p.primaryLicenseType)
+                    ? p.primaryLicenseType
+                    : ""
+            );
         });
         // eslint-disable-next-line react-hooks/exhaustive-deps
     }, []);
@@ -129,12 +159,29 @@ export function ProfessionalProfileForm() {
             return;
         }
         setSpecialtiesError("");
+
+        const resolvedLicenseType =
+            licenseSelectValue === OTHER_OPTION_VALUE
+                ? licenseOtherText.trim()
+                : licenseSelectValue;
+
+        if (!resolvedLicenseType) {
+            setLicenseOtherError(
+                licenseSelectValue === OTHER_OPTION_VALUE
+                    ? "Please specify your discipline"
+                    : "Please select your license type"
+            );
+            return;
+        }
+        setLicenseOtherError("");
+        setValue("primaryLicenseType", resolvedLicenseType, { shouldValidate: true });
+
         setLoading(true);
         setSubmitError("");
         try {
             const payload = {
                 yearsOfExperience: Number(data.yearsOfExperience),
-                primaryLicenseType: data.primaryLicenseType,
+                primaryLicenseType: resolvedLicenseType,
                 specialties,
                 languages,
                 certifications,
@@ -148,7 +195,7 @@ export function ProfessionalProfileForm() {
 
             await onboardingAPI.saveProfessionalProfile(payload);
             updateProfessionalProfile(payload);
-            trackEvent("onboarding_step_completed", { step: 2, step_name: "profile", license_type: data.primaryLicenseType });
+            trackEvent("onboarding_step_completed", { step: 2, step_name: "profile", license_type: resolvedLicenseType });
             markStepComplete(2);
             setCurrentStep(3);
             router.push("/therapist/onboarding/credentials");
@@ -243,15 +290,35 @@ export function ProfessionalProfileForm() {
                                         Primary Discipline <span className="text-red-500">*</span>
                                     </label>
                                     <select
-                                        {...register("primaryLicenseType")}
+                                        value={licenseSelectValue}
+                                        onChange={handleLicenseSelectChange}
                                         className="w-full px-4 py-3 rounded-lg border border-border-light bg-input-light text-text-main focus:ring-2 focus:ring-primary focus:border-transparent transition-all outline-none appearance-none"
                                     >
                                         <option value="">Select discipline</option>
                                         {LICENSE_TYPES.map((t) => (
                                             <option key={t.value} value={t.value}>{t.label}</option>
                                         ))}
+                                        <option value={OTHER_OPTION_VALUE}>Other</option>
                                     </select>
-                                    {errors.primaryLicenseType && <p className="text-red-500 text-sm">{errors.primaryLicenseType.message}</p>}
+                                    {licenseSelectValue === OTHER_OPTION_VALUE && (
+                                        <input
+                                            type="text"
+                                            value={licenseOtherText}
+                                            onChange={(e) => {
+                                                setLicenseOtherText(e.target.value);
+                                                setLicenseOtherError("");
+                                                setValue("primaryLicenseType", e.target.value.trim(), { shouldValidate: false });
+                                            }}
+                                            placeholder="Please specify your discipline..."
+                                            maxLength={100}
+                                            className="w-full px-4 py-3 rounded-lg border border-border-light bg-input-light text-text-main focus:ring-2 focus:ring-primary focus:border-transparent transition-all outline-none"
+                                        />
+                                    )}
+                                    {(licenseOtherError || errors.primaryLicenseType) && (
+                                        <p className="text-red-500 text-sm">
+                                            {licenseOtherError || errors.primaryLicenseType?.message}
+                                        </p>
+                                    )}
                                 </div>
                             </div>
 
@@ -303,6 +370,8 @@ export function ProfessionalProfileForm() {
                                     onAdd={(v) => { setSpecialties((p) => [...p, v]); setSpecialtiesError(""); }}
                                     onRemove={(v) => setSpecialties((p) => p.filter((x) => x !== v))}
                                     placeholder="Add a specialty..."
+                                    allowOther
+                                    otherPlaceholder="Please specify specialty..."
                                 />
                                 {specialtiesError && <p className="text-red-500 text-sm">{specialtiesError}</p>}
                             </div>
@@ -319,6 +388,8 @@ export function ProfessionalProfileForm() {
                                     onAdd={(v) => setLanguages((p) => [...p, v])}
                                     onRemove={(v) => setLanguages((p) => p.filter((x) => x !== v))}
                                     placeholder="Add a language..."
+                                    allowOther
+                                    otherPlaceholder="Please specify language..."
                                 />
                             </div>
 
@@ -334,6 +405,8 @@ export function ProfessionalProfileForm() {
                                     onAdd={(v) => setCertifications((p) => [...p, v])}
                                     onRemove={(v) => setCertifications((p) => p.filter((x) => x !== v))}
                                     placeholder="Add a certification..."
+                                    allowOther
+                                    otherPlaceholder="Please specify certification..."
                                 />
                             </div>
 
@@ -349,6 +422,8 @@ export function ProfessionalProfileForm() {
                                     onAdd={(v) => setPastSettings((p) => [...p, v])}
                                     onRemove={(v) => setPastSettings((p) => p.filter((x) => x !== v))}
                                     placeholder="Add a setting..."
+                                    allowOther
+                                    otherPlaceholder="Please specify setting..."
                                 />
                             </div>
 
@@ -364,6 +439,8 @@ export function ProfessionalProfileForm() {
                                     onAdd={(v) => setPopulationExperience((p) => [...p, v])}
                                     onRemove={(v) => setPopulationExperience((p) => p.filter((x) => x !== v))}
                                     placeholder="Add a population..."
+                                    allowOther
+                                    otherPlaceholder="Please specify population..."
                                 />
                             </div>
 

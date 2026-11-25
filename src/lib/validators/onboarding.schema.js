@@ -2,15 +2,14 @@ import z from "zod";
 import { isValidPhoneNumber } from "react-phone-number-input";
 import { US_STATES } from "../constants/credentials";
 import { IDENTITY_DOCUMENT_TYPES } from "@/lib/constants";
-import {
-    THERAPIST_SPECIALTIES,
-    THERAPIST_LANGUAGES,
-    THERAPIST_CERTIFICATIONS,
-    THERAPIST_PAST_SETTINGS,
-    THERAPIST_POPULATIONS,
-} from "../constants/therapistAttributes";
-
 export const DEFAULT_TIME_BLOCK = { startTime: "09:00", endTime: "17:00" };
+
+const attributeEntry = z.string().trim().min(1, "Value cannot be empty").max(100);
+const attributeList = (opts = {}) => {
+    let schema = z.array(attributeEntry).max(20);
+    if (opts.min) schema = schema.min(opts.min, opts.minMessage);
+    return opts.optional ? schema.optional().default([]) : schema;
+};
 
 const US_STATE_CODES = US_STATES.map((s) => s.code);
 
@@ -103,34 +102,15 @@ export const professionalProfileSchema = z.object({
         .string()
         .min(1, "Please select your license type"),
 
-    specialties: z
-        .array(z.string().refine((v) => THERAPIST_SPECIALTIES.includes(v), { message: "Invalid specialty" }))
-        .min(1, "Please select at least one specialty")
-        .max(20),
+    specialties: attributeList({ min: 1, minMessage: "Please select at least one specialty" }),
 
-    languages: z
-        .array(z.string().refine((v) => THERAPIST_LANGUAGES.includes(v), { message: "Invalid language" }))
-        .max(20)
-        .optional()
-        .default([]),
+    languages: attributeList({ optional: true }),
 
-    certifications: z
-        .array(z.string().refine((v) => THERAPIST_CERTIFICATIONS.includes(v), { message: "Invalid certification" }))
-        .max(20)
-        .optional()
-        .default([]),
+    certifications: attributeList({ optional: true }),
 
-    pastSettings: z
-        .array(z.string().refine((v) => THERAPIST_PAST_SETTINGS.includes(v), { message: "Invalid past setting" }))
-        .max(20)
-        .optional()
-        .default([]),
+    pastSettings: attributeList({ optional: true }),
 
-    populationExperience: z
-        .array(z.string().refine((v) => THERAPIST_POPULATIONS.includes(v), { message: "Invalid population" }))
-        .max(20)
-        .optional()
-        .default([]),
+    populationExperience: attributeList({ optional: true }),
 
     yearsInHomeHealth: z
         .string()
