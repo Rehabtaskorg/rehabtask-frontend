@@ -22,7 +22,7 @@ export const useOAuthOnboarding = (redirectTo = null) => {
                 fullName: formData.fullName,
                 phone: formData.phone,
                 phoneVerification: formData.phoneVerification,
-                smsOptIn: formData.smsOptIn ?? false,
+                smsOptIn: formData.smsOptIn ?? true,
             };
 
             // Add role-specific fields

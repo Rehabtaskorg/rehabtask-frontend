@@ -157,9 +157,9 @@ function TherapistPublicProfileContent() {
                                             <span className="bg-emerald-50 border border-emerald-200 text-emerald-700 text-[10px] uppercase tracking-wider font-bold px-3 py-1.5 rounded-lg flex items-center gap-1">
                                                 <MdVerified className="text-xs" /> Background Verified
                                             </span>
-                                            {profile.hipaaAttested && (
+                                            {profile.approvalStatus === "approved" && (
                                                 <span className="bg-blue-50 border border-blue-200 text-blue-700 text-[10px] uppercase tracking-wider font-bold px-3 py-1.5 rounded-lg flex items-center gap-1">
-                                                    <MdVerified className="text-xs" /> HIPAA Certified
+                                                    <MdVerified className="text-xs" /> Verified
                                                 </span>
                                             )}
                                             {profile.licenseVerified && (

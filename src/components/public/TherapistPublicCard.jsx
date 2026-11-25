@@ -3,8 +3,11 @@
 import { motion } from "framer-motion";
 import { MdStar, MdLocationOn, MdWorkHistory, MdLock, MdVerified } from "react-icons/md";
 import UserAvatar from "@/components/ui/UserAvatar";
+import { formatTherapistDisplayName, getTherapistTitleAcronym } from "@/lib/constants";
 
 export default function TherapistPublicCard({ therapist, index = 0, onAuthGate }) {
+    const titleAcronym = getTherapistTitleAcronym(therapist.licenseType);
+
     return (
         <motion.div
             initial={{ opacity: 0, y: 15 }}
@@ -16,21 +19,30 @@ export default function TherapistPublicCard({ therapist, index = 0, onAuthGate }
             {/* Header */}
             <div className="flex items-start justify-between mb-4">
                 <UserAvatar
-                    name={therapist.licenseType || "Therapist"}
+                    name={therapist.fullName || therapist.licenseType || "Therapist"}
                     photoUrl={therapist.photoUrl}
                     size="2xl"
                 />
-                <span className="bg-emerald-50 text-emerald-700 px-3 py-1 rounded-full text-[10px] font-bold uppercase tracking-wider flex items-center gap-1">
-                    <MdVerified className="text-xs" />
-                    {therapist.licenseType}
-                </span>
+                {titleAcronym && (
+                    <span className="bg-emerald-50 text-emerald-700 px-3 py-1 rounded-full text-[10px] font-bold uppercase tracking-wider flex items-center gap-1">
+                        <MdVerified className="text-xs" />
+                        {titleAcronym}
+                    </span>
+                )}
             </div>
 
-            {/* Info — name is public */}
+            {/* Info — name + credential title */}
             <div className="mb-1">
-                <p className="text-lg font-bold text-gray-900">{therapist.fullName}</p>
+                <p className="text-lg font-bold text-gray-900">
+                    {formatTherapistDisplayName(therapist.fullName, therapist.licenseType)}
+                </p>
             </div>
-            <p className="text-sm text-gray-500 mt-0.5">{therapist.specialization}</p>
+            <p className="text-sm text-primary font-medium mt-0.5">
+                {therapist.licenseType || therapist.specialization || "Licensed Therapist"}
+            </p>
+            {therapist.specialization && therapist.licenseType && (
+                <p className="text-sm text-gray-500 mt-0.5">{therapist.specialization}</p>
+            )}
 
             <div className="mt-4 space-y-2">
                 <div className="flex items-center gap-2 text-xs text-gray-500">

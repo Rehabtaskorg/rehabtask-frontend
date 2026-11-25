@@ -126,19 +126,19 @@ export function ClinicalProfileSection({ profile, isOnboardingComplete, onEdit }
             )}
 
             <SectionCard label="Compliance" icon={<MdVerified className="text-primary text-xl" />}>
-                <DetailRow label="HIPAA Training">
-                    {profile?.hipaaAttested ? (
+                <DetailRow label="Account Status">
+                    {profile?.approvalStatus === "approved" ? (
                         <span className="inline-flex items-center gap-1.5 text-emerald-600 font-semibold">
                             <MdVerified className="text-base" />
-                            Attested
-                            {profile.hipaaAttestedAt && (
+                            Verified
+                            {profile.approvedAt && (
                                 <span className="text-text-muted font-normal text-sm">
-                                    — {formatShortDate(profile.hipaaAttestedAt)}
+                                    — {formatShortDate(profile.approvedAt)}
                                 </span>
                             )}
                         </span>
                     ) : (
-                        <span className="text-text-muted">Not yet attested</span>
+                        <span className="text-text-muted">Pending verification</span>
                     )}
                 </DetailRow>
                 <DetailRow label="License Verification">

@@ -72,7 +72,7 @@ export default function RequestRevisionModal({ isOpen, onClose, sessionId, onSuc
                     <div className="flex items-center gap-2">
                         <MdEdit className="text-primary text-xl" />
                         <h2 className="text-lg font-semibold text-text-main ">
-                            Request Revision
+                            Request Extension
                         </h2>
                     </div>
                     <button

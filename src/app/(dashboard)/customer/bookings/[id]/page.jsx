@@ -359,7 +359,7 @@ export default function CustomerBookingDetailPage() {
                     </div>
 
                     {booking.patient && (
-                        <PatientInfoBlock patient={booking.patient} therapist={booking.therapist} />
+                        <PatientInfoBlock patient={booking.patient} therapist={booking.therapist} showAgency={false} />
                     )}
 
                     {/* Session details */}
@@ -685,7 +685,7 @@ export default function CustomerBookingDetailPage() {
                                         onClick={() => { setRevisionSessionId(session?.id); setShowRevisionModal(true); }}
                                         className="border border-amber-300  text-amber-700  hover:bg-amber-100  px-5 py-2 rounded-lg text-sm font-bold transition-colors"
                                     >
-                                        Request Revision
+                                        Request Extension
                                     </button>
                                 </div>
                             </div>
