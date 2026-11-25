@@ -20,7 +20,11 @@ import { useAnalytics } from "@/hooks/useAnalytics";
 import { MessageGateModal } from "@/components/ui/MessageGateModal";
 import { UserText } from "@/components/ui/UserText";
 import { formatTherapistDisplayName, getTherapistTitleAcronym } from "@/lib/constants";
+<<<<<<< Updated upstream
 import { TherapistPublicDocuments } from "@/components/public/TherapistPublicDocuments";
+=======
+import { TherapistDisplayName } from "@/components/ui/TherapistDisplayName";
+>>>>>>> Stashed changes
 
 const GOOGLE_MAPS_API_KEY = process.env.NEXT_PUBLIC_GOOGLE_MAPS_API_KEY;
 
@@ -86,6 +90,8 @@ export default function TherapistProfilePage() {
     const reviewableBookings = therapist.reviewableBookings || [];
     const canReview = reviewableBookings.length > 0;
     const reviewTotalPages = reviewPagination?.totalPages || 1;
+    const displayName = formatTherapistDisplayName(therapist.fullName, therapist.primaryLicenseType);
+    const disciplineAcronym = getTherapistTitleAcronym(therapist.primaryLicenseType);
 
     return (
         <APIProvider apiKey={GOOGLE_MAPS_API_KEY}>
@@ -101,7 +107,14 @@ export default function TherapistProfilePage() {
                     </button>
                     <MdChevronRight className="text-text-muted " />
                     <span className="text-text-main  font-medium truncate">
+<<<<<<< Updated upstream
                         {formatTherapistDisplayName(therapist.fullName, therapist.primaryLicenseType)}
+=======
+                        <TherapistDisplayName
+                            fullName={therapist.fullName}
+                            licenseType={therapist.primaryLicenseType}
+                        />
+>>>>>>> Stashed changes
                     </span>
                 </nav>
 
@@ -111,7 +124,7 @@ export default function TherapistProfilePage() {
                         {/* Avatar */}
                         <div className="shrink-0">
                             <UserAvatar
-                                name={therapist.fullName}
+                                name={displayName}
                                 photoUrl={therapist.profilePhotoUrl}
                                 size="xl"
                             />
@@ -122,8 +135,21 @@ export default function TherapistProfilePage() {
                             {/* Name + badges */}
                             <div className="flex items-center flex-wrap gap-2 mb-1">
                                 <h1 className="text-2xl font-bold text-text-main ">
+<<<<<<< Updated upstream
                                     {formatTherapistDisplayName(therapist.fullName, therapist.primaryLicenseType)}
                                 </h1>
+=======
+                                    <TherapistDisplayName
+                                        fullName={therapist.fullName}
+                                        licenseType={therapist.primaryLicenseType}
+                                    />
+                                </h1>
+                                {disciplineAcronym && (
+                                    <span className="bg-sky-100  text-sky-700  text-xs font-bold px-2.5 py-0.5 rounded-full uppercase">
+                                        {disciplineAcronym}
+                                    </span>
+                                )}
+>>>>>>> Stashed changes
                                 <span className="inline-flex items-center gap-0.5 bg-emerald-100  text-emerald-700  text-xs font-bold px-2.5 py-0.5 rounded-full">
                                     <MdVerified className="text-sm" />
                                     Approved
@@ -409,7 +435,7 @@ export default function TherapistProfilePage() {
                         <div className="mb-6">
                             <ReviewForm
                                 reviewableBookings={reviewableBookings}
-                                therapistName={therapist.fullName}
+                                therapistName={displayName}
                                 onSuccess={handleReviewSuccess}
                             />
                             <button
@@ -468,16 +494,26 @@ export default function TherapistProfilePage() {
                 <div className="fixed bottom-0 left-0 right-0 lg:left-64 bg-card-light  border-t border-border-light  px-6 py-4 flex items-center justify-between z-50 lg:hidden">
                     <div className="flex items-center gap-3 min-w-0">
                         <UserAvatar
-                            name={therapist.fullName}
+                            name={displayName}
                             photoUrl={therapist.profilePhotoUrl}
                             size="sm"
                         />
                         <div className="min-w-0">
                             <p className="text-sm font-bold text-text-main  truncate">
+<<<<<<< Updated upstream
                                 {formatTherapistDisplayName(therapist.fullName, therapist.primaryLicenseType)}
                             </p>
                             <p className="text-xs text-text-muted  truncate">
                                 {therapist.primaryLicenseType || getTherapistTitleAcronym(therapist.primaryLicenseType) || "Therapist"}
+=======
+                                <TherapistDisplayName
+                                    fullName={therapist.fullName}
+                                    licenseType={therapist.primaryLicenseType}
+                                />
+                            </p>
+                            <p className="text-xs text-text-muted  truncate">
+                                {disciplineAcronym || therapist.primaryLicenseType}
+>>>>>>> Stashed changes
                             </p>
                         </div>
                     </div>

@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { MdOpenInNew } from "react-icons/md";
-import { APPROVAL_STATUS } from "@/lib/constants";
+import { APPROVAL_STATUS, formatTherapistDisplayName } from "@/lib/constants";
 
 /**
  * Link to a therapist's profile page within the customer dashboard.
@@ -23,7 +23,7 @@ export const TherapistProfileLink = ({ therapist, label = "View Profile", classN
             href={`/customer/find-therapists/${therapist.id}`}
             target="_blank"
             rel="noopener noreferrer"
-            aria-label={`${label} for ${therapist.fullName || "therapist"} (opens in a new tab)`}
+            aria-label={`${label} for ${formatTherapistDisplayName(therapist.fullName, therapist.primaryLicenseType)} (opens in a new tab)`}
             className={`inline-flex items-center gap-1 text-xs font-bold text-text-muted hover:text-primary transition-colors ${className}`.trim()}
         >
             {label}

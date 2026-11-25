@@ -10,7 +10,7 @@ import {
 } from "react-icons/md";
 import { usePageTitle } from "@/hooks/usePageTitle";
 import { useRefundSummary } from "@/hooks/usePayments";
-import { BOOKING_STATUS, REQUEST_STATUS } from "@/lib/constants";
+import { BOOKING_STATUS, REQUEST_STATUS, formatTherapistDisplayName } from "@/lib/constants";
 import { SubscriptionWidget } from "@/components/customer/dashboard/SubscriptionWidget";
 import { CancelledBookingsWidget } from "@/components/customer/dashboard/CancelledBookingsWidget";
 import { RecentRequestsTable } from "@/components/customer/dashboard/RecentRequestsTable";
@@ -67,7 +67,10 @@ export default function CustomerDashboard() {
                                 totalSessions,
                                 completedAt: session.completedAt || session.updatedAt,
                                 bookingId: booking.id,
-                                therapistName: booking.therapist?.fullName || "Therapist",
+                                therapistName: formatTherapistDisplayName(
+                                    booking.therapist?.fullName,
+                                    booking.therapist?.primaryLicenseType
+                                ),
                                 serviceType: booking.offer?.request?.serviceType || booking.serviceType || "Session",
                                 scheduledDate: booking.scheduledDate,
                             });

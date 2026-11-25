@@ -4,6 +4,7 @@ import { useRouter } from "next/navigation";
 import { MdEventRepeat } from "react-icons/md";
 import ConfirmModal from "@/components/ui/ConfirmModal";
 import { useAnalytics } from "@/hooks/useAnalytics";
+import { formatTherapistDisplayName } from "@/lib/constants";
 
 /**
  * Asks a customer whether they want more visits with the same therapist, shown once
@@ -21,7 +22,10 @@ export function FundMoreVisitsModal({ isOpen, therapist, onDecline, onClose }) {
     const router = useRouter();
     const { trackEvent } = useAnalytics();
 
-    const therapistName = therapist?.fullName || "your therapist";
+    const therapistName = formatTherapistDisplayName(
+        therapist?.fullName,
+        therapist?.primaryLicenseType
+    );
 
     const handleConfirm = () => {
         if (!therapist?.id) {

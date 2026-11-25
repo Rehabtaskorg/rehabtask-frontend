@@ -6,6 +6,7 @@ import { MdArrowBack, MdGavel, MdCheckCircle, MdWarning } from "react-icons/md";
 import { useCustomerBookings } from "@/hooks/useBookings";
 import { useCreateDispute } from "@/hooks/useDisputes";
 import { usePageTitle } from "@/hooks/usePageTitle";
+import { formatTherapistDisplayName } from "@/lib/constants";
 
 const DISPUTE_TYPES = [
     { value: "billing", label: "Billing", description: "Issues with charges, payments, or credits" },
@@ -136,7 +137,7 @@ export default function NewDisputePage() {
                             <option value="">No specific booking</option>
                             {bookings.map((b) => (
                                 <option key={b.id} value={b.id}>
-                                    {b.therapist?.fullName || "Therapist"} — {b.offer?.request?.serviceType || "Session"} — {fmtDate(b.scheduledDate)}
+                                    {formatTherapistDisplayName(b.therapist?.fullName, b.therapist?.primaryLicenseType)} — {b.offer?.request?.serviceType || "Session"} — {fmtDate(b.scheduledDate)}
                                 </option>
                             ))}
                         </select>

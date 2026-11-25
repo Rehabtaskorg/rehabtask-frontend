@@ -50,6 +50,7 @@ export function aggregatePinsByLocation(pins) {
                 userId: p.userId,
                 pinId: p.id,
                 fullName: p.fullName,
+                licenseType: p.licenseType,
                 rate: p.rate,
                 photoUrl: p.photoUrl,
                 rating: p.rating,

@@ -11,7 +11,8 @@ import {
 import { useBookingDetail } from "@/hooks/useBookings";
 import { useBookingPolling, usePaymentRedirect } from "@/hooks/useBookingPolling";
 import { bookingsApi } from "@/services/booking.api";
-import { BOOKING_STATUS, USER_ROLES, SESSION_STATUS } from "@/lib/constants";
+import { BOOKING_STATUS, USER_ROLES, SESSION_STATUS, formatTherapistDisplayName } from "@/lib/constants";
+import { TherapistDisplayName } from "@/components/ui/TherapistDisplayName";
 import { PAYABLE_BOOKING_STATUSES, getPendingPaymentDeadline, isPendingPaymentExpired } from "@/lib/bookingPayment";
 import { resolveVisitPlan, computeTotalVisits } from "@/lib/visitPlan";
 import { formatCurrency } from "@/utils/messages";
@@ -242,7 +243,11 @@ export default function CustomerBookingDetailPage() {
     const payment = booking.payment;
     const offer = booking.offer;
     const request = offer?.request;
-    const therapistInitial = therapist?.fullName?.charAt(0) || "?";
+    const therapistDisplayName = formatTherapistDisplayName(
+        therapist?.fullName,
+        therapist?.primaryLicenseType
+    );
+    const therapistInitial = therapistDisplayName.charAt(0) || "?";
     const sessionType = offer?.sessionType;
 
     const plan = resolveVisitPlan({ booking, offer, request });
@@ -309,7 +314,7 @@ export default function CustomerBookingDetailPage() {
                             {therapist?.profilePhotoUrl && !therapistImgError ? (
                                 <Image
                                     src={therapist.profilePhotoUrl}
-                                    alt={therapist.fullName}
+                                    alt={therapistDisplayName}
                                     width={56}
                                     height={56}
                                     onError={() => setTherapistImgError(true)}
@@ -322,7 +327,10 @@ export default function CustomerBookingDetailPage() {
                             )}
                             <div className="flex-1 min-w-0">
                                 <h3 className="text-base font-bold text-text-main ">
-                                    {therapist?.fullName || "Therapist"}
+                                    <TherapistDisplayName
+                                        fullName={therapist?.fullName}
+                                        licenseType={therapist?.primaryLicenseType}
+                                    />
                                 </h3>
                                 {therapist?.specialization && (
                                     <p className="text-sm text-text-muted  mt-0.5">{therapist.specialization}</p>
@@ -507,7 +515,12 @@ export default function CustomerBookingDetailPage() {
                                     <div>
                                         <p className="text-sm font-bold text-yellow-900">Cancellation Pending</p>
                                         <p className="text-xs text-yellow-700 mt-0.5">
-                                            Your request has been sent to {booking.therapist?.fullName}. They have 24 hours to respond. If they don&apos;t, your cancellation will be approved automatically.
+                                            Your request has been sent to{" "}
+                                            <TherapistDisplayName
+                                                fullName={booking.therapist?.fullName}
+                                                licenseType={booking.therapist?.primaryLicenseType}
+                                            />
+                                            . They have 24 hours to respond. If they don&apos;t, your cancellation will be approved automatically.
                                         </p>
                                     </div>
                                 </div>
@@ -523,7 +536,11 @@ export default function CustomerBookingDetailPage() {
                                     <div>
                                         <p className="text-sm font-bold text-yellow-900">Cancellation Requested</p>
                                         <p className="text-xs text-yellow-700 mt-0.5">
-                                            {booking.therapist?.fullName} has requested to cancel this booking.
+                                            <TherapistDisplayName
+                                                fullName={booking.therapist?.fullName}
+                                                licenseType={booking.therapist?.primaryLicenseType}
+                                            />{" "}
+                                            has requested to cancel this booking.
                                             {booking.cancellationReason && <> Reason: &ldquo;{booking.cancellationReason}&rdquo;</>}
                                         </p>
                                         <p className="text-xs text-yellow-600 mt-1 font-semibold">
@@ -616,7 +633,12 @@ export default function CustomerBookingDetailPage() {
                                 <p className="text-sm font-bold text-red-900 mb-1">Request Cancellation</p>
                                 <p className="text-xs text-red-700 mb-3">
                                     {payment?.status === "escrowed"
-                                        ? <>Your request will be sent to {booking.therapist?.fullName}. They have 24 hours to approve or reject it. If they don&apos;t respond, your cancellation will be approved automatically and your payment will be credited back to your account.</>
+                                        ? <>Your request will be sent to{" "}
+                                            <TherapistDisplayName
+                                                fullName={booking.therapist?.fullName}
+                                                licenseType={booking.therapist?.primaryLicenseType}
+                                            />
+                                            . They have 24 hours to approve or reject it. If they don&apos;t respond, your cancellation will be approved automatically and your payment will be credited back to your account.</>
                                         : <>This booking will be cancelled immediately. No payment has been made, so no credit is needed.</>
                                     }
                                 </p>

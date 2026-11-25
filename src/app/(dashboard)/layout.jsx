@@ -24,7 +24,7 @@ import useAgencyOnboardingStore from '@/stores/agencyOnboardingStore';
 import useRequestStore from '@/stores/requestStore';
 import { useUnreadCount } from '@/hooks/useMessages';
 import { useIdleTimeout } from '@/hooks/useIdleTimeout';
-import { LOGOUT_REASON, USER_ROLES, CUSTOMER_TYPES, APPROVAL_STATUS } from '@/lib/constants';
+import { LOGOUT_REASON, USER_ROLES, CUSTOMER_TYPES, APPROVAL_STATUS, formatTherapistDisplayName } from '@/lib/constants';
 import { UnifiedAgreementModal } from '@/components/features/auth/UnifiedAgreementModal';
 import {
     MdDashboard, MdSearch, MdSend, MdCalendarMonth,
@@ -356,7 +356,9 @@ export default function DashboardLayout({ children }) {
     const isOnOnboardingRoute = pathname.startsWith("/therapist/onboarding");
 
     // Backend returns both therapist and customer data under "profile" key
-    const profileName = user.profile?.fullName || "";
+    const profileName = user.role === USER_ROLES.THERAPIST
+        ? formatTherapistDisplayName(user.profile?.fullName, user.profile?.primaryLicenseType)
+        : (user.profile?.fullName || "");
     const initials = profileName
         .split(' ').map(n => n[0]).join('').toUpperCase().slice(0, 2);
 

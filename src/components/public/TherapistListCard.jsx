@@ -5,6 +5,10 @@ import { motion } from "framer-motion";
 import { MdStar, MdLocationOn, MdWorkHistory, MdLock, MdVerified } from "react-icons/md";
 import UserAvatar from "@/components/ui/UserAvatar";
 import { formatTherapistDisplayName, getTherapistTitleAcronym } from "@/lib/constants";
+<<<<<<< Updated upstream
+=======
+import { TherapistDisplayName } from "@/components/ui/TherapistDisplayName";
+>>>>>>> Stashed changes
 
 /**
  * @param {object} props
@@ -29,7 +33,12 @@ export function TherapistListCard({
         ? "border-2 border-primary shadow-lg shadow-primary/10"
         : "border border-border-light hover:border-primary/30 hover:shadow-md";
 
+<<<<<<< Updated upstream
     const titleAcronym = getTherapistTitleAcronym(therapist.licenseType);
+=======
+    const displayName = formatTherapistDisplayName(therapist.fullName, therapist.licenseType);
+    const disciplineLabel = getTherapistTitleAcronym(therapist.licenseType) ?? "Licensed";
+>>>>>>> Stashed changes
 
     return (
         <motion.div
@@ -46,7 +55,7 @@ export function TherapistListCard({
         >
             <div className="flex gap-3">
                 <UserAvatar
-                    name={therapist.fullName || therapist.licenseType || "Therapist"}
+                    name={displayName}
                     photoUrl={therapist.photoUrl}
                     size="lg"
                 />
@@ -55,7 +64,14 @@ export function TherapistListCard({
                     <div className="flex items-start justify-between gap-2">
                         <div className="min-w-0">
                             <h3 className="text-sm font-bold text-text-main truncate">
+<<<<<<< Updated upstream
                                 {formatTherapistDisplayName(therapist.fullName, therapist.licenseType)}
+=======
+                                <TherapistDisplayName
+                                    fullName={therapist.fullName}
+                                    licenseType={therapist.licenseType}
+                                />
+>>>>>>> Stashed changes
                             </h3>
                             {therapist.licenseType && (
                                 <p className="text-xs text-primary font-medium mt-0.5 truncate">

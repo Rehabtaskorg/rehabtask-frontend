@@ -14,6 +14,8 @@ import {
     useApproveBookingReschedule,
     useDenyBookingReschedule,
 } from '@/hooks/useAdmin';
+import { formatTherapistDisplayName } from '@/lib/constants';
+import { TherapistDisplayName } from '@/components/ui/TherapistDisplayName';
 
 const fmt$ = (v) =>
     new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD' }).format(parseFloat(v) || 0);
@@ -183,7 +185,11 @@ function BookingSidePanel({ booking, onClose, onCancel, onApproveReschedule, onD
                             <MdPerson className="text-sm" /> Therapist
                         </dt>
                         <dd className="font-medium text-text-main  text-right">
-                            {booking.therapist?.fullName || '—'}
+                            <TherapistDisplayName
+                                fullName={booking.therapist?.fullName}
+                                licenseType={booking.therapist?.primaryLicenseType}
+                                fallback="—"
+                            />
                         </dd>
                     </div>
 
@@ -643,7 +649,11 @@ export default function AdminBookingsPage() {
                                                     {b.customer?.fullName || '—'}
                                                 </td>
                                                 <td className="px-5 py-3.5 text-text-muted  hidden md:table-cell">
-                                                    {b.therapist?.fullName || '—'}
+                                                    <TherapistDisplayName
+                                                        fullName={b.therapist?.fullName}
+                                                        licenseType={b.therapist?.primaryLicenseType}
+                                                        fallback="—"
+                                                    />
                                                 </td>
                                                 <td className="px-5 py-3.5 text-text-muted  hidden lg:table-cell">
                                                     {fmtDate(b.scheduledDate)}

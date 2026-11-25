@@ -3,7 +3,8 @@
 import { useState } from "react";
 import { MdStar, MdCheckCircle } from "react-icons/md";
 import ReviewForm from "@/components/therapist/ReviewForm";
-import { BOOKING_STATUS } from "@/lib/constants";
+import { BOOKING_STATUS, formatTherapistDisplayName } from "@/lib/constants";
+import { TherapistDisplayName } from "@/components/ui/TherapistDisplayName";
 
 /**
  * Prompts a customer to rate a therapist once their booking is complete.
@@ -27,7 +28,17 @@ export function BookingReviewCard({ booking, onReviewed, isFormInitiallyOpen = f
 
     if (!isReviewable) return null;
 
-    const therapistName = booking.therapist?.fullName || "your therapist";
+    const therapistName = formatTherapistDisplayName(
+        booking.therapist?.fullName,
+        booking.therapist?.primaryLicenseType
+    );
+    const therapistNameNode = (
+        <TherapistDisplayName
+            fullName={booking.therapist?.fullName}
+            licenseType={booking.therapist?.primaryLicenseType}
+            fallback="your therapist"
+        />
+    );
 
     if (isSubmitted) {
         return (
@@ -76,7 +87,7 @@ export function BookingReviewCard({ booking, onReviewed, isFormInitiallyOpen = f
                         Rate your experience
                     </h2>
                     <p className="text-sm text-text-muted mt-0.5">
-                        How was working with {therapistName}? Your feedback helps other customers.
+                        How was working with {therapistNameNode}? Your feedback helps other customers.
                     </p>
                 </div>
             </div>

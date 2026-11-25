@@ -8,6 +8,8 @@ import {
 import { resolveVisitPlan, hasPlanOverride, computeTotalVisits } from "@/lib/visitPlan";
 import { formatDate } from "@/utils/dates";
 import { TherapistProfileLink } from "@/components/ui/TherapistProfileLink";
+import { formatTherapistDisplayName } from "@/lib/constants";
+import { TherapistDisplayName } from "@/components/ui/TherapistDisplayName";
 
 const OFFER_STATUS_STYLES = {
     pending:          "bg-amber-100 text-amber-700  ",
@@ -44,7 +46,8 @@ export default function RequestDetailOfferCard({
 }) {
     const [imgError, setImgError] = useState(false);
     const therapist = offer.therapist || {};
-    const initial = (therapist.fullName || "T").charAt(0).toUpperCase();
+    const displayName = formatTherapistDisplayName(therapist.fullName, therapist.primaryLicenseType);
+    const initial = displayName.charAt(0).toUpperCase();
     const isExpired = offer.status === "pending" && offer.expiresAt && new Date(offer.expiresAt) <= new Date();
     const displayStatus = isExpired ? "expired" : offer.status;
     const isActionable = offer.status === "pending" && !isExpired;
@@ -59,7 +62,7 @@ export default function RequestDetailOfferCard({
                 {therapist.profilePhotoUrl && !imgError ? (
                     <Image
                         src={therapist.profilePhotoUrl}
-                        alt={therapist.fullName}
+                        alt={displayName}
                         width={56}
                         height={56}
                         onError={() => setImgError(true)}
@@ -74,7 +77,12 @@ export default function RequestDetailOfferCard({
                 <div className="flex-1 min-w-0">
                     <div className="flex items-start justify-between gap-3 mb-1">
                         <div className="flex flex-wrap items-center gap-2 min-w-0">
-                            <h4 className="font-bold text-text-main ">{therapist.fullName || "Therapist"}</h4>
+                            <h4 className="font-bold text-text-main ">
+                                <TherapistDisplayName
+                                    fullName={therapist.fullName}
+                                    licenseType={therapist.primaryLicenseType}
+                                />
+                            </h4>
                             <span className={`px-2 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider ${OFFER_STATUS_STYLES[displayStatus]}`}>
                                 {displayStatus.replace(/_/g, " ")}
                             </span>
