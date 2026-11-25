@@ -1,8 +1,7 @@
 import { MdDescription } from 'react-icons/md';
 import { PendingReviewBadge } from '@/components/features/admin/PendingReviewBadge';
-import { THERAPIST_STATUS_STYLES, THERAPIST_STATUS_FALLBACK, fmtDate } from './therapistStatusStyles';
-import { formatTherapistDisplayName } from '@/lib/constants';
 import { TherapistDisplayName } from '@/components/ui/TherapistDisplayName';
+import { THERAPIST_STATUS_STYLES, THERAPIST_STATUS_FALLBACK, fmtDate } from './therapistStatusStyles';
 
 /**
  * A single row in the admin therapist table. Clicking it toggles the side panel.
@@ -14,7 +13,6 @@ import { TherapistDisplayName } from '@/components/ui/TherapistDisplayName';
  */
 export function TherapistTableRow({ therapist, isSelected, onSelect }) {
     const profile = therapist.therapistProfile;
-    const displayName = formatTherapistDisplayName(profile?.fullName, profile?.primaryLicenseType);
 
     return (
         <tr
@@ -25,13 +23,14 @@ export function TherapistTableRow({ therapist, isSelected, onSelect }) {
             <td className="px-5 py-4">
                 <div className="flex items-center gap-3">
                     <div className="h-9 w-9 rounded-full bg-primary/10  flex items-center justify-center text-xs font-bold text-primary shrink-0">
-                        {displayName?.charAt(0)?.toUpperCase() || 'T'}
+                        {profile?.fullName?.charAt(0)?.toUpperCase() || 'T'}
                     </div>
                     <div className="min-w-0">
                         <p className="font-medium text-text-main  truncate">
                             <TherapistDisplayName
                                 fullName={profile?.fullName}
                                 licenseType={profile?.primaryLicenseType}
+                                fallback="—"
                             />
                         </p>
                         <p className="text-xs text-text-muted  truncate hidden sm:block">{therapist.email}</p>

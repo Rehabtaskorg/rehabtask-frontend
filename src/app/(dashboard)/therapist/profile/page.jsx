@@ -14,8 +14,7 @@ import Button from "@/components/ui/Button";
 import { MdPerson, MdMap, MdSchedule, MdRefresh, MdInfo, MdError } from "react-icons/md";
 import { usePageTitle } from "@/hooks/usePageTitle";
 import UserAvatar from "@/components/ui/UserAvatar";
-import { APPROVAL_STATUS, formatTherapistDisplayName } from "@/lib/constants";
-import { TherapistDisplayName } from "@/components/ui/TherapistDisplayName";
+import { APPROVAL_STATUS } from "@/lib/constants";
 
 const TABS = [
     { key: "profile", label: "Profile", icon: MdPerson },
@@ -94,34 +93,16 @@ function TherapistProfileContent() {
             {/* Page Header */}
             <div className="flex flex-col sm:flex-row sm:items-center gap-4 mb-8">
                 <UserAvatar
-                    name={formatTherapistDisplayName(profile.fullName, profile.primaryLicenseType)}
+                    name={profile.fullName}
                     photoUrl={profile.profilePhotoUrl}
                     size="xl"
                     className="border-2 border-border-light "
                 />
                 <div>
                     <h1 className="text-2xl font-bold text-text-main ">
-<<<<<<< Updated upstream
-                        {profile.fullName
-                            ? `${profile.fullName}${profile.primaryLicenseType ? `, ${({ "Physical Therapist": "PT", "Physical Therapist Assistant": "PTA", "Occupational Therapist": "OT", "Occupational Therapist Assistant": "COTA", "Speech-Language Pathologist": "SLP" }[profile.primaryLicenseType] || "")}` : ""}`.replace(/, $/, "")
-                            : "My Profile"}
-=======
-                        {profile.fullName ? (
-                            <TherapistDisplayName
-                                fullName={profile.fullName}
-                                licenseType={profile.primaryLicenseType}
-                            />
-                        ) : (
-                            "My Profile"
-                        )}
->>>>>>> Stashed changes
+                        {profile.fullName || "My Profile"}
                     </h1>
                     <div className="flex items-center gap-3 mt-1 flex-wrap">
-                        {profile.primaryLicenseType && (
-                            <span className="text-sm text-primary font-medium">
-                                {profile.primaryLicenseType}
-                            </span>
-                        )}
                         {profile.specialization && (
                             <span className="text-sm text-text-muted">
                                 {profile.specialization}

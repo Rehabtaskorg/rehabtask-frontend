@@ -1,27 +1,22 @@
 import { getTherapistTitleAcronym } from "@/lib/constants";
 
 /**
- * Renders a therapist name with a colored discipline acronym, e.g.
- * "Sarah Chen, <blue>PT</blue>" — matching the search-card mock.
- *
- * Use `formatTherapistDisplayName` for plain-string contexts (aria-labels,
- * `<option>`, alt text). Use this component wherever the name is visible UI.
+ * Therapist name with a colored service-type abbreviation beside it.
+ * Renders e.g. "Sarah Chen, PT" where PT is medium blue so it reads apart from the name.
  *
  * @param {Object} props
  * @param {string|null|undefined} props.fullName
- * @param {string|null|undefined} [props.licenseType] - primaryLicenseType or licenseType
- * @param {string} [props.className] - Classes for the outer wrapper (inherit bold/size from parent via empty default)
- * @param {string} [props.nameClassName] - Classes for the name portion
- * @param {string} [props.acronymClassName] - Override acronym color (default sky blue)
- * @param {string} [props.fallback="Therapist"]
+ * @param {string|null|undefined} props.licenseType - primaryLicenseType / licenseType
+ * @param {string} [props.fallback="Therapist"] - Shown when fullName is empty
+ * @param {string} [props.className] - Classes on the outer wrapper
+ * @param {string} [props.acronymClassName="text-blue-600"] - Classes on the abbreviation
  */
 export function TherapistDisplayName({
     fullName,
     licenseType,
-    className = "",
-    nameClassName = "",
-    acronymClassName = "text-sky-600",
     fallback = "Therapist",
+    className = "",
+    acronymClassName = "text-blue-600",
 }) {
     const name = (fullName || "").trim() || fallback;
     const acronym = getTherapistTitleAcronym(licenseType);
@@ -30,24 +25,10 @@ export function TherapistDisplayName({
         return <span className={className || undefined}>{name}</span>;
     }
 
-    // Avoid double-appending if the stored name already includes the suffix
-    const suffix = `, ${acronym}`;
-    if (name.endsWith(suffix) || name.endsWith(` ${acronym}`)) {
-        const bare = name.endsWith(suffix)
-            ? name.slice(0, -suffix.length)
-            : name.slice(0, -(acronym.length + 1));
-        return (
-            <span className={className || undefined}>
-                <span className={nameClassName || undefined}>{bare}</span>
-                <span className={acronymClassName}>, {acronym}</span>
-            </span>
-        );
-    }
-
     return (
         <span className={className || undefined}>
-            <span className={nameClassName || undefined}>{name}</span>
-            <span className={acronymClassName}>, {acronym}</span>
+            {name},{" "}
+            <span className={`font-bold ${acronymClassName}`}>{acronym}</span>
         </span>
     );
 }

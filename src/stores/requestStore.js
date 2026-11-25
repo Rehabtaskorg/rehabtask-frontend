@@ -77,7 +77,7 @@ const useRequestStore = create(
                         emr: request.emr || "",
                         emrOther: "",
                         visitTypeOther: "",
-                        specialInstructions: request.specialInstructions || request.description || "",
+                        specialInstructions: request.specialInstructions || "",
                         visitsPerWeek: request.visitsPerWeek ? String(request.visitsPerWeek) : "",
                         numberOfWeeks: request.numberOfWeeks ? String(request.numberOfWeeks) : "",
                     },

@@ -16,7 +16,4 @@ export const therapistsPublicApi = {
     getTherapistReviews: async (therapistId, page = 1, limit = 10) => {
         return api.get(`/therapists/${therapistId}/reviews`, { params: { page, limit } });
     },
-    getDocumentUrl: async (therapistId, documentId) => {
-        return api.get(`/therapists/${therapistId}/documents/${documentId}`);
-    },
 };

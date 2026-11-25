@@ -1,9 +1,10 @@
 "use client";
 
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
+import { useDropzone } from "react-dropzone";
 import { z } from "zod";
 import { MdInfoOutline, MdClose } from "react-icons/md";
 
@@ -11,17 +12,11 @@ import useOnboardingStore from "@/stores/onboardingStore";
 import { credentialsSchema } from "@/lib/validators/onboarding.schema";
 import { onboardingAPI } from "@/services/onboarding.api";
 import OnboardingProgressBar from "@/components/therapist/OnboardingProgressBar";
-import { DocumentDropzone } from "@/components/features/onboarding/DocumentDropzone";
 import { US_STATES } from "@/lib/constants/credentials";
-import { THERAPIST_DOCUMENT_TYPE_LABELS } from "@/lib/constants";
 import { useAuth } from "@/hooks/useAuth";
 import { useAnalytics } from "@/hooks/useAnalytics";
 import { useOnboardingDataSync } from "@/hooks/useOnboardingDataSync";
 import { usePageTitle } from "@/hooks/usePageTitle";
-
-const MAX_LICENSE_DOCS = 5;
-const ALLOWED_DOC_TYPES = ["application/pdf", "image/jpeg", "image/jpg", "image/png"];
-const MAX_DOC_BYTES = 25 * 1024 * 1024;
 
 /** States available for additional license selection, excludes already-selected ones. */
 const getAvailableStates = (selectedCodes, primaryState) =>
@@ -53,7 +48,7 @@ export function CredentialsForm() {
 
     const [loading, setLoading] = useState(false);
     const [uploadError, setUploadError] = useState("");
-    const [uploadingLicenseIndex, setUploadingLicenseIndex] = useState(null);
+    const [uploading, setUploading] = useState(false);
     const [w9Uploading, setW9Uploading] = useState(false);
 
     // Additional license states — managed outside RHF as an array of codes
@@ -136,88 +131,23 @@ export function CredentialsForm() {
         setAdditionalStates((prev) => prev.filter((s) => s !== code));
     };
 
-    const licenseSlotIndexes = useMemo(() => {
-        const indexes = [0];
-        for (let i = 1; i < MAX_LICENSE_DOCS; i += 1) {
-            if (uploadedDocs[i] || uploadedDocs[i - 1]) indexes.push(i);
-            else break;
-        }
-        return indexes;
-    }, [uploadedDocs]);
-
-    const validateUploadFile = useCallback((file) => {
-        if (!file) return "No file selected.";
-        if (file.size > MAX_DOC_BYTES) return `${file.name} is too large. Maximum size is 25MB.`;
-        if (!ALLOWED_DOC_TYPES.includes(file.type)) {
-            return `${file.name} has invalid type. Only PDF, JPEG, and PNG are allowed.`;
-        }
-        if (!user) return "User not authenticated. Please log in again.";
-        return null;
-    }, [user]);
-
-    const handleLicenseDrop = useCallback(
-        (slotIndex) => async (acceptedFiles) => {
-            const file = acceptedFiles[0];
-            setUploadError("");
-            const validationError = validateUploadFile(file);
-            if (validationError) {
-                setUploadError(validationError);
-                return;
-            }
-            if (uploadedDocs.length >= MAX_LICENSE_DOCS) {
-                setUploadError(`You can only upload a maximum of ${MAX_LICENSE_DOCS} license documents.`);
-                return;
-            }
-
-            setUploadingLicenseIndex(slotIndex);
-            try {
-                const result = await onboardingAPI.uploadDocument(file, "license", "license");
-                addLicenseDocument({
-                    id: result.id,
-                    path: result.path,
-                    fileName: result.fileName,
-                    fileSize: result.fileSize,
-                    documentType: result.documentType,
-                    mimeType: result.mimeType,
-                });
-            } catch (err) {
-                setUploadError(`Failed to upload ${file.name}. ${err.message}`);
-            } finally {
-                setUploadingLicenseIndex(null);
-            }
-        },
-        [validateUploadFile, uploadedDocs.length, addLicenseDocument]
-    );
-
-    const handleLicenseDropRejected = useCallback(
-        () => setUploadError("Invalid file type. Only PDF, JPEG, and PNG files are allowed."),
-        []
-    );
-
-    const handleRemoveLicense = useCallback(
-        (index) => async () => {
-            setUploadError("");
-            const doc = uploadedDocs[index];
-            if (doc?.id) {
-                try {
-                    await onboardingAPI.deleteDocument(doc.id);
-                } catch {
-                    setUploadError(`Could not delete ${doc.fileName} from storage. Please try again.`);
-                    return;
-                }
-            }
-            removeLicenseDocument(index);
-        },
-        [uploadedDocs, removeLicenseDocument]
-    );
-
     const handleW9Drop = useCallback(
         async (acceptedFiles) => {
             const file = acceptedFiles[0];
+            if (!file) return;
             setUploadError("");
-            const validationError = validateUploadFile(file);
-            if (validationError) {
-                setUploadError(validationError);
+
+            if (file.size > 25 * 1024 * 1024) {
+                setUploadError(`${file.name} is too large. Maximum size is 25MB.`);
+                return;
+            }
+            const allowedTypes = ["application/pdf", "image/jpeg", "image/jpg", "image/png"];
+            if (!allowedTypes.includes(file.type)) {
+                setUploadError(`${file.name} has invalid type. Only PDF, JPEG, and PNG are allowed.`);
+                return;
+            }
+            if (!user) {
+                setUploadError("User not authenticated. Please log in again.");
                 return;
             }
 
@@ -238,7 +168,7 @@ export function CredentialsForm() {
                 setW9Uploading(false);
             }
         },
-        [validateUploadFile, setW9Document]
+        [user, setW9Document]
     );
 
     const handleRemoveW9 = async () => {
@@ -316,7 +246,105 @@ export function CredentialsForm() {
         }
     };
 
-    const isUploading = uploadingLicenseIndex != null || w9Uploading;
+    const onDrop = useCallback(
+        async (acceptedFiles) => {
+            setUploadError("");
+
+            if (uploadedDocs.length + acceptedFiles.length > 5) {
+                setUploadError(
+                    `You can only upload a maximum of 5 documents. You currently have ${uploadedDocs.length} document(s).`
+                );
+                return;
+            }
+
+            if (!user) {
+                setUploadError("User not authenticated. Please log in again.");
+                return;
+            }
+
+            setUploading(true);
+
+            try {
+                for (const file of acceptedFiles) {
+                    if (file.size > 25 * 1024 * 1024) {
+                        setUploadError(`${file.name} is too large. Maximum size is 25MB.`);
+                        continue;
+                    }
+
+                    const allowedTypes = ["application/pdf", "image/jpeg", "image/jpg", "image/png"];
+                    if (!allowedTypes.includes(file.type)) {
+                        setUploadError(`${file.name} has invalid type. Only PDF, JPEG, and PNG are allowed.`);
+                        continue;
+                    }
+
+                    try {
+                        const result = await onboardingAPI.uploadDocument(file, "license", "license");
+                        addLicenseDocument({
+                            id: result.id,
+                            path: result.path,
+                            fileName: result.fileName,
+                            fileSize: result.fileSize,
+                            documentType: result.documentType,
+                            mimeType: result.mimeType,
+                        });
+                    } catch (err) {
+                        setUploadError(`Failed to upload ${file.name}. ${err.message}`);
+                    }
+                }
+            } finally {
+                setUploading(false);
+            }
+        },
+        [uploadedDocs.length, user, addLicenseDocument]
+    );
+
+    const { getRootProps, getInputProps, isDragActive } = useDropzone({
+        onDrop,
+        onDropRejected: (rejections) => {
+            const code = rejections[0]?.errors[0]?.code;
+            if (code === "file-invalid-type") {
+                setUploadError("Invalid file type. Only PDF, JPEG, and PNG files are allowed.");
+            } else if (code === "too-many-files") {
+                setUploadError("Too many files. Maximum 5 documents allowed.");
+            } else {
+                setUploadError("File rejected. Please check the file type and try again.");
+            }
+        },
+        accept: {
+            "application/pdf": [".pdf"],
+            "image/*": [".jpeg", ".jpg", ".png"],
+        },
+        multiple: true,
+        maxFiles: 5,
+        disabled: uploadedDocs.length >= 5 || uploading || authLoading,
+    });
+
+    const { getRootProps: getW9RootProps, getInputProps: getW9InputProps, isDragActive: isW9DragActive } = useDropzone({
+        onDrop: handleW9Drop,
+        onDropRejected: () => setUploadError("Invalid file type. Only PDF, JPEG, and PNG files are allowed."),
+        accept: {
+            "application/pdf": [".pdf"],
+            "image/*": [".jpeg", ".jpg", ".png"],
+        },
+        multiple: false,
+        maxFiles: 1,
+        disabled: !!w9Doc || w9Uploading || authLoading,
+    });
+
+    const handleRemoveDocument = async (index) => {
+        setUploadError("");
+        const doc = uploadedDocs[index];
+        if (doc?.id) {
+            try {
+                await onboardingAPI.deleteDocument(doc.id);
+            } catch (err) {
+                // log but don't block UI — document is removed locally regardless
+                setUploadError(`Could not delete ${doc.fileName} from storage. Please try again.`);
+                return;
+            }
+        }
+        removeLicenseDocument(index);
+    };
 
     return (
         <div className="min-h-screen bg-background-light py-10 px-4">
@@ -548,61 +576,147 @@ export function CredentialsForm() {
                             </div>
                         </div>
 
-                        {/* Section 5 — Separate license document fields */}
-                        <div className="space-y-6 pt-2">
-                            {licenseSlotIndexes.map((slotIndex) => {
-                                const isPrimary = slotIndex === 0;
-                                const label = isPrimary
-                                    ? THERAPIST_DOCUMENT_TYPE_LABELS.license
-                                    : slotIndex === 1
-                                        ? "Additional License Certificate"
-                                        : `Additional License Certificate (${slotIndex})`;
+                        {/* Section 5 — License Document Upload */}
+                        <div className="flex flex-col gap-2">
+                            <label className="text-text-main text-sm font-semibold">
+                                Professional License Certificate{" "}
+                                <span className="text-text-muted font-normal">
+                                    ({uploadedDocs.length}/5)
+                                </span>
+                            </label>
 
-                                return (
-                                    <DocumentDropzone
-                                        key={`license-slot-${slotIndex}`}
-                                        label={label}
-                                        required={isPrimary}
-                                        helperText={
-                                            isPrimary
-                                                ? "Upload a clear photo or PDF of your active professional license."
-                                                : "Optional — add another state license or renewal certificate if needed."
-                                        }
-                                        document={uploadedDocs[slotIndex] || null}
-                                        uploading={uploadingLicenseIndex === slotIndex}
-                                        disabled={authLoading || isUploading}
-                                        onDrop={handleLicenseDrop(slotIndex)}
-                                        onDropRejected={handleLicenseDropRejected}
-                                        onRemove={handleRemoveLicense(slotIndex)}
-                                    />
-                                );
-                            })}
+                            <div
+                                {...getRootProps()}
+                                className={`border-2 border-dashed border-border-light rounded-xl p-10 flex flex-col items-center justify-center bg-muted-light transition-colors ${uploadedDocs.length >= 5 || uploading
+                                        ? "opacity-50 cursor-not-allowed"
+                                        : "hover:bg-primary/5 hover:border-primary cursor-pointer group"
+                                    }`}
+                            >
+                                <input {...getInputProps()} />
 
-                            <DocumentDropzone
-                                label={THERAPIST_DOCUMENT_TYPE_LABELS.w9}
-                                helperText={
+                                {uploading ? (
+                                    <div className="flex flex-col items-center gap-4">
+                                        <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-primary" />
+                                        <p className="text-text-main text-base font-medium">
+                                            Uploading documents...
+                                        </p>
+                                    </div>
+                                ) : (
                                     <>
-                                        Required for payment processing. You can upload it now or provide it later.{" "}
-                                        <a
-                                            href="https://www.irs.gov/pub/irs-pdf/fw9.pdf"
-                                            target="_blank"
-                                            rel="noopener noreferrer"
-                                            className="text-primary underline"
-                                            onClick={(e) => e.stopPropagation()}
-                                        >
-                                            Download blank W-9
-                                        </a>
+                                        <div className="size-12 rounded-full bg-primary/10 flex items-center justify-center mb-4 group-hover:scale-110 transition-transform">
+                                            <svg className="w-8 h-8 text-primary" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M7 16a4 4 0 01-.88-7.903A5 5 0 1115.9 6L16 6a5 5 0 011 9.9M15 13l-3-3m0 0l-3 3m3-3v12" />
+                                            </svg>
+                                        </div>
+                                        <p className="text-text-main text-base font-medium text-center">
+                                            {uploadedDocs.length >= 5
+                                                ? "Maximum 5 documents uploaded"
+                                                : isDragActive
+                                                    ? "Drop files here..."
+                                                    : "Click to upload or drag and drop"}
+                                        </p>
+                                        <p className="text-text-muted text-sm mt-1 text-center">
+                                            PDF, JPG or PNG (max. 25MB each)
+                                        </p>
                                     </>
-                                }
-                                document={w9Doc}
-                                uploading={w9Uploading}
-                                disabled={authLoading || isUploading}
-                                onDrop={handleW9Drop}
-                                onDropRejected={handleLicenseDropRejected}
-                                onRemove={handleRemoveW9}
-                            />
+                                )}
+                            </div>
 
-                            {uploadError && <p className="text-red-500 text-sm">{uploadError}</p>}
+                            {uploadError && (
+                                <p className="text-red-500 text-sm">{uploadError}</p>
+                            )}
+
+                            {uploadedDocs.length > 0 && (
+                                <div className="mt-4 space-y-2">
+                                    {uploadedDocs.map((doc, index) => (
+                                        <div
+                                            key={index}
+                                            className="flex items-center justify-between bg-muted-light p-3 rounded-lg border border-border-light"
+                                        >
+                                            <div className="flex items-center gap-3">
+                                                <svg className="w-5 h-5 text-primary shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+                                                </svg>
+                                                <span className="text-text-main text-sm truncate">
+                                                    {doc.fileName}
+                                                </span>
+                                            </div>
+                                            <button
+                                                type="button"
+                                                onClick={() => handleRemoveDocument(index)}
+                                                className="text-red-500 hover:text-red-600 font-semibold text-sm shrink-0 ml-4"
+                                            >
+                                                Remove
+                                            </button>
+                                        </div>
+                                    ))}
+                                </div>
+                            )}
+                        </div>
+
+                        {/* Section 6 — W-9 Upload */}
+                        <div className="flex flex-col gap-2 pt-2">
+                            <label className="text-text-main text-sm font-semibold">
+                                W-9 Tax Form{" "}
+                                <span className="text-text-muted font-normal">(optional)</span>
+                            </label>
+                            <p className="text-xs text-text-muted">
+                                Required for payment processing. You can upload it now or provide it later.{" "}
+                                <a
+                                    href="https://www.irs.gov/pub/irs-pdf/fw9.pdf"
+                                    target="_blank"
+                                    rel="noopener noreferrer"
+                                    className="text-primary underline"
+                                >
+                                    Download blank W-9
+                                </a>
+                            </p>
+
+                            {w9Doc ? (
+                                <div className="flex items-center justify-between bg-muted-light p-3 rounded-lg border border-border-light">
+                                    <div className="flex items-center gap-3">
+                                        <svg className="w-5 h-5 text-primary shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+                                        </svg>
+                                        <span className="text-text-main text-sm truncate">{w9Doc.fileName}</span>
+                                    </div>
+                                    <button
+                                        type="button"
+                                        onClick={handleRemoveW9}
+                                        className="text-red-500 hover:text-red-600 font-semibold text-sm shrink-0 ml-4"
+                                    >
+                                        Remove
+                                    </button>
+                                </div>
+                            ) : (
+                                <div
+                                    {...getW9RootProps()}
+                                    className={`border-2 border-dashed border-border-light rounded-xl p-8 flex flex-col items-center justify-center bg-muted-light transition-colors ${w9Uploading
+                                            ? "opacity-50 cursor-not-allowed"
+                                            : "hover:bg-primary/5 hover:border-primary cursor-pointer group"
+                                        }`}
+                                >
+                                    <input {...getW9InputProps()} />
+                                    {w9Uploading ? (
+                                        <div className="flex flex-col items-center gap-3">
+                                            <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-primary" />
+                                            <p className="text-text-main text-sm font-medium">Uploading W-9...</p>
+                                        </div>
+                                    ) : (
+                                        <>
+                                            <div className="size-10 rounded-full bg-primary/10 flex items-center justify-center mb-3 group-hover:scale-110 transition-transform">
+                                                <svg className="w-6 h-6 text-primary" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M7 16a4 4 0 01-.88-7.903A5 5 0 1115.9 6L16 6a5 5 0 011 9.9M15 13l-3-3m0 0l-3 3m3-3v12" />
+                                                </svg>
+                                            </div>
+                                            <p className="text-text-main text-sm font-medium text-center">
+                                                {isW9DragActive ? "Drop W-9 here..." : "Click to upload or drag and drop"}
+                                            </p>
+                                            <p className="text-text-muted text-xs mt-1 text-center">PDF, JPG or PNG (max. 25MB)</p>
+                                        </>
+                                    )}
+                                </div>
+                            )}
                         </div>
 
                         {/* Footer */}
@@ -620,7 +734,7 @@ export function CredentialsForm() {
 
                             <button
                                 type="submit"
-                                disabled={loading || isUploading}
+                                disabled={loading || uploading}
                                 className="bg-primary text-white px-8 py-3 rounded-lg font-bold hover:brightness-95 transition-all shadow-md shadow-primary/20 disabled:opacity-50 disabled:cursor-not-allowed"
                             >
                                 {loading ? "Saving..." : "Save & Continue"}

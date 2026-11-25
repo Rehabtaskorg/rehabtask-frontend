@@ -16,13 +16,8 @@ import { UserText } from "@/components/ui/UserText";
 import Footer from "@/components/landing/Footer";
 import Navbar from "@/components/landing/Navbar";
 import { useAnalytics } from "@/hooks/useAnalytics";
-<<<<<<< Updated upstream
 import { REVIEW_CATEGORIES } from "@/lib/constants";
-import { TherapistPublicDocuments } from "@/components/public/TherapistPublicDocuments";
-=======
-import { REVIEW_CATEGORIES, formatTherapistDisplayName } from "@/lib/constants";
 import { TherapistDisplayName } from "@/components/ui/TherapistDisplayName";
->>>>>>> Stashed changes
 
 function formatTime(t) {
     if (!t) return "";
@@ -110,7 +105,6 @@ function TherapistPublicProfileContent() {
     const primaryArea = profile.workAreas?.[0];
     const rate = profile.ratePerVisit ? parseFloat(profile.ratePerVisit) : null;
     const hasAdditionalRates = profile.evaluationRate != null || profile.travelFee != null;
-    const displayName = formatTherapistDisplayName(profile.fullName, profile.primaryLicenseType);
 
     return (
         <>
@@ -129,7 +123,7 @@ function TherapistPublicProfileContent() {
                                 <div className="flex flex-col md:flex-row gap-6 items-start md:items-center">
                                     <div className="relative shrink-0">
                                         <UserAvatar
-                                            name={displayName}
+                                            name={profile.primaryLicenseType || "Therapist"}
                                             photoUrl={profile.profilePhotoUrl}
                                             size="3xl"
                                             className="border-4 border-white shadow-md"
@@ -169,9 +163,9 @@ function TherapistPublicProfileContent() {
                                             <span className="bg-emerald-50 border border-emerald-200 text-emerald-700 text-[10px] uppercase tracking-wider font-bold px-3 py-1.5 rounded-lg flex items-center gap-1">
                                                 <MdVerified className="text-xs" /> Background Verified
                                             </span>
-                                            {profile.approvalStatus === "approved" && (
+                                            {profile.hipaaAttested && (
                                                 <span className="bg-blue-50 border border-blue-200 text-blue-700 text-[10px] uppercase tracking-wider font-bold px-3 py-1.5 rounded-lg flex items-center gap-1">
-                                                    <MdVerified className="text-xs" /> Verified
+                                                    <MdVerified className="text-xs" /> HIPAA Certified
                                                 </span>
                                             )}
                                             {profile.licenseVerified && (
@@ -287,18 +281,6 @@ function TherapistPublicProfileContent() {
                                             </div>
                                         )}
                                     </div>
-                                </motion.section>
-                            )}
-
-                            {profile.documents?.length > 0 && (
-                                <motion.section initial={{ opacity: 0, y: 15 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }} transition={{ duration: 0.5 }}>
-                                    <TherapistPublicDocuments
-                                        therapistId={profile.id}
-                                        documents={profile.documents}
-                                        licenseVerified={profile.licenseVerified}
-                                        insuranceVerified={profile.insuranceVerified}
-                                        variant="public"
-                                    />
                                 </motion.section>
                             )}
 
@@ -524,7 +506,7 @@ function TherapistPublicProfileContent() {
                                             { label: "Discipline type", value: profile.primaryLicenseType },
                                             { label: "Experience", value: profile.yearsOfExperience ? `${profile.yearsOfExperience} yrs` : "—" },
                                             ...(profile.yearsInHomeHealth != null ? [{ label: "Home Health Exp.", value: `${profile.yearsInHomeHealth} yrs` }] : []),
-                                            ...(profile.emr?.length ? [{ label: "EMR Systems", value: profile.emr.join(", ") }] : []),
+                                            ...(profile.emr ? [{ label: "EMR System", value: profile.emr }] : []),
                                             { label: "Rate", value: rate ? `$${rate}/visit` : "—" },
                                             ...(profile.evaluationRate != null ? [{ label: "Evaluation Rate", value: `$${parseFloat(profile.evaluationRate).toFixed(2)}` }] : []),
                                             ...(profile.travelFee != null ? [{ label: "Travel Fee", value: `$${parseFloat(profile.travelFee).toFixed(2)}` }] : []),

@@ -474,7 +474,7 @@ export default function SessionList({
                                                     disabled={isAnyLoading}
                                                     className="text-xs font-bold text-amber-600  hover:underline disabled:opacity-50"
                                                 >
-                                                    Extension
+                                                    Revision
                                                 </button>
                                             )}
                                         </>

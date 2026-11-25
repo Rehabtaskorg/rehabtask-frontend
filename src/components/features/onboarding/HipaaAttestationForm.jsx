@@ -4,14 +4,13 @@ import { useCallback, useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
+import { useDropzone } from "react-dropzone";
 import { MdVerifiedUser } from "react-icons/md";
 
 import useOnboardingStore from "@/stores/onboardingStore";
 import { hipaaSchema } from "@/lib/validators/onboarding.schema";
 import { onboardingAPI } from "@/services/onboarding.api";
 import OnboardingProgressBar from "@/components/therapist/OnboardingProgressBar";
-import { DocumentDropzone } from "@/components/features/onboarding/DocumentDropzone";
-import { THERAPIST_DOCUMENT_TYPE_LABELS } from "@/lib/constants";
 import { useAnalytics } from "@/hooks/useAnalytics";
 import { useOnboardingDataSync } from "@/hooks/useOnboardingDataSync";
 import { usePageTitle } from "@/hooks/usePageTitle";
@@ -94,9 +93,14 @@ export function HipaaAttestationForm() {
         updateHipaa({ document: null });
     };
 
-    const handleCertDropRejected = useCallback(() => {
-        setUploadError("Invalid file type. Only PDF, JPEG, and PNG files are allowed.");
-    }, []);
+    const { getRootProps, getInputProps, isDragActive } = useDropzone({
+        onDrop: handleCertDrop,
+        onDropRejected: () => setUploadError("Invalid file type. Only PDF, JPEG, and PNG files are allowed."),
+        accept: { "application/pdf": [".pdf"], "image/*": [".jpeg", ".jpg", ".png"] },
+        multiple: false,
+        maxFiles: 1,
+        disabled: !!certDoc || uploading,
+    });
 
     const onSubmit = async (data) => {
         setLoading(true);
@@ -169,16 +173,61 @@ export function HipaaAttestationForm() {
                                 </div>
                             </div>
 
-                            <DocumentDropzone
-                                label={THERAPIST_DOCUMENT_TYPE_LABELS.hipaa_certificate}
-                                helperText="Upload your HIPAA training completion certificate if you have one."
-                                document={certDoc}
-                                uploading={uploading}
-                                onDrop={handleCertDrop}
-                                onDropRejected={handleCertDropRejected}
-                                onRemove={handleRemoveCert}
-                                error={uploadError || undefined}
-                            />
+                            {/* Certificate Upload */}
+                            <div className="flex flex-col gap-3">
+                                <label className="text-text-main text-base font-semibold">
+                                    HIPAA Training Certificate{" "}
+                                    <span className="text-text-muted font-normal text-sm">(optional)</span>
+                                </label>
+                                <p className="text-xs text-text-muted">
+                                    Upload your HIPAA training completion certificate if you have one. PDF, JPG or PNG (max. 25MB).
+                                </p>
+
+                                {certDoc ? (
+                                    <div className="flex items-center justify-between bg-muted-light p-3 rounded-lg border border-border-light">
+                                        <div className="flex items-center gap-3">
+                                            <svg className="w-5 h-5 text-primary shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+                                            </svg>
+                                            <span className="text-text-main text-sm truncate">{certDoc.fileName}</span>
+                                        </div>
+                                        <button
+                                            type="button"
+                                            onClick={handleRemoveCert}
+                                            className="text-red-500 hover:text-red-600 font-semibold text-sm shrink-0 ml-4"
+                                        >
+                                            Remove
+                                        </button>
+                                    </div>
+                                ) : (
+                                    <div
+                                        {...getRootProps()}
+                                        className={`border-2 border-dashed border-border-light rounded-xl p-8 flex flex-col items-center justify-center bg-muted-light transition-colors ${uploading ? "opacity-50 cursor-not-allowed" : "hover:bg-primary/5 hover:border-primary cursor-pointer group"}`}
+                                    >
+                                        <input {...getInputProps()} />
+                                        {uploading ? (
+                                            <div className="flex flex-col items-center gap-3">
+                                                <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-primary" />
+                                                <p className="text-text-main text-sm font-medium">Uploading certificate...</p>
+                                            </div>
+                                        ) : (
+                                            <>
+                                                <div className="size-10 rounded-full bg-primary/10 flex items-center justify-center mb-3 group-hover:scale-110 transition-transform">
+                                                    <svg className="w-6 h-6 text-primary" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M7 16a4 4 0 01-.88-7.903A5 5 0 1115.9 6L16 6a5 5 0 011 9.9M15 13l-3-3m0 0l-3 3m3-3v12" />
+                                                    </svg>
+                                                </div>
+                                                <p className="text-text-main text-sm font-medium text-center">
+                                                    {isDragActive ? "Drop certificate here..." : "Click to upload or drag and drop"}
+                                                </p>
+                                                <p className="text-text-muted text-xs mt-1 text-center">PDF, JPG or PNG (max. 25MB)</p>
+                                            </>
+                                        )}
+                                    </div>
+                                )}
+
+                                {uploadError && <p className="text-red-500 text-sm">{uploadError}</p>}
+                            </div>
                         </div>
 
                         {/* Footer */}

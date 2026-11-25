@@ -5,10 +5,9 @@ import { useState } from "react";
 export function useAddressAutocomplete({ setValue, defaultAddressLine1 = "", isCoordinatesTracked = false }) {
     const [addressLine1Display, setAddressLine1Display] = useState(defaultAddressLine1);
 
-    const applyAddress = ({ formattedAddress, streetAddress, city, state, zipCode, latitude, longitude }) => {
-        const line1 = streetAddress || formattedAddress || "";
-        setAddressLine1Display(line1);
-        setValue("addressLine1", line1, { shouldValidate: false });
+    const applyAddress = ({ formattedAddress, city, state, zipCode, latitude, longitude }) => {
+        setAddressLine1Display(formattedAddress);
+        setValue("addressLine1", formattedAddress, { shouldValidate: false });
         setValue("city", city, { shouldValidate: false });
         setValue("state", state, { shouldValidate: false });
         setValue("zipCode", zipCode, { shouldValidate: false });

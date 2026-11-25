@@ -4,9 +4,8 @@ import { useEffect, useMemo } from "react";
 import { Map, AdvancedMarker, InfoWindow, useMap } from "@vis.gl/react-google-maps";
 import { MdStar, MdLocationOn, MdLock } from "react-icons/md";
 import UserAvatar from "@/components/ui/UserAvatar";
-import TherapistPriceMarker from "./TherapistPriceMarker";
-import { formatTherapistDisplayName } from "@/lib/constants";
 import { TherapistDisplayName } from "@/components/ui/TherapistDisplayName";
+import TherapistPriceMarker from "./TherapistPriceMarker";
 
 const DEFAULT_CENTER = { lat: 34.0522, lng: -118.2437 };
 const DEFAULT_ZOOM = 11;
@@ -49,10 +48,13 @@ function AggregateInfoWindow({ marker, onAuthGate }) {
                 {marker.therapists.map((t) => (
                     <li key={t.id} className="py-2.5 px-1">
                         <div className="flex items-start gap-2.5">
-                            <UserAvatar name={formatTherapistDisplayName(t.fullName, t.licenseType)} photoUrl={t.photoUrl} size="sm" />
+                            <UserAvatar name={t.fullName || "Therapist"} photoUrl={t.photoUrl} size="sm" />
                             <div className="flex-1 min-w-0">
                                 <p className="text-sm font-bold text-text-main truncate">
-                                    <TherapistDisplayName fullName={t.fullName} licenseType={t.licenseType} />
+                                    <TherapistDisplayName
+                                        fullName={t.fullName}
+                                        licenseType={t.licenseType || t.primaryLicenseType}
+                                    />
                                 </p>
                                 {t.reviewCount > 0 && (
                                     <div className="flex items-center text-amber-500 text-[10px] font-bold mt-0.5">

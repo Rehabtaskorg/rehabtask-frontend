@@ -36,7 +36,7 @@ export const useTherapistRegistration = (redirectTo = null) => {
                 fullName: formData.fullName,
                 phone: formData.phone,
                 phoneVerification: formData.phoneVerification,
-                smsOptIn: formData.smsOptIn ?? true,
+                smsOptIn: formData.smsOptIn ?? false,
             };
 
             const response = await authAPi.registerTherapist(payload);

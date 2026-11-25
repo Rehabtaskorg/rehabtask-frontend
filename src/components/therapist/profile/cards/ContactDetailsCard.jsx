@@ -7,26 +7,10 @@ import { InfoRow } from "./InfoRow";
 
 const US_STATE_SEPARATOR = ", ";
 
-function addressLineLooksComplete(line1, city, state) {
-    if (!line1 || !city) return false;
-    const lower = line1.toLowerCase();
-    return lower.includes(city.toLowerCase()) || (state && lower.includes(state.toLowerCase()));
-}
-
 function formatAddress(profile) {
-    const line1 = profile?.addressLine1?.trim();
-    const line2 = profile?.addressLine2?.trim();
-    const city = profile?.city?.trim();
-    const state = profile?.state?.trim();
-    const zip = profile?.zipCode?.trim();
-
-    if (line1 && addressLineLooksComplete(line1, city, state)) {
-        return [line1, line2].filter(Boolean).join(US_STATE_SEPARATOR) || null;
-    }
-
-    const street = [line1, line2].filter(Boolean).join(US_STATE_SEPARATOR);
-    const region = [city, state].filter(Boolean).join(US_STATE_SEPARATOR);
-    const tail = [region, zip].filter(Boolean).join(" ");
+    const street = [profile?.addressLine1, profile?.addressLine2].filter(Boolean).join(US_STATE_SEPARATOR);
+    const region = [profile?.city, profile?.state].filter(Boolean).join(US_STATE_SEPARATOR);
+    const tail = [region, profile?.zipCode].filter(Boolean).join(" ");
 
     return [street, tail].filter(Boolean).join(US_STATE_SEPARATOR) || null;
 }

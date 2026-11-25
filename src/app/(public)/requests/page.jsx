@@ -18,11 +18,9 @@ import Navbar from "@/components/landing/Navbar";
 
 const DISCIPLINE_LABELS = {
     all: "All",
-    pt: "PT",
-    ot: "OT",
+    pt: "PT / PTA",
+    ot: "OT / COTA",
     slp: "SLP",
-    pta: "PTA",
-    ota: "OTA",
 };
 
 const REQUEST_DISCIPLINE_PILLS = DISCIPLINE_PILLS.filter((p) => p.key in DISCIPLINE_LABELS);

@@ -42,7 +42,7 @@ export const CustomerRegistrationForm = () => {
             fullName: "",
             email: "",
             phone: "",
-            smsOptIn: true,
+            smsOptIn: false,
             password: "",
             agencyName: "",
         },
