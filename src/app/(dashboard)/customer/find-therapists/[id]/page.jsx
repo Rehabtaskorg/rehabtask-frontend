@@ -312,9 +312,19 @@ export default function TherapistProfilePage() {
                 )}
 
                 {/* ── Clinical Background ── */}
-                {(therapist.pastSettings?.length > 0 || therapist.populationExperience?.length > 0 || therapist.yearsInHomeHealth != null) && (
+                {(therapist.pastSettings?.length > 0 || therapist.populationExperience?.length > 0 || therapist.yearsInHomeHealth != null || therapist.emr?.length > 0) && (
                     <div className="bg-card-light border border-border-light rounded-xl p-6 sm:p-8 shadow-sm mb-6 space-y-4">
                         <h2 className="text-lg font-bold text-text-main">Clinical Background</h2>
+                        {therapist.emr?.length > 0 && (
+                            <div>
+                                <p className="text-xs text-text-muted font-bold uppercase tracking-wider mb-2">EMR Systems</p>
+                                <div className="flex flex-wrap gap-2">
+                                    {therapist.emr.map((system) => (
+                                        <span key={system} className="bg-primary/10 text-primary border border-primary/20 text-sm font-semibold px-3 py-1.5 rounded-lg">{system}</span>
+                                    ))}
+                                </div>
+                            </div>
+                        )}
                         {therapist.pastSettings?.length > 0 && (
                             <div>
                                 <p className="text-xs text-text-muted font-bold uppercase tracking-wider mb-2">Past Settings</p>

@@ -189,6 +189,7 @@ export function ProfessionalProfileForm() {
                 populationExperience,
                 yearsInHomeHealth: data.yearsInHomeHealth ? Number(data.yearsInHomeHealth) : null,
                 professionalSummary: data.professionalSummary,
+                emr: emrSystems,
                 profilePhotoUrl: data.profilePhotoUrl,
             };
 
@@ -339,6 +340,23 @@ export function ProfessionalProfileForm() {
                                     <span className="absolute right-4 top-1/2 -translate-y-1/2 text-gray-400 text-sm">yrs</span>
                                 </div>
                                 {errors.yearsInHomeHealth && <p className="text-red-500 text-sm">{errors.yearsInHomeHealth.message}</p>}
+                            </div>
+
+                            <div className="flex flex-col gap-2">
+                                <label className="text-text-main text-base font-semibold">
+                                    EMR Systems{" "}
+                                    <span className="text-text-muted font-normal text-sm">(optional, multi-select)</span>
+                                </label>
+                                <MultiSelectTagPicker
+                                    options={emrOptions}
+                                    selected={emrSystems}
+                                    onAdd={(v) => setEmrSystems((p) => [...p, v])}
+                                    onRemove={(v) => setEmrSystems((p) => p.filter((x) => x !== v))}
+                                    placeholder="Select an EMR system..."
+                                    customPlaceholder="Add another EMR system..."
+                                    allowCustom
+                                    maxItems={5}
+                                />
                             </div>
 
                             {/* Specialties */}

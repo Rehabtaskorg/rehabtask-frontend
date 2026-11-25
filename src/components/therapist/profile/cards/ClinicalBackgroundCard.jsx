@@ -6,6 +6,7 @@ import { InfoRow } from "./InfoRow";
 
 export function ClinicalBackgroundCard({ profile, isOnboardingComplete, onEdit }) {
     const years = profile?.yearsInHomeHealth;
+    const emrSystems = Array.isArray(profile?.emr) ? profile.emr : [];
 
     return (
         <div className="rounded-xl border border-border-light bg-card-light p-6 shadow-sm">
@@ -15,9 +16,9 @@ export function ClinicalBackgroundCard({ profile, isOnboardingComplete, onEdit }
                         <MdGroups className="text-xl text-primary" />
                     </div>
                     <div>
-                        <h3 className="text-lg font-bold text-text-main">Home Health Experience</h3>
+                        <h3 className="text-lg font-bold text-text-main">Practice Details</h3>
                         <p className="text-sm text-text-muted">
-                            How long you have worked in home health specifically.
+                            Your home health experience and the EMR system you work in.
                         </p>
                     </div>
                 </div>
@@ -33,13 +34,29 @@ export function ClinicalBackgroundCard({ profile, isOnboardingComplete, onEdit }
                 </Button>
             </div>
 
-            <InfoRow
-                label="Years in Home Health"
-                value={years != null ? `${years} ${years === 1 ? "year" : "years"}` : null}
-            />
-            {years == null && (
-                <p className="-mt-1 text-xs text-text-muted">Not set.</p>
-            )}
+            <div className="grid grid-cols-1 gap-x-8 gap-y-4 sm:grid-cols-2">
+                <InfoRow
+                    label="Years in Home Health"
+                    value={years != null ? `${years} ${years === 1 ? "year" : "years"}` : "Not set"}
+                />
+                <div>
+                    <p className="text-sm text-text-muted">EMR Systems</p>
+                    {emrSystems.length > 0 ? (
+                        <div className="mt-1.5 flex flex-wrap gap-2">
+                            {emrSystems.map((value) => (
+                                <span
+                                    key={value}
+                                    className="inline-flex items-center rounded-full bg-primary/10 px-3 py-1 text-sm font-semibold text-primary"
+                                >
+                                    {value}
+                                </span>
+                            ))}
+                        </div>
+                    ) : (
+                        <p className="mt-1 text-base font-medium text-text-main">Not set</p>
+                    )}
+                </div>
+            </div>
         </div>
     );
 }

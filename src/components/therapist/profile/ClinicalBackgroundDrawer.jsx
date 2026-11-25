@@ -7,19 +7,25 @@ import { Drawer, DRAWER_SIZES } from "@/components/ui/Drawer";
 import Input from "@/components/ui/Input";
 import Button from "@/components/ui/Button";
 import Alert from "@/components/ui/Alert";
+import { MultiSelectTagPicker } from "@/components/ui/MultiSelectTagPicker";
+import { useRequestOptions } from "@/hooks/useRequestOptions";
 import { useUpdateProfile } from "@/hooks/useTherapistProfile";
 import { clinicalBackgroundSchema } from "@/lib/validators/therapistProfileEdit.schema";
 import { pickChangedFields } from "@/lib/validators/pickChangedFields";
 
-const FIELDS = ["yearsInHomeHealth"];
+const FIELDS = ["yearsInHomeHealth", "emr"];
 
 export function ClinicalBackgroundDrawer({ isOpen, onClose, profile, onSuccess }) {
     const [alert, setAlert] = useState(null);
     const updateProfile = useUpdateProfile();
+    const { data: emrOptionData = [] } = useRequestOptions("emr");
+    const emrOptions = emrOptionData.map((option) => option.value);
 
     const {
         register,
         handleSubmit,
+        setValue,
+        watch,
         formState: { errors },
     } = useForm({
         resolver: zodResolver(clinicalBackgroundSchema),
@@ -27,6 +33,7 @@ export function ClinicalBackgroundDrawer({ isOpen, onClose, profile, onSuccess }
         reValidateMode: "onChange",
         defaultValues: {
             yearsInHomeHealth: profile?.yearsInHomeHealth ?? "",
+            emr: profile?.emr ?? [],
         },
     });
 
@@ -56,8 +63,8 @@ export function ClinicalBackgroundDrawer({ isOpen, onClose, profile, onSuccess }
         <Drawer
             isOpen={isOpen}
             onClose={onClose}
-            title="Edit home health experience"
-            description="How long you have worked in home health specifically."
+            title="Edit practice details"
+            description="Your home health experience and the EMR system you work in."
             size={DRAWER_SIZES.MD}
             isDismissDisabled={updateProfile.isPending}
             footer={
@@ -102,6 +109,30 @@ export function ClinicalBackgroundDrawer({ isOpen, onClose, profile, onSuccess }
                     helperText="Updating this sends your profile for a light re-review. You stay visible and bookable."
                     {...register("yearsInHomeHealth")}
                 />
+
+                <div>
+                    <label className="mb-1.5 block text-sm font-medium text-text-main">
+                        EMR Systems
+                    </label>
+                    <MultiSelectTagPicker
+                        options={emrOptions}
+                        selected={watch("emr") ?? []}
+                        onAdd={(value) =>
+                            setValue("emr", [...(watch("emr") ?? []), value], { shouldDirty: true })
+                        }
+                        onRemove={(value) =>
+                            setValue("emr", (watch("emr") ?? []).filter((v) => v !== value), { shouldDirty: true })
+                        }
+                        placeholder="Select an EMR system..."
+                        customPlaceholder="Add another EMR system..."
+                        allowCustom
+                        maxItems={5}
+                        error={errors.emr?.message}
+                    />
+                    <p className="mt-1.5 text-xs text-text-muted">
+                        Shown on your public profile. You can list the systems you work in, or add your own.
+                    </p>
+                </div>
             </form>
         </Drawer>
     );
