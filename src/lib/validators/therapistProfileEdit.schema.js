@@ -66,6 +66,11 @@ export const clinicalBackgroundSchema = z.object({
             { message: "Must be a whole number" }
         )
         .transform((val) => (val == null || val === "" ? null : Number(val))),
+
+    emr: z
+        .array(z.string().trim().min(1).max(100, "Each EMR system must be 100 characters or less"))
+        .max(5, "You can list up to 5 EMR systems")
+        .optional(),
 });
 
 const attributeList = (opts = {}) => {

@@ -13,7 +13,7 @@ export const OTHER_OPTION_VALUE = "__other__";
  * @param {object} props
  * @param {string[]} props.options - Full list of selectable values
  * @param {string[]} props.selected - Currently selected values (controlled)
- * @param {(value: string) => void} props.onAdd - Called when user picks an option
+ * @param {(value: string) => void} props.onAdd - Called when user picks or types a value
  * @param {(value: string) => void} props.onRemove - Called when user dismisses a chip
  * @param {string} [props.placeholder] - Dropdown placeholder text
  * @param {string} [props.error] - Validation error message
