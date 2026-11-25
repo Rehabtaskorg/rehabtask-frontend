@@ -16,8 +16,13 @@ import { UserText } from "@/components/ui/UserText";
 import Footer from "@/components/landing/Footer";
 import Navbar from "@/components/landing/Navbar";
 import { useAnalytics } from "@/hooks/useAnalytics";
+<<<<<<< Updated upstream
 import { REVIEW_CATEGORIES } from "@/lib/constants";
 import { TherapistPublicDocuments } from "@/components/public/TherapistPublicDocuments";
+=======
+import { REVIEW_CATEGORIES, formatTherapistDisplayName } from "@/lib/constants";
+import { TherapistDisplayName } from "@/components/ui/TherapistDisplayName";
+>>>>>>> Stashed changes
 
 function formatTime(t) {
     if (!t) return "";
@@ -105,6 +110,7 @@ function TherapistPublicProfileContent() {
     const primaryArea = profile.workAreas?.[0];
     const rate = profile.ratePerVisit ? parseFloat(profile.ratePerVisit) : null;
     const hasAdditionalRates = profile.evaluationRate != null || profile.travelFee != null;
+    const displayName = formatTherapistDisplayName(profile.fullName, profile.primaryLicenseType);
 
     return (
         <>
@@ -123,7 +129,7 @@ function TherapistPublicProfileContent() {
                                 <div className="flex flex-col md:flex-row gap-6 items-start md:items-center">
                                     <div className="relative shrink-0">
                                         <UserAvatar
-                                            name={profile.primaryLicenseType || "Therapist"}
+                                            name={displayName}
                                             photoUrl={profile.profilePhotoUrl}
                                             size="3xl"
                                             className="border-4 border-white shadow-md"
@@ -134,7 +140,12 @@ function TherapistPublicProfileContent() {
                                     </div>
                                     <div className="flex-1">
                                         <div className="flex flex-wrap items-center gap-3 mb-2">
-                                            <h1 className="text-2xl md:text-3xl font-extrabold text-gray-900">{profile.fullName}</h1>
+                                            <h1 className="text-2xl md:text-3xl font-extrabold text-gray-900">
+                                                <TherapistDisplayName
+                                                    fullName={profile.fullName}
+                                                    licenseType={profile.primaryLicenseType}
+                                                />
+                                            </h1>
                                             <div className="flex items-center bg-white border border-gray-200 px-3 py-1 rounded-full">
                                                 <MdStar className="text-amber-500 text-sm" />
                                                 <span className="ml-1 text-sm font-bold text-gray-900">{profile.averageRating || "—"}</span>

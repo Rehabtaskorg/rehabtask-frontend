@@ -1,8 +1,8 @@
 "use client";
 
 import Link from "next/link";
-import { useRouter } from "next/navigation";
 import { MdCancel } from "react-icons/md";
+import { TherapistDisplayName } from "@/components/ui/TherapistDisplayName";
 
 /**
  * @param {string} dateStr
@@ -64,7 +64,13 @@ export function CancelledBookingsWidget({
                                 <td className="px-6 py-4 font-semibold text-slate-900">
                                     {partyLabel === "Customer"
                                         ? (booking.customer?.fullName || booking.customer?.agencyName || "—")
-                                        : (booking.therapist?.fullName || "—")}
+                                        : (
+                                            <TherapistDisplayName
+                                                fullName={booking.therapist?.fullName}
+                                                licenseType={booking.therapist?.primaryLicenseType}
+                                                fallback="—"
+                                            />
+                                        )}
                                 </td>
                                 <td className="px-6 py-4 text-slate-700">
                                     {booking.offer?.request?.serviceType || booking.serviceType || "—"}

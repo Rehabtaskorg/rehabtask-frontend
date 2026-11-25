@@ -47,6 +47,7 @@ function buildMapPins(rawTherapists) {
                 therapistId: t.id,
                 userId: t.userId,
                 fullName: t.fullName || "",
+                licenseType: t.primaryLicenseType || "",
                 rate: t.ratePerVisit ? parseFloat(t.ratePerVisit) : 0,
                 photoUrl: t.profilePhotoUrl || null,
                 rating: t.averageRating || 0,

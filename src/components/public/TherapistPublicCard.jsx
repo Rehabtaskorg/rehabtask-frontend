@@ -4,9 +4,17 @@ import { motion } from "framer-motion";
 import { MdStar, MdLocationOn, MdWorkHistory, MdLock, MdVerified } from "react-icons/md";
 import UserAvatar from "@/components/ui/UserAvatar";
 import { formatTherapistDisplayName, getTherapistTitleAcronym } from "@/lib/constants";
+<<<<<<< Updated upstream
 
 export default function TherapistPublicCard({ therapist, index = 0, onAuthGate }) {
     const titleAcronym = getTherapistTitleAcronym(therapist.licenseType);
+=======
+import { TherapistDisplayName } from "@/components/ui/TherapistDisplayName";
+
+export default function TherapistPublicCard({ therapist, index = 0, onAuthGate }) {
+    const displayName = formatTherapistDisplayName(therapist.fullName, therapist.licenseType);
+    const disciplineLabel = getTherapistTitleAcronym(therapist.licenseType) ?? therapist.licenseType;
+>>>>>>> Stashed changes
 
     return (
         <motion.div
@@ -19,6 +27,7 @@ export default function TherapistPublicCard({ therapist, index = 0, onAuthGate }
             {/* Header */}
             <div className="flex items-start justify-between mb-4">
                 <UserAvatar
+<<<<<<< Updated upstream
                     name={therapist.fullName || therapist.licenseType || "Therapist"}
                     photoUrl={therapist.photoUrl}
                     size="2xl"
@@ -29,12 +38,29 @@ export default function TherapistPublicCard({ therapist, index = 0, onAuthGate }
                         {titleAcronym}
                     </span>
                 )}
+=======
+                    name={displayName}
+                    photoUrl={therapist.photoUrl}
+                    size="2xl"
+                />
+                <span className="bg-emerald-50 text-emerald-700 px-3 py-1 rounded-full text-[10px] font-bold uppercase tracking-wider flex items-center gap-1">
+                    <MdVerified className="text-xs" />
+                    {disciplineLabel}
+                </span>
+>>>>>>> Stashed changes
             </div>
 
             {/* Info — name + credential title */}
             <div className="mb-1">
                 <p className="text-lg font-bold text-gray-900">
+<<<<<<< Updated upstream
                     {formatTherapistDisplayName(therapist.fullName, therapist.licenseType)}
+=======
+                    <TherapistDisplayName
+                        fullName={therapist.fullName}
+                        licenseType={therapist.licenseType}
+                    />
+>>>>>>> Stashed changes
                 </p>
             </div>
             <p className="text-sm text-primary font-medium mt-0.5">

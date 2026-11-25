@@ -3,6 +3,8 @@
 import { MdCalendarToday } from "react-icons/md";
 import UserAvatar from "@/components/ui/UserAvatar";
 import { TherapistProfileLink } from "@/components/ui/TherapistProfileLink";
+import { formatTherapistDisplayName } from "@/lib/constants";
+import { TherapistDisplayName } from "@/components/ui/TherapistDisplayName";
 
 const formatDateTime = (dateStr) => {
     if (!dateStr) return "—";
@@ -48,7 +50,7 @@ export default function RequestOfferCard({
             {/* Top row: avatar + info + rate */}
             <div className="flex items-start gap-3">
                 <UserAvatar
-                    name={therapist?.fullName || "Therapist"}
+                    name={formatTherapistDisplayName(therapist?.fullName, therapist?.primaryLicenseType)}
                     photoUrl={therapist?.profilePhotoUrl}
                     size="lg"
                     className="rounded-xl"
@@ -57,7 +59,10 @@ export default function RequestOfferCard({
                     <div className="flex items-start justify-between gap-2">
                         <div>
                             <h4 className="text-sm font-bold text-text-main ">
-                                {therapist?.fullName || "Therapist"}
+                                <TherapistDisplayName
+                                    fullName={therapist?.fullName}
+                                    licenseType={therapist?.primaryLicenseType}
+                                />
                             </h4>
                             {therapist?.specialization && (
                                 <p className="text-xs text-text-muted  mt-0.5">

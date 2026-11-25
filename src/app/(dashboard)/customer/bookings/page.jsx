@@ -10,7 +10,8 @@ import { PatientIdentityCell } from "@/components/bookings/PatientIdentityCell";
 import { formatCurrency } from "@/utils/messages";
 import { usePageTitle } from "@/hooks/usePageTitle";
 import { formatShortDate } from "@/utils/dates";
-import { BOOKING_STATUS, CUSTOMER_TYPES, LICENSE_TYPE_TO_DISCIPLINE } from "@/lib/constants";
+import { BOOKING_STATUS, CUSTOMER_TYPES, LICENSE_TYPE_TO_DISCIPLINE, formatTherapistDisplayName } from "@/lib/constants";
+import { TherapistDisplayName } from "@/components/ui/TherapistDisplayName";
 import { getPendingPaymentDeadline, isPendingPaymentExpired } from "@/lib/bookingPayment";
 import { formatClockTime } from "@/utils/dates";
 
@@ -261,12 +262,16 @@ export default function CustomerBookingsPage() {
                                                 <td className="py-3.5 pr-4">
                                                     <div className="flex items-center gap-2">
                                                         <UserAvatar
-                                                            name={therapist?.fullName}
+                                                            name={formatTherapistDisplayName(therapist?.fullName, therapist?.primaryLicenseType)}
                                                             photoUrl={therapist?.profilePhotoUrl}
                                                             size="sm"
                                                         />
                                                         <span className="text-sm text-text-main truncate max-w-[140px]">
-                                                            {therapist?.fullName || "—"}
+                                                            <TherapistDisplayName
+                                                                fullName={therapist?.fullName}
+                                                                licenseType={therapist?.primaryLicenseType}
+                                                                fallback="—"
+                                                            />
                                                         </span>
                                                     </div>
                                                 </td>
@@ -321,7 +326,12 @@ export default function CustomerBookingsPage() {
                                             <div className="min-w-0">
                                                 <h3 className="text-sm font-bold text-text-main truncate">{patientName}</h3>
                                                 <p className="text-xs text-text-muted mt-0.5">
-                                                    {discipline} · {therapist?.fullName || "—"}
+                                                    {discipline} ·{" "}
+                                                    <TherapistDisplayName
+                                                        fullName={therapist?.fullName}
+                                                        licenseType={therapist?.primaryLicenseType}
+                                                        fallback="—"
+                                                    />
                                                 </p>
                                             </div>
                                             <BookingStatusBadge status={booking.status} isExpired={isPendingPaymentExpired(booking)} />

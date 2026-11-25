@@ -1,5 +1,6 @@
 import { MdPerson, MdEmail, MdPhone } from "react-icons/md";
 import { formatShortDate } from "@/utils/dates";
+import { TherapistDisplayName } from "@/components/ui/TherapistDisplayName";
 
 /**
  * Reusable patient identifier card for booking detail pages.
@@ -20,12 +21,24 @@ export function PatientInfoBlock({ patient, therapist, note, showAgency = true, 
             ? `${formatShortDate(patient.certificationStart)} – ${formatShortDate(patient.certificationEnd)}`
             : null;
 
+    const clinicianName = therapist?.fullName ? (
+        <TherapistDisplayName
+            fullName={therapist.fullName}
+            licenseType={therapist.primaryLicenseType}
+        />
+    ) : null;
+
     const rows = [
         patient.dateOfBirth && { label: "DOB", value: formatShortDate(patient.dateOfBirth) },
         patient.gender && { label: "Gender", value: patient.gender.charAt(0).toUpperCase() + patient.gender.slice(1) },
         certPeriod && { label: "Cert Period", value: certPeriod },
+<<<<<<< Updated upstream
         showAgency && patient.agency?.agencyName && { label: "Agency", value: patient.agency.agencyName },
         showClinician && therapist?.fullName && { label: "Clinician", value: therapist.fullName },
+=======
+        patient.agency?.agencyName && { label: "Agency", value: patient.agency.agencyName },
+        clinicianName && { label: "Clinician", value: clinicianName },
+>>>>>>> Stashed changes
         therapist?.primaryLicenseType && { label: "Discipline", value: therapist.primaryLicenseType },
         patient.email && { label: "Email", value: patient.email, icon: <MdEmail className="text-sm shrink-0" /> },
         patient.phone && { label: "Phone", value: patient.phone, icon: <MdPhone className="text-sm shrink-0" /> },

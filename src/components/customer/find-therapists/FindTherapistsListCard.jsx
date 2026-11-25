@@ -7,6 +7,10 @@ import UserAvatar from "@/components/ui/UserAvatar";
 import { useMessageGuard } from "@/hooks/useMessageGuard";
 import { MessageGateModal } from "@/components/ui/MessageGateModal";
 import { formatTherapistDisplayName, getTherapistTitleAcronym } from "@/lib/constants";
+<<<<<<< Updated upstream
+=======
+import { TherapistDisplayName } from "@/components/ui/TherapistDisplayName";
+>>>>>>> Stashed changes
 
 export default function FindTherapistsListCard({
     therapist,
@@ -33,7 +37,12 @@ export default function FindTherapistsListCard({
         router.push(`/customer/find-therapists/${therapist.id}`);
     };
 
+<<<<<<< Updated upstream
     const titleAcronym = getTherapistTitleAcronym(therapist.licenseType);
+=======
+    const displayName = formatTherapistDisplayName(therapist.fullName, therapist.licenseType);
+    const disciplineLabel = getTherapistTitleAcronym(therapist.licenseType) ?? "Licensed";
+>>>>>>> Stashed changes
 
     return (
         <>
@@ -52,7 +61,7 @@ export default function FindTherapistsListCard({
         >
             <div className="flex gap-3">
                 <UserAvatar
-                    name={therapist.fullName || therapist.licenseType || "Therapist"}
+                    name={displayName}
                     photoUrl={therapist.photoUrl}
                     size="lg"
                 />
@@ -61,6 +70,7 @@ export default function FindTherapistsListCard({
                     <div className="flex items-start justify-between gap-2">
                         <div className="min-w-0">
                             <h3 className="text-sm font-bold text-text-main  truncate">
+<<<<<<< Updated upstream
                                 {formatTherapistDisplayName(therapist.fullName, therapist.licenseType)}
                             </h3>
                             {therapist.licenseType && (
@@ -74,6 +84,17 @@ export default function FindTherapistsListCard({
                                     {titleAcronym}
                                 </span>
                             )}
+=======
+                                <TherapistDisplayName
+                                    fullName={therapist.fullName}
+                                    licenseType={therapist.licenseType}
+                                />
+                            </h3>
+                            <span className="inline-flex items-center gap-1 mt-1 bg-emerald-50  text-emerald-700  text-[9px] font-bold px-1.5 py-0.5 rounded-full uppercase tracking-wider">
+                                <MdVerified className="text-[11px]" />
+                                {disciplineLabel}
+                            </span>
+>>>>>>> Stashed changes
                         </div>
                         <div className="text-right shrink-0">
                             <p className="text-lg font-extrabold text-primary whitespace-nowrap leading-tight">

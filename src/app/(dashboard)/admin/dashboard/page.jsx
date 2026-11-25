@@ -17,6 +17,7 @@ import {
     useAdminUsers,
 } from '@/hooks/useAdmin';
 import { useAdminUser } from '@/contexts/AdminUserContext';
+import { TherapistDisplayName } from '@/components/ui/TherapistDisplayName';
 
 // Shared primitives
 const fmt$ = (v) =>
@@ -346,7 +347,11 @@ export default function AdminDashboardPage() {
                                                 {b.customer?.fullName || '—'}
                                             </td>
                                             <td className="px-5 py-3.5 text-text-muted  hidden md:table-cell">
-                                                {b.therapist?.fullName || '—'}
+                                                <TherapistDisplayName
+                                                    fullName={b.therapist?.fullName}
+                                                    licenseType={b.therapist?.primaryLicenseType}
+                                                    fallback="—"
+                                                />
                                             </td>
                                             <td className="px-5 py-3.5 text-text-muted  hidden lg:table-cell">
                                                 {fmtDate(b.scheduledDate)}

@@ -1,7 +1,8 @@
 import { MdDescription, MdCheckCircle } from 'react-icons/md';
 import UserAvatar from '@/components/ui/UserAvatar';
 import { PendingReviewBadge } from '@/components/features/admin/PendingReviewBadge';
-import { APPROVAL_STATUS } from '@/lib/constants';
+import { APPROVAL_STATUS, formatTherapistDisplayName } from '@/lib/constants';
+import { TherapistDisplayName } from '@/components/ui/TherapistDisplayName';
 import { THERAPIST_STATUS_STYLES, THERAPIST_STATUS_FALLBACK, fmtDate } from './therapistStatusStyles';
 
 /**
@@ -11,17 +12,23 @@ import { THERAPIST_STATUS_STYLES, THERAPIST_STATUS_FALLBACK, fmtDate } from './t
  */
 export function TherapistSidePanelDetails({ therapist, error, success }) {
     const profile = therapist.therapistProfile;
+    const displayName = formatTherapistDisplayName(profile?.fullName, profile?.primaryLicenseType);
 
     return (
         <>
             <div className="flex items-center gap-3">
                 <UserAvatar
-                    name={profile?.fullName}
+                    name={displayName}
                     photoUrl={profile?.profilePhotoUrl}
                     size="md"
                 />
                 <div className="min-w-0">
-                    <p className="font-semibold text-text-main  truncate">{profile?.fullName}</p>
+                    <p className="font-semibold text-text-main  truncate">
+                        <TherapistDisplayName
+                            fullName={profile?.fullName}
+                            licenseType={profile?.primaryLicenseType}
+                        />
+                    </p>
                     <p className="text-sm text-text-muted  truncate">{therapist.email}</p>
                 </div>
             </div>

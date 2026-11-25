@@ -55,9 +55,58 @@ export const LICENSE_TYPE_TO_DISCIPLINE = Object.freeze({
     "Physical Therapist": "PT",
     "Physical Therapist Assistant": "PTA",
     "Occupational Therapist": "OT",
-    "Occupational Therapist Assistant": "COTA",
+    "Occupational Therapist Assistant": "OTA",
     "Speech-Language Pathologist": "SLP",
 });
+
+/** Fallback when only a service-type label is available (e.g. booking request). */
+export const SERVICE_TYPE_TO_DISCIPLINE = Object.freeze({
+    "Physical Therapy": "PT",
+    "Occupational Therapy": "OT",
+    "Speech Language Pathology (SLP)": "SLP",
+    "Speech-Language Pathology": "SLP",
+});
+
+/**
+ * Resolves a license type (or service type) to its short title acronym.
+ * @param {string|null|undefined} licenseOrServiceType
+ * @returns {string|null}
+ */
+export function getTherapistTitleAcronym(licenseOrServiceType) {
+    if (!licenseOrServiceType) return null;
+    const exact =
+        LICENSE_TYPE_TO_DISCIPLINE[licenseOrServiceType] ||
+        SERVICE_TYPE_TO_DISCIPLINE[licenseOrServiceType];
+    if (exact) return exact;
+
+    const lower = licenseOrServiceType.toLowerCase();
+    const licenseKey = Object.keys(LICENSE_TYPE_TO_DISCIPLINE).find(
+        (k) => k.toLowerCase() === lower
+    );
+    if (licenseKey) return LICENSE_TYPE_TO_DISCIPLINE[licenseKey];
+
+    const serviceKey = Object.keys(SERVICE_TYPE_TO_DISCIPLINE).find(
+        (k) => k.toLowerCase() === lower
+    );
+    return serviceKey ? SERVICE_TYPE_TO_DISCIPLINE[serviceKey] : null;
+}
+
+/**
+ * Formats a therapist display name with discipline acronym, e.g. "Aura doe, OT".
+ * Safe to call when license type is missing — returns the plain name.
+ * @param {string|null|undefined} fullName
+ * @param {string|null|undefined} licenseOrServiceType
+ * @returns {string}
+ */
+export function formatTherapistDisplayName(fullName, licenseOrServiceType) {
+    const name = (fullName || "").trim() || "Therapist";
+    const acronym = getTherapistTitleAcronym(licenseOrServiceType);
+    if (!acronym) return name;
+
+    const suffix = `, ${acronym}`;
+    if (name.endsWith(suffix) || name.endsWith(` ${acronym}`)) return name;
+    return `${name}${suffix}`;
+}
 
 export const DISCIPLINE_PILLS = Object.freeze([
     { key: "all", label: "All", licenseTypes: [] },

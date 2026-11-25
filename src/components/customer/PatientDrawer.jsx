@@ -10,6 +10,7 @@ import { usePatient, useUpdatePatient } from "@/hooks/usePatients";
 import LocationAutocomplete from "@/components/maps/LocationAutocomplete";
 import { formatShortDate } from "@/utils/dates";
 import { BOOKING_STATUS } from "@/lib/constants";
+import { TherapistDisplayName } from "@/components/ui/TherapistDisplayName";
 import { validateCertificationPeriod } from "@/lib/validators/therapist.schema";
 
 const REQUEST_STATUS_CONFIG = {
@@ -495,7 +496,10 @@ export default function PatientDrawer({ patientId, onClose }) {
                                             >
                                                 <div className="flex-1 min-w-0">
                                                     <p className="text-sm font-bold text-text-main ">
-                                                        {booking.therapist?.fullName || "Therapist"}
+                                                        <TherapistDisplayName
+                                                            fullName={booking.therapist?.fullName}
+                                                            licenseType={booking.therapist?.primaryLicenseType}
+                                                        />
                                                     </p>
                                                     <p className="text-[11px] text-text-muted ">
                                                         {booking.sessionType} · {formatShortDate(booking.scheduledDate)}
