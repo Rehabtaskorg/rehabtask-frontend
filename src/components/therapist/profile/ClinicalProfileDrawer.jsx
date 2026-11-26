@@ -154,6 +154,8 @@ export function ClinicalProfileDrawer({ isOpen, onClose, profile, onSuccess }) {
                                         field.onChange(field.value.filter((v) => v !== value))
                                     }
                                     placeholder={placeholder}
+                                    allowOther
+                                    otherPlaceholder="Please specify..."
                                     error={errors[name]?.message}
                                 />
                             )}

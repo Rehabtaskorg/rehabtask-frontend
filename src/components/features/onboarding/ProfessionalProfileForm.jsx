@@ -305,6 +305,8 @@ export function ProfessionalProfileForm() {
                                     onAdd={(v) => { setSpecialties((p) => [...p, v]); setSpecialtiesError(""); }}
                                     onRemove={(v) => setSpecialties((p) => p.filter((x) => x !== v))}
                                     placeholder="Add a specialty..."
+                                    allowOther
+                                    otherPlaceholder="Please specify..."
                                 />
                                 {specialtiesError && <p className="text-red-500 text-sm">{specialtiesError}</p>}
                             </div>

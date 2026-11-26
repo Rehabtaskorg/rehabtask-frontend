@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { MdClose, MdPerson, MdCheck } from "react-icons/md";
 import { APIProvider, Map, AdvancedMarker } from "@vis.gl/react-google-maps";
 import { useCreatePatient } from "@/hooks/usePatients";
@@ -9,6 +9,29 @@ import { validateCertificationPeriod } from "@/lib/validators/therapist.schema";
 
 const inputBase =
     "w-full bg-background-light  border border-border-light  rounded-lg px-4 py-2.5 text-sm text-text-main  focus:outline-none focus:ring-2 focus:ring-primary/40 focus:border-primary transition-all";
+
+const toLocalYmd = (date) => {
+    const y = date.getFullYear();
+    const m = String(date.getMonth() + 1).padStart(2, "0");
+    const d = String(date.getDate()).padStart(2, "0");
+    return `${y}-${m}-${d}`;
+};
+
+/** Start = today, end = today + 2 months (editable defaults for cert period). */
+const getDefaultCertPeriod = () => {
+    const start = new Date();
+    const end = new Date(start);
+    end.setMonth(end.getMonth() + 2);
+    return { start: toLocalYmd(start), end: toLocalYmd(end) };
+};
+
+const endTwoMonthsAfter = (startYmd) => {
+    if (!startYmd) return "";
+    const [y, m, d] = startYmd.split("-").map(Number);
+    const end = new Date(y, m - 1, d);
+    end.setMonth(end.getMonth() + 2);
+    return toLocalYmd(end);
+};
 
 // TODO: [NEXT] This component exceeds the 150-line limit and uses a manual
 // useState form instead of React Hook Form + Zod, both required by CLAUDE.md.
@@ -43,16 +66,24 @@ export default function AddPatientModal({ isOpen, onClose, onSuccess }) {
     const [errors, setErrors] = useState({});
     const [justAdded, setJustAdded] = useState(false);
 
+    useEffect(() => {
+        if (!isOpen) return;
+        const { start, end } = getDefaultCertPeriod();
+        setCertificationStart(start);
+        setCertificationEnd(end);
+    }, [isOpen]);
+
     if (!isOpen) return null;
 
     const hasLocation = latitude !== null && longitude !== null;
 
     const resetForm = () => {
+        const { start, end } = getDefaultCertPeriod();
         setFullName("");
         setDateOfBirth("");
         setGender("");
-        setCertificationStart("");
-        setCertificationEnd("");
+        setCertificationStart(start);
+        setCertificationEnd(end);
         setEmail("");
         setPhone("");
         setAddressText("");

@@ -20,6 +20,7 @@ import { useAnalytics } from "@/hooks/useAnalytics";
 import { MessageGateModal } from "@/components/ui/MessageGateModal";
 import { UserText } from "@/components/ui/UserText";
 import { TherapistDisplayName } from "@/components/ui/TherapistDisplayName";
+import { TherapistPublicDocuments } from "@/components/public/TherapistPublicDocuments";
 
 const GOOGLE_MAPS_API_KEY = process.env.NEXT_PUBLIC_GOOGLE_MAPS_API_KEY;
 
@@ -328,6 +329,18 @@ export default function TherapistProfilePage() {
                                 </p>
                             </div>
                         )}
+                    </div>
+                )}
+
+                {therapist.documents?.length > 0 && (
+                    <div className="mb-6">
+                        <TherapistPublicDocuments
+                            therapistId={therapist.id}
+                            documents={therapist.documents}
+                            licenseVerified={therapist.licenseVerified}
+                            insuranceVerified={therapist.insuranceVerified}
+                            variant="dashboard"
+                        />
                     </div>
                 )}
 
