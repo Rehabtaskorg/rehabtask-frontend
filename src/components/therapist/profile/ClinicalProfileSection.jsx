@@ -130,7 +130,7 @@ export function ClinicalProfileSection({ profile, isOnboardingComplete, onEdit }
                     {profile?.hipaaAttested ? (
                         <span className="inline-flex items-center gap-1.5 text-emerald-600 font-semibold">
                             <MdVerified className="text-base" />
-                            Attested
+                            Verified
                             {profile.hipaaAttestedAt && (
                                 <span className="text-text-muted font-normal text-sm">
                                     — {formatShortDate(profile.hipaaAttestedAt)}

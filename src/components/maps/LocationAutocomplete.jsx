@@ -186,6 +186,12 @@ export default function LocationAutocomplete({
                     const streetNumberComp = components.find((c) =>
                         c.types.includes("street_number")
                     );
+                    const routeComp = components.find((c) =>
+                        c.types.includes("route")
+                    );
+                    const streetAddress = [streetNumberComp?.long_name, routeComp?.long_name]
+                        .filter(Boolean)
+                        .join(" ");
 
                     // Reject state, country, or county-level selections — their center
                     // coordinates are too far from most cities to work with a 50-mile radius.
@@ -207,6 +213,7 @@ export default function LocationAutocomplete({
                         longitude: loc.lng(),
                         formattedAddress: result.formatted_address,
                         streetNumber: streetNumberComp?.long_name || "",
+                        streetAddress: streetAddress || result.formatted_address,
                     });
 
                     sessionToken.current = new places.AutocompleteSessionToken();

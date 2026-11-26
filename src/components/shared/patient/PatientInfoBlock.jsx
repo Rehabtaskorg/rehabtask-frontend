@@ -10,8 +10,10 @@ import { TherapistDisplayName } from "@/components/ui/TherapistDisplayName";
  * @param {{ fullName: string, email?: string, phone?: string, dateOfBirth?: string, gender?: string, certificationStart?: string, certificationEnd?: string, agency?: { agencyName?: string } }} props.patient
  * @param {{ fullName?: string, primaryLicenseType?: string }} [props.therapist] - Booking-level clinician info
  * @param {string} [props.note]
+ * @param {boolean} [props.showAgency=true]
+ * @param {boolean} [props.showClinician=true]
  */
-export function PatientInfoBlock({ patient, therapist, note }) {
+export function PatientInfoBlock({ patient, therapist, note, showAgency = true, showClinician = true }) {
     if (!patient) return null;
 
     const certPeriod =

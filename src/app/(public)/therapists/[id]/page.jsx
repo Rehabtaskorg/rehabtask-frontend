@@ -18,6 +18,7 @@ import Navbar from "@/components/landing/Navbar";
 import { useAnalytics } from "@/hooks/useAnalytics";
 import { REVIEW_CATEGORIES } from "@/lib/constants";
 import { TherapistDisplayName } from "@/components/ui/TherapistDisplayName";
+import { TherapistPublicDocuments } from "@/components/public/TherapistPublicDocuments";
 
 function formatTime(t) {
     if (!t) return "";
@@ -165,7 +166,7 @@ function TherapistPublicProfileContent() {
                                             </span>
                                             {profile.hipaaAttested && (
                                                 <span className="bg-blue-50 border border-blue-200 text-blue-700 text-[10px] uppercase tracking-wider font-bold px-3 py-1.5 rounded-lg flex items-center gap-1">
-                                                    <MdVerified className="text-xs" /> HIPAA Certified
+                                                    <MdVerified className="text-xs" /> Verified
                                                 </span>
                                             )}
                                             {profile.licenseVerified && (
@@ -281,6 +282,18 @@ function TherapistPublicProfileContent() {
                                             </div>
                                         )}
                                     </div>
+                                </motion.section>
+                            )}
+
+                            {profile.documents?.length > 0 && (
+                                <motion.section initial={{ opacity: 0, y: 15 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }} transition={{ duration: 0.5 }}>
+                                    <TherapistPublicDocuments
+                                        therapistId={profile.id}
+                                        documents={profile.documents}
+                                        licenseVerified={profile.licenseVerified}
+                                        insuranceVerified={profile.insuranceVerified}
+                                        variant="public"
+                                    />
                                 </motion.section>
                             )}
 
