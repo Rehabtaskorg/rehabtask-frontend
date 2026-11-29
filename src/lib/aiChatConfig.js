@@ -3,7 +3,7 @@ import { CUSTOMER_TYPES, USER_ROLES } from "@/lib/constants";
 export const ASSISTANT_NAME = "Alex";
 
 const GREETING = {
-    public: `Hi! I'm ${ASSISTANT_NAME} with RehabTask. We help connect licensed therapists with home health agencies and patients who need in-home care, and it's free for therapists to join.\n\nJust so I can point you in the right direction, are you a Physical Therapist, Occupational Therapist, Speech Therapist, with a home health agency, or looking for care for yourself or a family member?`,
+    public: `Hi! I'm ${ASSISTANT_NAME} with RehabTask. We help connect licensed therapists with home health agencies and patients who need in-home care, and it's free for therapists to join.\n\nWho do I have the pleasure of chatting with today? And are you a therapist, with a home health agency, or looking for care for yourself or a loved one?`,
     default: `Hi! I'm ${ASSISTANT_NAME}. Ask me anything about using RehabTask.`,
     named: `I'm ${ASSISTANT_NAME}. Ask me anything about using RehabTask.`,
 };
@@ -88,7 +88,7 @@ export const LEAD_COPY = {
     offer: "Want the team to get in touch?",
     offerAccept: "Yes, please",
     offerDecline: "No thanks",
-    declinedAccount: `That's fine. You can reach the team any time at ${SUPPORT_EMAIL}, and they will have your account details.`,
-    declinedGuest: `No problem. "Contact the team" at the bottom of this chat is there whenever you want it, or email ${SUPPORT_EMAIL}.`,
+    declinedAccount: `No problem. You can reach the team any time at ${SUPPORT_EMAIL}, and they'll have your account details. Is there anything else I can help you with?`,
+    declinedGuest: `No problem. "Contact the team" at the bottom of this chat is there whenever you want it, or email ${SUPPORT_EMAIL}. Is there anything else I can help you with?`,
     offerAction: "Share your details",
 };
