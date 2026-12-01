@@ -323,3 +323,33 @@ export const REVIEW_CATEGORIES = [
         description: "Punctuality, conduct, and maintaining patient safety",
     },
 ];
+
+// ─── EMR Visit Verification (mirrors backend VISIT_STATUS) ────────────────
+export const VISIT_STATUS = Object.freeze({
+    PENDING: "PENDING_AGENCY_VERIFICATION",
+    NEEDS_CORRECTION: "NEEDS_CORRECTION",
+    APPROVED: "APPROVED",
+    AUTO_RELEASED: "AUTO_RELEASED",
+    CANCELLED: "CANCELLED",
+});
+
+export const VISIT_EXTENSION_STATUS = Object.freeze({
+    NONE: "NONE",
+    PENDING: "PENDING",
+    APPROVED: "APPROVED",
+    DENIED: "DENIED",
+});
+
+export const VISIT_CORRECTION_REASONS = Object.freeze([
+    { value: "WRONG_VISIT_DATE", label: "Visit date doesn't match EMR" },
+    { value: "WRONG_VISIT_TYPE", label: "Wrong visit type" },
+    { value: "MISSING_EMR_REFERENCE", label: "Missing EMR reference ID" },
+    { value: "EMR_NOTE_NOT_FOUND", label: "EMR note not found" },
+    { value: "DURATION_MISMATCH", label: "Duration doesn't match EMR" },
+    { value: "INCOMPLETE_NOTES", label: "Notes incomplete" },
+    { value: "OTHER", label: "Other" },
+]);
+
+export const VISIT_EXTENSION_DAYS = 3;
+export const VISIT_MAX_EXTENSIONS = 2;
+export const VISIT_MIN_NOTES_LENGTH = 10;

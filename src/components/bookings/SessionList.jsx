@@ -22,6 +22,12 @@ const STATUS_CONFIG = {
     cancellation_requested: { icon: MdWarning, color: "text-yellow-600", bg: "bg-yellow-50 ", label: "Cancellation Pending" },
 };
 
+// Labels shown instead of the legacy ones when the session has a visit log.
+const VISIT_STATUS_LABELS = {
+    completed_by_therapist: "Agency Verification",
+    in_revision: "Correction Requested",
+};
+
 const formatCurrency = (amount) => `$${parseFloat(amount).toFixed(2)}`;
 
 const getRefundPill = (session) => {
@@ -71,6 +77,10 @@ export default function SessionList({
     onRejectSessionCancellation,
     onUpdateTitle,
     onRespondRevision,
+    // EMR visit verification: sessions with a visit log are verified through
+    // the visit flow, so the legacy confirm/revision controls are hidden.
+    visitSessionIds,
+    completeLabel = "Complete",
 }) {
     const [scheduleSessionId, setScheduleSessionId] = useState(null);
     const [scheduleDate, setScheduleDate] = useState("");
@@ -199,19 +209,23 @@ export default function SessionList({
             {/* Session rows */}
             <div className="space-y-3">
                 {sessions.map((session) => {
-                    const config = STATUS_CONFIG[session.status] || STATUS_CONFIG.pending_schedule;
+                    const hasVisitLog = visitSessionIds?.has(session.id) ?? false;
+                    const baseConfig = STATUS_CONFIG[session.status] || STATUS_CONFIG.pending_schedule;
+                    const config = hasVisitLog && VISIT_STATUS_LABELS[session.status]
+                        ? { ...baseConfig, label: VISIT_STATUS_LABELS[session.status] }
+                        : baseConfig;
                     const StatusIcon = config.icon;
                     const isSchedulable = role === "therapist" && (session.status === "pending_schedule" || session.status === "scheduled");
                     const canEditTitle = role === "therapist" && !LOCKED_VISIT_TITLE_STATUSES.includes(session.status) && onUpdateTitle;
                     const isCompletable = role === "therapist" && session.status === "scheduled";
-                    const isConfirmable = role === "customer" && session.status === SESSION_STATUS.COMPLETED_BY_THERAPIST;
-                    const canRequestRevision = role === "customer" && session.status === SESSION_STATUS.COMPLETED_BY_THERAPIST && onRequestRevision;
-                    const canExtendRevision = role === "therapist" && session.status === SESSION_STATUS.IN_REVISION && onExtendRevision;
-                    const canResubmitSession = role === "therapist" && session.status === SESSION_STATUS.IN_REVISION && session.revisionDueBy && onResubmitSession;
-                    const canRespondRevision = role === "therapist" && session.status === SESSION_STATUS.IN_REVISION && !session.revisionDueBy && onRespondRevision;
-                    const isInRevision = session.status === SESSION_STATUS.IN_REVISION;
+                    const isConfirmable = !hasVisitLog && role === "customer" && session.status === SESSION_STATUS.COMPLETED_BY_THERAPIST;
+                    const canRequestRevision = isConfirmable && onRequestRevision;
+                    const isInRevision = !hasVisitLog && session.status === SESSION_STATUS.IN_REVISION;
+                    const canExtendRevision = isInRevision && role === "therapist" && onExtendRevision;
+                    const canResubmitSession = isInRevision && role === "therapist" && session.revisionDueBy && onResubmitSession;
+                    const canRespondRevision = isInRevision && role === "therapist" && !session.revisionDueBy && onRespondRevision;
                     const wasRevised = session.revisionCount > 0;
-                    const isResubmitted = wasRevised && session.status === SESSION_STATUS.COMPLETED_BY_THERAPIST;
+                    const isResubmitted = !hasVisitLog && wasRevised && session.status === SESSION_STATUS.COMPLETED_BY_THERAPIST;
                     const isThisLoading = loadingSessionId === session.id;
                     const isAnyLoading = loadingSessionId !== null;
 
@@ -455,7 +469,7 @@ export default function SessionList({
                                             disabled={isAnyLoading}
                                             className="text-xs font-bold text-white bg-primary px-3 py-1.5 rounded-lg hover:bg-primary/90 disabled:opacity-50"
                                         >
-                                            {isThisLoading && loadingAction === "complete" ? "Completing..." : "Complete"}
+                                            {isThisLoading && loadingAction === "complete" ? "Opening..." : completeLabel}
                                         </button>
                                     )}
 
