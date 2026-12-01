@@ -9,7 +9,6 @@ import {
 import { useBookingDetail } from "@/hooks/useBookings";
 import { bookingsApi } from "@/services/booking.api";
 import { BOOKING_STATUS, USER_ROLES, SESSION_STATUS } from "@/lib/constants";
-import { localDateStr } from "@/utils/dates";
 import { showToast } from "@/lib/toast";
 import BookingStatusBadge from "@/components/bookings/BookingStatusBadge";
 import BookingTimeline from "@/components/bookings/BookingTimeline";
@@ -26,6 +25,9 @@ import { useAnalytics } from "@/hooks/useAnalytics";
 import BookingSharedFiles from "@/components/bookings/BookingSharedFiles";
 import { PatientInfoBlock } from "@/components/shared/patient/PatientInfoBlock";
 import { PostCompletionOfferModal } from "@/components/therapist/PostCompletionOfferModal";
+import TherapistVisitsPanel from "@/components/visits/TherapistVisitsPanel";
+import { useBookingVisits } from "@/hooks/useVisits";
+import { visitsBySession } from "@/components/visits/visitUtils";
 
 const isFinalSessionComplete = (booking) => {
     const sessions = booking?.sessions ?? [];
@@ -47,11 +49,14 @@ export default function TherapistBookingDetailPage() {
     const router = useRouter();
     const { trackEvent } = useAnalytics();
     const { booking, loading, error, refetch } = useBookingDetail(params.id);
+    const { visits } = useBookingVisits(params.id);
+    const visitBySessionId = visitsBySession(visits);
+    const firstSessionHasVisit = visitBySessionId.has(booking?.sessions?.[0]?.id);
 
     // UI states
-    const [completing, setCompleting] = useState(false);
     const [continuationSessionId, setContinuationSessionId] = useState(null);
-    const [showCompleteDialog, setShowCompleteDialog] = useState(false);
+    // EMR visit verification: session the Log Visit form is open for
+    const [logSessionId, setLogSessionId] = useState(null);
     const [markMissedSession, setMarkMissedSession] = useState(null);
     const [markAttemptedSession, setMarkAttemptedSession] = useState(null);
     const [cancelSessionTarget, setCancelSessionTarget] = useState(null);
@@ -64,11 +69,6 @@ export default function TherapistBookingDetailPage() {
     // Finalize states
     const [showFinalizeConfirm, setShowFinalizeConfirm] = useState(false);
     const [finalizing, setFinalizing] = useState(false);
-
-    // EMR actual visit date (single-session bookings)
-    const [emrVisitDate, setEmrVisitDate] = useState("");
-    const [emrDateSaved, setEmrDateSaved] = useState(false);
-    const [savingEmrDate, setSavingEmrDate] = useState(false);
 
     // Revision extend states
     const [showExtendConfirm, setShowExtendConfirm] = useState(false);
@@ -95,24 +95,15 @@ export default function TherapistBookingDetailPage() {
 
     // Auto-refresh when waiting for customer confirmation or reschedule response
     useEffect(() => {
-        if (booking?.sessions?.[0]?.status === "completed_by_therapist" || booking?.status === "reschedule_requested") {
+        // Visit-verified sessions have their own (slower) polling in useBookingVisits.
+        const awaitingLegacyConfirm = booking?.sessions?.[0]?.status === "completed_by_therapist" && !firstSessionHasVisit;
+        if (awaitingLegacyConfirm || booking?.status === "reschedule_requested") {
             const interval = setInterval(() => {
                 refetch();
             }, 3000);
             return () => clearInterval(interval);
         }
-    }, [booking?.sessions, booking?.status, refetch]);
-
-    useEffect(() => {
-        const scheduled = booking?.sessions?.[0]?.scheduledDate;
-        if (!scheduled) {
-            setEmrVisitDate("");
-            setEmrDateSaved(false);
-            return;
-        }
-        setEmrVisitDate(localDateStr(new Date(scheduled)));
-        setEmrDateSaved(false);
-    }, [booking?.sessions?.[0]?.id, booking?.sessions?.[0]?.scheduledDate]);
+    }, [booking?.sessions, booking?.status, refetch, firstSessionHasVisit]);
 
     const handleApproveCancellation = async () => {
         setCancellationActing(true);
@@ -201,52 +192,13 @@ export default function TherapistBookingDetailPage() {
         }
     };
 
-    const handleMarkComplete = async () => {
-        if ((booking?.sessions?.length ?? 0) <= 1 && !emrDateSaved) {
-            showToast.warning("Save the actual visit date from EMR before marking the session complete.");
-            return;
-        }
-        const sessionId = booking.sessions?.[0]?.id;
-        setCompleting(true);
-        try {
-            await bookingsApi.completeSession(sessionId);
-            trackEvent("session_completed_by_therapist", { session_type: booking.sessionType });
-            setShowCompleteDialog(false);
-            const { data: updated } = await refetch();
-            if (isFinalSessionComplete(updated)) {
-                setContinuationSessionId(sessionId);
-            } else {
-                showToast.success("Session marked as complete. Waiting for customer confirmation.");
-            }
-        } catch (err) {
-            const errorCode = err.response?.data?.code;
-            if (errorCode === "STRIPE_NOT_CONNECTED") {
-                setShowCompleteDialog(false);
-                showToast.warning(
-                    "You must finish setting up your payout account before marking a session as complete. Go to Account Settings to set up payouts.",
-                    { autoClose: 10000 }
-                );
-            } else {
-                showToast.error(err.response?.data?.message || "Failed to mark session as complete.");
-            }
-        } finally {
-            setCompleting(false);
-        }
-    };
-
-    const handleSaveEmrVisitDate = async () => {
-        const sessionId = booking?.sessions?.[0]?.id;
-        if (!emrVisitDate || !sessionId) return;
-        setSavingEmrDate(true);
-        try {
-            await bookingsApi.scheduleSession(sessionId, new Date(emrVisitDate).toISOString());
-            setEmrDateSaved(true);
-            showToast.success("Actual visit date saved.");
-            await refetch();
-        } catch (err) {
-            showToast.error(err.response?.data?.message || "Failed to save visit date.");
-        } finally {
-            setSavingEmrDate(false);
+    // After a visit is logged: refresh the booking and, when every session is
+    // done, offer the continuation flow (same as the old Mark Complete path).
+    const handleVisitSaved = async () => {
+        trackEvent("visit_logged_by_therapist", { session_type: booking.sessionType });
+        const { data: updated } = await refetch();
+        if (isFinalSessionComplete(updated)) {
+            setContinuationSessionId(updated.sessions[updated.sessions.length - 1]?.id ?? null);
         }
     };
 
@@ -345,10 +297,6 @@ export default function TherapistBookingDetailPage() {
     const request = offer?.request;
     const customerInitial = customer?.fullName?.charAt(0) || "?";
     const sessionType = offer?.sessionType;
-
-    const earnings = payment
-        ? parseFloat(payment.therapistPayout)
-        : null;
 
     // Finalize button visibility: multi-session booking, at least 1 confirmed,
     // at least 1 unconfirmed, and booking is still active (not already completed/finalized/cancelled)
@@ -592,33 +540,23 @@ export default function TherapistBookingDetailPage() {
                     {/* Timeline */}
                     <BookingTimeline booking={booking} />
 
+                    {/* EMR visit logging + verification status (replaces "Mark Session as Complete") */}
+                    <TherapistVisitsPanel
+                        booking={booking}
+                        logSessionId={logSessionId}
+                        onLogSessionIdChange={setLogSessionId}
+                        onVisitSaved={handleVisitSaved}
+                    />
+
                     {/* Multi-session treatment plan */}
                     {sessions.length > 1 && (
                         <SessionList
                             sessions={sessions}
                             booking={booking}
                             role="therapist"
-                            onMarkComplete={async (sessionId) => {
-                                try {
-                                    await bookingsApi.completeSession(sessionId);
-                                    const { data: updated } = await refetch();
-                                    if (isFinalSessionComplete(updated)) {
-                                        setContinuationSessionId(sessionId);
-                                    } else {
-                                        showToast.success("Session marked as complete. Waiting for customer confirmation.");
-                                    }
-                                } catch (err) {
-                                    const errorCode = err.response?.data?.code;
-                                    if (errorCode === "STRIPE_NOT_CONNECTED") {
-                                        showToast.warning(
-                                            "You must finish setting up your payout account before marking a session as complete. Go to Account Settings to set up payouts.",
-                                            { autoClose: 10000 }
-                                        );
-                                    } else {
-                                        showToast.error(err.response?.data?.message || "Failed to mark session as complete.");
-                                    }
-                                }
-                            }}
+                            onMarkComplete={(sessionId) => setLogSessionId(sessionId)}
+                            completeLabel="Log Visit"
+                            visitSessionIds={new Set(visitBySessionId.keys())}
                             onSchedule={async (sessionId, scheduledDate) => {
                                 await bookingsApi.scheduleSession(sessionId, scheduledDate);
                                 await refetch();
@@ -676,37 +614,6 @@ export default function TherapistBookingDetailPage() {
                             </div>
                         )}
 
-                        {sessions.length <= 1 && ["accepted", "confirmed"].includes(booking.status) && (
-                            <div className="bg-card-light border border-border-light rounded-xl p-5 space-y-3">
-                                <h4 className="text-sm font-bold text-text-main">Actual Visit Date from EMR</h4>
-                                <p className="text-xs text-text-muted">
-                                    Please indicate the actual visit date reflected on the EMR currently in use.
-                                </p>
-                                <input
-                                    type="date"
-                                    value={emrVisitDate}
-                                    onChange={(e) => {
-                                        setEmrVisitDate(e.target.value);
-                                        setEmrDateSaved(false);
-                                    }}
-                                    className="w-full text-sm rounded-lg bg-white border border-border-light p-2 focus:ring-primary focus:outline-none text-text-main"
-                                />
-                                <div className="flex items-center gap-2">
-                                    <button
-                                        type="button"
-                                        onClick={handleSaveEmrVisitDate}
-                                        disabled={savingEmrDate || !emrVisitDate}
-                                        className="bg-primary hover:bg-primary/90 text-white px-5 py-2 rounded-lg text-sm font-bold disabled:opacity-50 transition-colors"
-                                    >
-                                        {savingEmrDate ? "Saving..." : "Save Date"}
-                                    </button>
-                                    {emrDateSaved && (
-                                        <span className="text-xs font-semibold text-emerald-600">Date saved</span>
-                                    )}
-                                </div>
-                            </div>
-                        )}
-
                         {/* Pending/Accepted — waiting for customer payment */}
                         {["pending", "accepted"].includes(booking.status) && (
                             <div className="bg-amber-50  border border-amber-200  rounded-xl p-5">
@@ -722,34 +629,8 @@ export default function TherapistBookingDetailPage() {
                             </div>
                         )}
 
-                        {/* Confirmed + scheduled — mark complete (single-session only; multi-session has per-session buttons in SessionList) */}
-                        {sessions.length <= 1 && booking.status === "confirmed" && session?.status === "scheduled" && !showCompleteDialog && (
-                            <div className="bg-blue-50  border border-blue-200  rounded-xl p-5">
-                                <div className="flex items-start gap-3">
-                                    <MdInfo className="text-blue-600  text-lg mt-0.5 shrink-0" />
-                                    <div>
-                                        <p className="text-sm font-bold text-blue-900 ">Session Confirmed</p>
-                                        <p className="text-xs text-blue-700  mt-0.5">
-                                            Mark the session as complete after your appointment.
-                                        </p>
-                                    </div>
-                                </div>
-                                <button
-                                    onClick={() => setShowCompleteDialog(true)}
-                                    className="mt-3 ml-8 bg-primary hover:bg-primary/90 text-white px-5 py-2 rounded-lg text-sm font-bold transition-colors"
-                                >
-                                    Mark Session as Complete
-                                </button>
-                                {!emrDateSaved && (
-                                    <p className="mt-2 ml-8 text-xs text-amber-700">
-                                        Save the actual visit date from EMR before marking this session complete.
-                                    </p>
-                                )}
-                            </div>
-                        )}
-
                         {/* Single-session: Mark Missed + Mark Attempted (only when past scheduled date) */}
-                        {booking.status === "confirmed" && session?.status === "scheduled" && sessions.length <= 1 && !showCompleteDialog && (
+                        {booking.status === "confirmed" && session?.status === "scheduled" && sessions.length <= 1 && !logSessionId && (
                             (() => {
                                 const scheduledInPast = session.scheduledDate && new Date(session.scheduledDate) <= new Date();
                                 const hasAttemptedRate = booking.attemptedVisitRate != null && parseFloat(booking.attemptedVisitRate) > 0;
@@ -775,33 +656,8 @@ export default function TherapistBookingDetailPage() {
                             })()
                         )}
 
-                        {/* Complete dialog (inline) */}
-                        {sessions.length <= 1 && showCompleteDialog && (
-                            <div className="bg-blue-50  border border-blue-200  rounded-xl p-5">
-                                <p className="text-sm font-bold text-blue-900  mb-1">Mark Session as Complete?</p>
-                                <p className="text-xs text-blue-700  mb-4">
-                                    The customer will be notified to confirm completion. {earnings != null ? <>Payment of {formatCurrency(earnings)} will be released</> : <>Payment will be released</>} after their confirmation.
-                                </p>
-                                <div className="flex items-center gap-2">
-                                    <button
-                                        onClick={handleMarkComplete}
-                                        disabled={completing}
-                                        className="bg-primary hover:bg-primary/90 text-white px-5 py-2 rounded-lg text-sm font-bold disabled:opacity-50 transition-colors"
-                                    >
-                                        {completing ? "Processing..." : "Yes, Mark Complete"}
-                                    </button>
-                                    <button
-                                        onClick={() => setShowCompleteDialog(false)}
-                                        className="text-sm text-slate-500  font-bold hover:text-text-main  transition-colors"
-                                    >
-                                        Cancel
-                                    </button>
-                                </div>
-                            </div>
-                        )}
-
                         {/* Session in revision — single-session only; multi-session handles per-session in SessionList */}
-                        {sessions.length <= 1 && session?.status === SESSION_STATUS.IN_REVISION && (
+                        {sessions.length <= 1 && session?.status === SESSION_STATUS.IN_REVISION && !visitBySessionId.has(session.id) && (
                             <div className="space-y-3">
                                 <RevisionStatusBanner
                                     revisionRequestedAt={session.revisionRequestedAt}
@@ -839,7 +695,7 @@ export default function TherapistBookingDetailPage() {
                         )}
 
                         {/* Completed by therapist — waiting for customer (single-session only) */}
-                        {sessions.length <= 1 && session?.status === "completed_by_therapist" && (
+                        {sessions.length <= 1 && session?.status === "completed_by_therapist" && !visitBySessionId.has(session.id) && (
                             <div className="bg-amber-50  border border-amber-200  rounded-xl p-5">
                                 <div className="flex items-start gap-3">
                                     <MdWarning className="text-amber-600  text-lg mt-0.5 shrink-0" />
