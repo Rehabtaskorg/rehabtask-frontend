@@ -8,7 +8,13 @@ const GREETING = {
     named: `I'm ${ASSISTANT_NAME}. Ask me anything about using RehabTask.`,
 };
 
-const firstNameOf = (fullName) => (fullName ?? "").trim().split(/\s+/)[0] || "";
+const TITLE_PREFIXES = new Set(["dr", "dr.", "mr", "mr.", "mrs", "mrs.", "ms", "ms.", "prof", "prof.", "mx", "mx."]);
+
+const firstNameOf = (fullName) => {
+    const parts = (fullName ?? "").trim().split(/\s+/).filter(Boolean);
+    const firstReal = parts.find((p) => !TITLE_PREFIXES.has(p.toLowerCase()));
+    return firstReal ?? "";
+};
 
 export const getGreeting = (audience, accountName) => {
     const greetingName = audience === "agency" ? "" : firstNameOf(accountName);
