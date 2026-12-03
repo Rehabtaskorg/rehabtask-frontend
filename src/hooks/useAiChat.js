@@ -94,6 +94,11 @@ export function useAiChat(audience, accountName) {
         setIsSending(false);
     }, [greeting, lead.resetLead]);
 
+    const declineLead = useCallback((content) => {
+        handoverRef.current = false;
+        lead.declineLead(content);
+    }, [lead.declineLead]);
+
     return {
         messages,
         error,
@@ -103,5 +108,6 @@ export function useAiChat(audience, accountName) {
         send,
         reset,
         ...lead,
+        declineLead,
     };
 }
