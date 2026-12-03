@@ -30,7 +30,7 @@ export function useLeadState(setMessages) {
     const declineLead = useCallback(
         (content) => {
             setIsLeadOffered(false);
-            setMessages((current) => [...current, { role: "assistant", content }]);
+            setMessages((current) => [...current, { role: "assistant", content, uiOnly: true }]);
         },
         [setMessages]
     );
