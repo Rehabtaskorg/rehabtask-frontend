@@ -4,7 +4,7 @@ import { useState } from "react";
 import { useParams, useRouter } from "next/navigation";
 import Link from "next/link";
 import {
-    MdChevronRight, MdVerified, MdWork, MdPhone, MdEmail, MdChat, MdStar, MdChevronLeft, MdRefresh, MdArrowBack, MdAttachMoney, MdBarChart, MdLock, MdSend,
+    MdChevronRight, MdVerified, MdWork, MdPhone, MdEmail, MdChat, MdStar, MdChevronLeft, MdRefresh, MdArrowBack, MdAttachMoney, MdBarChart, MdLock, MdSend, MdLocationOn,
 } from "react-icons/md";
 import { APIProvider } from "@vis.gl/react-google-maps";
 import { useTherapistPublicProfile, useTherapistReviews } from "@/hooks/useTherapistSearch";
@@ -20,6 +20,8 @@ import { useAnalytics } from "@/hooks/useAnalytics";
 import { MessageGateModal } from "@/components/ui/MessageGateModal";
 import { UserText } from "@/components/ui/UserText";
 import { TherapistDisplayName } from "@/components/ui/TherapistDisplayName";
+import { TherapistVerifiedBadge } from "@/components/ui/TherapistVerifiedBadge";
+import { TherapistReviewsPill } from "@/components/ui/TherapistReviewsPill";
 import { TherapistPublicDocuments } from "@/components/public/TherapistPublicDocuments";
 
 const GOOGLE_MAPS_API_KEY = process.env.NEXT_PUBLIC_GOOGLE_MAPS_API_KEY;
@@ -84,6 +86,7 @@ export default function TherapistProfilePage() {
     }
 
     const reviewableBookings = therapist.reviewableBookings || [];
+    const primaryArea = therapist.workAreas?.[0];
     const canReview = reviewableBookings.length > 0;
     const reviewTotalPages = reviewPagination?.totalPages || 1;
 
@@ -113,12 +116,13 @@ export default function TherapistProfilePage() {
                 <div className="bg-card-light  border border-border-light  rounded-xl p-6 sm:p-8 shadow-sm mb-6">
                     <div className="flex flex-col sm:flex-row items-start gap-6">
                         {/* Avatar */}
-                        <div className="shrink-0">
+                        <div className="relative shrink-0">
                             <UserAvatar
                                 name={therapist.fullName}
                                 photoUrl={therapist.profilePhotoUrl}
                                 size="xl"
                             />
+                            {therapist.hipaaAttested && <TherapistVerifiedBadge onAvatar />}
                         </div>
 
                         {/* Info */}
@@ -131,6 +135,7 @@ export default function TherapistProfilePage() {
                                         licenseType={therapist.primaryLicenseType}
                                     />
                                 </h1>
+                                {therapist.hipaaAttested && <TherapistVerifiedBadge />}
                                 <span className="inline-flex items-center gap-0.5 bg-emerald-100  text-emerald-700  text-xs font-bold px-2.5 py-0.5 rounded-full">
                                     <MdVerified className="text-sm" />
                                     Approved
@@ -168,12 +173,15 @@ export default function TherapistProfilePage() {
                                         Attempted visit: ${parseFloat(therapist.attemptedVisitRate).toFixed(2)}
                                     </span>
                                 )}
-                                <StarRating
-                                    rating={therapist.averageRating || 0}
-                                    size="sm"
-                                    showValue={!!therapist.averageRating}
-                                    reviewCount={therapist.reviewCount}
-                                />
+                            </div>
+                            <div className="flex flex-wrap items-center gap-x-3 gap-y-2 text-sm text-text-muted">
+                                {primaryArea && (
+                                    <span className="inline-flex items-center gap-1">
+                                        <MdLocationOn className="text-lg" aria-hidden="true" />
+                                        {primaryArea.city}, {primaryArea.state}
+                                    </span>
+                                )}
+                                <TherapistReviewsPill rating={therapist.averageRating} reviewCount={therapist.reviewCount} />
                             </div>
 
                             {/*

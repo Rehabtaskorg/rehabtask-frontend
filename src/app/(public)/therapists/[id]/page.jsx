@@ -18,6 +18,8 @@ import Navbar from "@/components/landing/Navbar";
 import { useAnalytics } from "@/hooks/useAnalytics";
 import { REVIEW_CATEGORIES } from "@/lib/constants";
 import { TherapistDisplayName } from "@/components/ui/TherapistDisplayName";
+import { TherapistVerifiedBadge } from "@/components/ui/TherapistVerifiedBadge";
+import { TherapistReviewsPill } from "@/components/ui/TherapistReviewsPill";
 import { TherapistPublicDocuments } from "@/components/public/TherapistPublicDocuments";
 
 function formatTime(t) {
@@ -129,11 +131,9 @@ function TherapistPublicProfileContent() {
                                             size="3xl"
                                             className="border-4 border-white shadow-md"
                                         />
-                                        <div className="absolute bottom-1 right-1 bg-emerald-500 p-1 rounded-full border-2 border-white">
-                                            <MdVerified className="text-white text-xs" />
-                                        </div>
+                                        {profile.hipaaAttested && <TherapistVerifiedBadge onAvatar />}
                                     </div>
-                                    <div className="flex-1">
+                                    <div className="min-w-0 flex-1">
                                         <div className="flex flex-wrap items-center gap-3 mb-2">
                                             <h1 className="text-2xl md:text-3xl font-extrabold text-gray-900">
                                                 <TherapistDisplayName
@@ -141,11 +141,7 @@ function TherapistPublicProfileContent() {
                                                     licenseType={profile.primaryLicenseType}
                                                 />
                                             </h1>
-                                            <div className="flex items-center bg-white border border-gray-200 px-3 py-1 rounded-full">
-                                                <MdStar className="text-amber-500 text-sm" />
-                                                <span className="ml-1 text-sm font-bold text-gray-900">{profile.averageRating || "—"}</span>
-                                                <span className="ml-1 text-xs text-gray-500">({reviewTotal} Reviews)</span>
-                                            </div>
+                                            {profile.hipaaAttested && <TherapistVerifiedBadge />}
                                         </div>
                                         <p className="text-primary text-lg font-medium mb-4">
                                             {profile.primaryLicenseType}
@@ -161,14 +157,6 @@ function TherapistPublicProfileContent() {
                                                     {profile.yearsOfExperience} Years Experience
                                                 </span>
                                             )}
-                                            <span className="bg-emerald-50 border border-emerald-200 text-emerald-700 text-[10px] uppercase tracking-wider font-bold px-3 py-1.5 rounded-lg flex items-center gap-1">
-                                                <MdVerified className="text-xs" /> Background Verified
-                                            </span>
-                                            {profile.hipaaAttested && (
-                                                <span className="bg-blue-50 border border-blue-200 text-blue-700 text-[10px] uppercase tracking-wider font-bold px-3 py-1.5 rounded-lg flex items-center gap-1">
-                                                    <MdVerified className="text-xs" /> Verified
-                                                </span>
-                                            )}
                                             {profile.licenseVerified && (
                                                 <span className="bg-sky-50 border border-sky-200 text-sky-700 text-[10px] uppercase tracking-wider font-bold px-3 py-1.5 rounded-lg flex items-center gap-1">
                                                     <MdVerified className="text-xs" /> License Verified
@@ -180,12 +168,15 @@ function TherapistPublicProfileContent() {
                                                 </span>
                                             )}
                                         </div>
-                                        {primaryArea && (
-                                            <div className="mt-4 flex items-center text-gray-500 gap-2">
-                                                <MdLocationOn className="text-lg" />
-                                                <span className="text-sm">{primaryArea.city}, {primaryArea.state}</span>
-                                            </div>
-                                        )}
+                                        <div className="mt-4 flex flex-wrap items-center gap-x-3 gap-y-2">
+                                            {primaryArea && (
+                                                <span className="inline-flex items-center gap-1 text-sm text-gray-500">
+                                                    <MdLocationOn className="text-lg" aria-hidden="true" />
+                                                    {primaryArea.city}, {primaryArea.state}
+                                                </span>
+                                            )}
+                                            <TherapistReviewsPill rating={profile.averageRating} reviewCount={reviewTotal} />
+                                        </div>
                                         {profile.npiNumber && (
                                             <p className="mt-2 text-sm text-gray-500">NPI: {profile.npiNumber}</p>
                                         )}

@@ -5,6 +5,7 @@ import { motion } from "framer-motion";
 import { MdStar, MdLocationOn, MdWorkHistory, MdLock } from "react-icons/md";
 import UserAvatar from "@/components/ui/UserAvatar";
 import { TherapistDisplayName } from "@/components/ui/TherapistDisplayName";
+import { TherapistVerifiedBadge } from "@/components/ui/TherapistVerifiedBadge";
 
 /**
  * @param {object} props
@@ -52,12 +53,13 @@ export function TherapistListCard({
                 <div className="flex-1 min-w-0">
                     <div className="flex items-start justify-between gap-2">
                         <div className="min-w-0">
-                            <h3 className="text-sm font-bold text-text-main">
+                            <h3 className="flex items-center gap-1.5 text-sm font-bold text-text-main">
                                 <TherapistDisplayName
                                     compact
                                     fullName={therapist.fullName}
                                     licenseType={therapist.licenseType}
                                 />
+                                {therapist.hipaaAttested && <TherapistVerifiedBadge />}
                             </h3>
                             {therapist.licenseType && (
                                 <p className="text-xs text-text-muted font-medium mt-0.5 truncate">

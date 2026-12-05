@@ -24,6 +24,7 @@ function mapTherapist(t) {
         userId: t.userId,
         fullName: t.fullName || "",
         licenseType: t.primaryLicenseType || "",
+        hipaaAttested: t.hipaaAttested,
         experience: t.yearsOfExperience || 0,
         location,
         rating: t.averageRating || 0,
