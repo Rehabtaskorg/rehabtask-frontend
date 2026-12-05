@@ -55,8 +55,9 @@ function AggregateInfoWindow({ marker, onMessage }) {
                         <div className="flex items-start gap-2.5">
                             <UserAvatar name={t.fullName || "Therapist"} photoUrl={t.photoUrl} size="sm" />
                             <div className="flex-1 min-w-0">
-                                <p className="text-sm font-bold text-text-main truncate">
+                                <p className="text-sm font-bold text-text-main">
                                     <TherapistDisplayName
+                                        compact
                                         fullName={t.fullName}
                                         licenseType={t.licenseType || t.primaryLicenseType}
                                     />

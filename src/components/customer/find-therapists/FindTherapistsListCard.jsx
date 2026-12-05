@@ -58,8 +58,9 @@ export default function FindTherapistsListCard({
                 <div className="flex-1 min-w-0">
                     <div className="flex items-start justify-between gap-2">
                         <div className="min-w-0">
-                            <h3 className="text-sm font-bold text-text-main truncate">
+                            <h3 className="text-sm font-bold text-text-main">
                                 <TherapistDisplayName
+                                    compact
                                     fullName={therapist.fullName}
                                     licenseType={therapist.licenseType}
                                 />
