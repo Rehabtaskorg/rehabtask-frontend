@@ -14,6 +14,7 @@ import Button from "@/components/ui/Button";
 import { MdPerson, MdMap, MdSchedule, MdRefresh, MdInfo, MdError } from "react-icons/md";
 import { usePageTitle } from "@/hooks/usePageTitle";
 import UserAvatar from "@/components/ui/UserAvatar";
+import { TherapistVerifiedBadge } from "@/components/ui/TherapistVerifiedBadge";
 import { APPROVAL_STATUS } from "@/lib/constants";
 
 const TABS = [
@@ -92,15 +93,19 @@ function TherapistProfileContent() {
         <div className="p-4 md:p-6 max-w-7xl mx-auto w-full">
             {/* Page Header */}
             <div className="flex flex-col sm:flex-row sm:items-center gap-4 mb-8">
-                <UserAvatar
-                    name={profile.fullName}
-                    photoUrl={profile.profilePhotoUrl}
-                    size="xl"
-                    className="border-2 border-border-light "
-                />
+                <div className="relative w-fit shrink-0">
+                    <UserAvatar
+                        name={profile.fullName}
+                        photoUrl={profile.profilePhotoUrl}
+                        size="xl"
+                        className="border-2 border-border-light "
+                    />
+                    {profile.hipaaAttested && <TherapistVerifiedBadge onAvatar />}
+                </div>
                 <div>
-                    <h1 className="text-2xl font-bold text-text-main ">
-                        {profile.fullName || "My Profile"}
+                    <h1 className="flex flex-wrap items-center gap-2 text-2xl font-bold text-text-main">
+                        <span>{profile.fullName || "My Profile"}</span>
+                        {profile.hipaaAttested && <TherapistVerifiedBadge />}
                     </h1>
                     <div className="flex items-center gap-3 mt-1 flex-wrap">
                         {profile.specialization && (
