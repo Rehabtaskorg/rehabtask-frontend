@@ -26,8 +26,9 @@ export function TherapistTableRow({ therapist, isSelected, onSelect }) {
                         {profile?.fullName?.charAt(0)?.toUpperCase() || 'T'}
                     </div>
                     <div className="min-w-0">
-                        <p className="font-medium text-text-main  truncate">
+                        <p className="font-medium text-text-main">
                             <TherapistDisplayName
+                                compact
                                 fullName={profile?.fullName}
                                 licenseType={profile?.primaryLicenseType}
                                 fallback="—"

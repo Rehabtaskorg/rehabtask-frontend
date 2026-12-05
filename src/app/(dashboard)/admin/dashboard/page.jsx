@@ -295,8 +295,9 @@ export default function AdminDashboardPage() {
                                                     {t.therapistProfile?.fullName?.charAt(0)?.toUpperCase() || 'T'}
                                                 </div>
                                                 <div className="flex-1 min-w-0">
-                                                    <p className="text-sm font-medium text-text-main  truncate">
+                                                    <p className="text-sm font-medium text-text-main">
                                                         <TherapistDisplayName
+                                                            compact
                                                             fullName={t.therapistProfile?.fullName}
                                                             licenseType={t.therapistProfile?.primaryLicenseType}
                                                             fallback="—"

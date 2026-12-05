@@ -266,8 +266,9 @@ export default function CustomerBookingsPage() {
                                                             photoUrl={therapist?.profilePhotoUrl}
                                                             size="sm"
                                                         />
-                                                        <span className="text-sm text-text-main truncate max-w-[140px]">
+                                                        <span className="text-sm text-text-main max-w-[140px]">
                                                             <TherapistDisplayName
+                                                                compact
                                                                 fullName={therapist?.fullName}
                                                                 licenseType={therapist?.primaryLicenseType}
                                                                 fallback="—"

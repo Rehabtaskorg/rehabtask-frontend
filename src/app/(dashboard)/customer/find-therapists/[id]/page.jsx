@@ -100,8 +100,9 @@ export default function TherapistProfilePage() {
                         Find Therapists
                     </button>
                     <MdChevronRight className="text-text-muted " />
-                    <span className="text-text-main  font-medium truncate">
+                    <span className="text-text-main  font-medium">
                         <TherapistDisplayName
+                            compact
                             fullName={therapist.fullName}
                             licenseType={therapist.primaryLicenseType}
                         />
@@ -485,8 +486,9 @@ export default function TherapistProfilePage() {
                             size="sm"
                         />
                         <div className="min-w-0">
-                            <p className="text-sm font-bold text-text-main  truncate">
+                            <p className="text-sm font-bold text-text-main">
                                 <TherapistDisplayName
+                                    compact
                                     fullName={therapist.fullName}
                                     licenseType={therapist.primaryLicenseType}
                                 />
