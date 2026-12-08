@@ -20,7 +20,8 @@ import {
     useAdminApproveCancellation,
     useAdminRejectCancellation,
 } from "@/hooks/useAdmin";
-import { BOOKING_STATUS } from "@/lib/constants";
+import { BOOKING_STATUS, formatTherapistDisplayName } from "@/lib/constants";
+import { TherapistDisplayName } from "@/components/ui/TherapistDisplayName";
 import { MdWarning } from "react-icons/md";
 
 const fmt$ = (v) =>
@@ -285,7 +286,11 @@ function PaymentSidePanel({ payment, onClose }) {
                             </div>
                             <div>
                                 <p className="text-sm font-medium text-text-main ">
-                                    {payment.therapist?.fullName ?? "—"}
+                                    <TherapistDisplayName
+                                        fullName={payment.therapist?.fullName}
+                                        licenseType={payment.therapist?.primaryLicenseType}
+                                        fallback="—"
+                                    />
                                 </p>
                                 <p className="text-xs text-text-muted">
                                     {payment.therapist?.user?.email}
@@ -772,7 +777,11 @@ export default function AdminPaymentsPage() {
                                                         </div>
                                                     </td>
                                                     <td className="px-4 py-3 text-text-main  truncate max-w-22.5">
-                                                        {p.therapist?.fullName ?? "—"}
+                                                        <TherapistDisplayName
+                                                            fullName={p.therapist?.fullName}
+                                                            licenseType={p.therapist?.primaryLicenseType}
+                                                            fallback="—"
+                                                        />
                                                     </td>
                                                     <td className="px-4 py-3 font-medium text-text-main ">
                                                         {fmt$(p.amount)}

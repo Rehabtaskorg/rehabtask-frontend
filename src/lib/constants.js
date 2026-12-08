@@ -69,6 +69,29 @@ export const DISCIPLINE_PILLS = Object.freeze([
 ]);
 
 /**
+ * Short credential title for a license type (e.g. "Physical Therapist" → "PT").
+ * @param {string|null|undefined} licenseType
+ * @returns {string|null}
+ */
+export function getTherapistTitleAcronym(licenseType) {
+    if (!licenseType) return null;
+    return LICENSE_TYPE_TO_DISCIPLINE[licenseType] ?? null;
+}
+
+/**
+ * Plain-text display name with credential title, e.g. "Sarah Chen, PT".
+ * Prefer `TherapistDisplayName` in UI so the abbreviation can be colored.
+ * @param {string|null|undefined} fullName
+ * @param {string|null|undefined} licenseType
+ * @returns {string}
+ */
+export function formatTherapistDisplayName(fullName, licenseType) {
+    const name = (fullName || "").trim() || "Therapist";
+    const acronym = getTherapistTitleAcronym(licenseType);
+    return acronym ? `${name}, ${acronym}` : name;
+}
+
+/**
  * Maps a license type string (as stored in the DB) to its matching DISCIPLINE_PILLS key.
  * Checks single-type pills first so "Physical Therapist Assistant" resolves to "pta", not "pt".
  * @param {string} licenseType
@@ -193,6 +216,44 @@ export const INSURANCE_DOCUMENT_TYPES = Object.freeze([
     "general_liability",
     "professional_liability",
     "auto_insurance",
+]);
+
+export const COMPLIANCE_DOCUMENT_TYPES = Object.freeze({
+    W9: "w9",
+    HIPAA_CERTIFICATE: "hipaa_certificate",
+});
+
+export const THERAPIST_DOCUMENT_TYPE_LABELS = Object.freeze({
+    license: "Professional License Certificate",
+    general_liability: "General Liability Insurance",
+    professional_liability: "Professional Liability Insurance",
+    auto_insurance: "Auto Insurance Certificate",
+    [COMPLIANCE_DOCUMENT_TYPES.W9]: "W-9 Tax Form",
+    [COMPLIANCE_DOCUMENT_TYPES.HIPAA_CERTIFICATE]: "HIPAA Training Certificate",
+    [IDENTITY_DOCUMENT_TYPES.DRIVERS_LICENSE]: "Driver's License",
+    [IDENTITY_DOCUMENT_TYPES.GOVERNMENT_ID_FRONT]: "Government ID — Front",
+    [IDENTITY_DOCUMENT_TYPES.GOVERNMENT_ID_BACK]: "Government ID — Back",
+});
+
+/** documentType values safe on public therapist profiles (no identity / W-9). */
+export const THERAPIST_PUBLIC_DOCUMENT_TYPES = Object.freeze([
+    "license",
+    "general_liability",
+    "professional_liability",
+    "auto_insurance",
+    COMPLIANCE_DOCUMENT_TYPES.HIPAA_CERTIFICATE,
+]);
+
+export const THERAPIST_DOCUMENT_SLOTS = Object.freeze([
+    { key: "license", label: THERAPIST_DOCUMENT_TYPE_LABELS.license },
+    { key: "general_liability", label: THERAPIST_DOCUMENT_TYPE_LABELS.general_liability },
+    { key: "professional_liability", label: THERAPIST_DOCUMENT_TYPE_LABELS.professional_liability },
+    { key: "auto_insurance", label: THERAPIST_DOCUMENT_TYPE_LABELS.auto_insurance },
+    { key: "hipaa_certificate", label: THERAPIST_DOCUMENT_TYPE_LABELS.hipaa_certificate },
+    { key: "w9", label: THERAPIST_DOCUMENT_TYPE_LABELS.w9 },
+    { key: "drivers_license", label: THERAPIST_DOCUMENT_TYPE_LABELS.drivers_license },
+    { key: "government_id_front", label: THERAPIST_DOCUMENT_TYPE_LABELS.government_id_front },
+    { key: "government_id_back", label: THERAPIST_DOCUMENT_TYPE_LABELS.government_id_back },
 ]);
 
 /**

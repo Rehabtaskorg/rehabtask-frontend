@@ -17,6 +17,8 @@ import Footer from "@/components/landing/Footer";
 import Navbar from "@/components/landing/Navbar";
 import { useAnalytics } from "@/hooks/useAnalytics";
 import { REVIEW_CATEGORIES } from "@/lib/constants";
+import { TherapistDisplayName } from "@/components/ui/TherapistDisplayName";
+import { TherapistPublicDocuments } from "@/components/public/TherapistPublicDocuments";
 
 function formatTime(t) {
     if (!t) return "";
@@ -133,7 +135,12 @@ function TherapistPublicProfileContent() {
                                     </div>
                                     <div className="flex-1">
                                         <div className="flex flex-wrap items-center gap-3 mb-2">
-                                            <h1 className="text-2xl md:text-3xl font-extrabold text-gray-900">{profile.fullName}</h1>
+                                            <h1 className="text-2xl md:text-3xl font-extrabold text-gray-900">
+                                                <TherapistDisplayName
+                                                    fullName={profile.fullName}
+                                                    licenseType={profile.primaryLicenseType}
+                                                />
+                                            </h1>
                                             <div className="flex items-center bg-white border border-gray-200 px-3 py-1 rounded-full">
                                                 <MdStar className="text-amber-500 text-sm" />
                                                 <span className="ml-1 text-sm font-bold text-gray-900">{profile.averageRating || "—"}</span>
@@ -159,7 +166,7 @@ function TherapistPublicProfileContent() {
                                             </span>
                                             {profile.hipaaAttested && (
                                                 <span className="bg-blue-50 border border-blue-200 text-blue-700 text-[10px] uppercase tracking-wider font-bold px-3 py-1.5 rounded-lg flex items-center gap-1">
-                                                    <MdVerified className="text-xs" /> HIPAA Certified
+                                                    <MdVerified className="text-xs" /> Verified
                                                 </span>
                                             )}
                                             {profile.licenseVerified && (
@@ -275,6 +282,18 @@ function TherapistPublicProfileContent() {
                                             </div>
                                         )}
                                     </div>
+                                </motion.section>
+                            )}
+
+                            {profile.documents?.length > 0 && (
+                                <motion.section initial={{ opacity: 0, y: 15 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }} transition={{ duration: 0.5 }}>
+                                    <TherapistPublicDocuments
+                                        therapistId={profile.id}
+                                        documents={profile.documents}
+                                        licenseVerified={profile.licenseVerified}
+                                        insuranceVerified={profile.insuranceVerified}
+                                        variant="public"
+                                    />
                                 </motion.section>
                             )}
 
@@ -500,6 +519,7 @@ function TherapistPublicProfileContent() {
                                             { label: "Discipline type", value: profile.primaryLicenseType },
                                             { label: "Experience", value: profile.yearsOfExperience ? `${profile.yearsOfExperience} yrs` : "—" },
                                             ...(profile.yearsInHomeHealth != null ? [{ label: "Home Health Exp.", value: `${profile.yearsInHomeHealth} yrs` }] : []),
+                                            ...(profile.emr?.length ? [{ label: "EMR Systems", value: profile.emr.join(", ") }] : []),
                                             { label: "Rate", value: rate ? `$${rate}/visit` : "—" },
                                             ...(profile.evaluationRate != null ? [{ label: "Evaluation Rate", value: `$${parseFloat(profile.evaluationRate).toFixed(2)}` }] : []),
                                             ...(profile.travelFee != null ? [{ label: "Travel Fee", value: `$${parseFloat(profile.travelFee).toFixed(2)}` }] : []),

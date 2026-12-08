@@ -4,7 +4,7 @@ import { useState, useEffect } from "react";
 import { useParams, useRouter } from "next/navigation";
 import {
     MdArrowBack, MdChat, MdCalendarToday, MdLocationOn, MdVideocam, MdPerson,
-    MdCheckCircle, MdWarning, MdInfo, MdRefresh, MdSchedule, MdUpdate, MdEdit
+    MdCheckCircle, MdWarning, MdInfo, MdRefresh, MdSchedule, MdUpdate
 } from "react-icons/md";
 import { useBookingDetail } from "@/hooks/useBookings";
 import { bookingsApi } from "@/services/booking.api";
@@ -65,10 +65,10 @@ export default function TherapistBookingDetailPage() {
     const [showFinalizeConfirm, setShowFinalizeConfirm] = useState(false);
     const [finalizing, setFinalizing] = useState(false);
 
-    // Reschedule states
-    const [showRescheduleModal, setShowRescheduleModal] = useState(false);
-    const [rescheduleDate, setRescheduleDate] = useState("");
-    const [rescheduling, setRescheduling] = useState(false);
+    // EMR actual visit date (single-session bookings)
+    const [emrVisitDate, setEmrVisitDate] = useState("");
+    const [emrDateSaved, setEmrDateSaved] = useState(false);
+    const [savingEmrDate, setSavingEmrDate] = useState(false);
 
     // Revision extend states
     const [showExtendConfirm, setShowExtendConfirm] = useState(false);
@@ -102,6 +102,17 @@ export default function TherapistBookingDetailPage() {
             return () => clearInterval(interval);
         }
     }, [booking?.sessions, booking?.status, refetch]);
+
+    useEffect(() => {
+        const scheduled = booking?.sessions?.[0]?.scheduledDate;
+        if (!scheduled) {
+            setEmrVisitDate("");
+            setEmrDateSaved(false);
+            return;
+        }
+        setEmrVisitDate(localDateStr(new Date(scheduled)));
+        setEmrDateSaved(false);
+    }, [booking?.sessions?.[0]?.id, booking?.sessions?.[0]?.scheduledDate]);
 
     const handleApproveCancellation = async () => {
         setCancellationActing(true);
@@ -191,6 +202,10 @@ export default function TherapistBookingDetailPage() {
     };
 
     const handleMarkComplete = async () => {
+        if ((booking?.sessions?.length ?? 0) <= 1 && !emrDateSaved) {
+            showToast.warning("Save the actual visit date from EMR before marking the session complete.");
+            return;
+        }
         const sessionId = booking.sessions?.[0]?.id;
         setCompleting(true);
         try {
@@ -219,20 +234,19 @@ export default function TherapistBookingDetailPage() {
         }
     };
 
-    const handleRequestReschedule = async () => {
-        if (!rescheduleDate) return;
-        setRescheduling(true);
+    const handleSaveEmrVisitDate = async () => {
+        const sessionId = booking?.sessions?.[0]?.id;
+        if (!emrVisitDate || !sessionId) return;
+        setSavingEmrDate(true);
         try {
-            const newDate = new Date(rescheduleDate).toISOString();
-            await bookingsApi.rescheduleBooking(params.id, newDate);
-            setShowRescheduleModal(false);
-            setRescheduleDate("");
-            showToast.success("Reschedule request sent. Waiting for customer response.");
+            await bookingsApi.scheduleSession(sessionId, new Date(emrVisitDate).toISOString());
+            setEmrDateSaved(true);
+            showToast.success("Actual visit date saved.");
             await refetch();
         } catch (err) {
-            showToast.error(err.response?.data?.message || "Failed to request reschedule.");
+            showToast.error(err.response?.data?.message || "Failed to save visit date.");
         } finally {
-            setRescheduling(false);
+            setSavingEmrDate(false);
         }
     };
 
@@ -501,6 +515,7 @@ export default function TherapistBookingDetailPage() {
                         <PatientInfoBlock
                             patient={booking.patient}
                             therapist={booking.therapist}
+                            showClinician={false}
                             note="This patient information is shared because this booking is confirmed."
                         />
                     )}
@@ -661,47 +676,33 @@ export default function TherapistBookingDetailPage() {
                             </div>
                         )}
 
-                        {/* Edit date button — single-session only */}
-                        {sessions.length <= 1 && ["accepted", "confirmed"].includes(booking.status) && !showRescheduleModal && (
-                            <button
-                                onClick={() => setShowRescheduleModal(true)}
-                                className="flex items-center gap-1.5 text-sm font-semibold text-primary hover:text-primary/80 transition-colors"
-                            >
-                                <MdEdit className="text-base" /> Edit
-                            </button>
-                        )}
-
-                        {/* Reschedule modal (inline) */}
-                        {showRescheduleModal && (
-                            <div className="bg-card-light  border border-border-light  rounded-xl p-5">
-                                <h4 className="text-sm font-bold text-text-main  mb-1">Request Reschedule</h4>
-                                <p className="text-xs text-text-muted  mb-4">
-                                    Propose a new date. The customer will be notified and can accept or decline.
+                        {sessions.length <= 1 && ["accepted", "confirmed"].includes(booking.status) && (
+                            <div className="bg-card-light border border-border-light rounded-xl p-5 space-y-3">
+                                <h4 className="text-sm font-bold text-text-main">Actual Visit Date from EMR</h4>
+                                <p className="text-xs text-text-muted">
+                                    Please indicate the actual visit date reflected on the EMR currently in use.
                                 </p>
-                                <div className="mb-4">
-                                    <label className="text-xs font-bold text-text-muted  block mb-1">Date</label>
-                                    <input
-                                        type="date"
-                                        value={rescheduleDate}
-                                        onChange={(e) => setRescheduleDate(e.target.value)}
-                                        min={localDateStr()}
-                                        className="w-full text-sm rounded-lg bg-white  border border-border-light  p-2 focus:ring-primary focus:outline-none text-text-main "
-                                    />
-                                </div>
+                                <input
+                                    type="date"
+                                    value={emrVisitDate}
+                                    onChange={(e) => {
+                                        setEmrVisitDate(e.target.value);
+                                        setEmrDateSaved(false);
+                                    }}
+                                    className="w-full text-sm rounded-lg bg-white border border-border-light p-2 focus:ring-primary focus:outline-none text-text-main"
+                                />
                                 <div className="flex items-center gap-2">
                                     <button
-                                        onClick={handleRequestReschedule}
-                                        disabled={rescheduling || !rescheduleDate}
+                                        type="button"
+                                        onClick={handleSaveEmrVisitDate}
+                                        disabled={savingEmrDate || !emrVisitDate}
                                         className="bg-primary hover:bg-primary/90 text-white px-5 py-2 rounded-lg text-sm font-bold disabled:opacity-50 transition-colors"
                                     >
-                                        {rescheduling ? "Sending..." : "Send Request"}
+                                        {savingEmrDate ? "Saving..." : "Save Date"}
                                     </button>
-                                    <button
-                                        onClick={() => { setShowRescheduleModal(false); setRescheduleDate(""); }}
-                                        className="text-sm text-slate-500  font-bold hover:text-text-main  transition-colors"
-                                    >
-                                        Cancel
-                                    </button>
+                                    {emrDateSaved && (
+                                        <span className="text-xs font-semibold text-emerald-600">Date saved</span>
+                                    )}
                                 </div>
                             </div>
                         )}
@@ -739,6 +740,11 @@ export default function TherapistBookingDetailPage() {
                                 >
                                     Mark Session as Complete
                                 </button>
+                                {!emrDateSaved && (
+                                    <p className="mt-2 ml-8 text-xs text-amber-700">
+                                        Save the actual visit date from EMR before marking this session complete.
+                                    </p>
+                                )}
                             </div>
                         )}
 

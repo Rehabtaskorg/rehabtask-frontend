@@ -4,7 +4,8 @@ import { useState, useMemo, Fragment } from "react";
 import Link from "next/link";
 import { usePageTitle } from "@/hooks/usePageTitle";
 import { usePaymentHistory, useRefundSummary, useCustomerConnectStatus } from "@/hooks/usePayments";
-import { CUSTOMER_REFUND_STATUS } from "@/lib/constants";
+import { CUSTOMER_REFUND_STATUS, formatTherapistDisplayName } from "@/lib/constants";
+import { TherapistDisplayName } from "@/components/ui/TherapistDisplayName";
 import {
     MdPayments, MdLock, MdAccountBalance,
     MdChevronLeft, MdChevronRight, MdExpandMore, MdExpandLess,
@@ -526,13 +527,17 @@ export default function CustomerPaymentsPage() {
                                                     <div className="flex items-center gap-4">
                                                         {/* Avatar */}
                                                         <div className="w-11 h-11 rounded-full bg-primary/10 flex items-center justify-center text-primary font-bold text-sm shrink-0">
-                                                            {getInitials(therapist?.fullName)}
+                                                            {getInitials(formatTherapistDisplayName(therapist?.fullName, therapist?.primaryLicenseType))}
                                                         </div>
 
                                                         {/* Therapist + meta */}
                                                         <div className="flex-1 min-w-0">
                                                             <p className="text-sm font-bold text-text-main  truncate">
-                                                                {therapist?.fullName || "—"}
+                                                                <TherapistDisplayName
+                                                                    fullName={therapist?.fullName}
+                                                                    licenseType={therapist?.primaryLicenseType}
+                                                                    fallback="—"
+                                                                />
                                                             </p>
                                                             <p className="text-xs text-text-muted  mt-0.5">
                                                                 {[

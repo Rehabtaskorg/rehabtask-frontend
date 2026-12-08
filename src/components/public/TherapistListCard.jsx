@@ -2,9 +2,9 @@
 
 import Link from "next/link";
 import { motion } from "framer-motion";
-import { MdStar, MdLocationOn, MdWorkHistory, MdLock, MdVerified } from "react-icons/md";
+import { MdStar, MdLocationOn, MdWorkHistory, MdLock } from "react-icons/md";
 import UserAvatar from "@/components/ui/UserAvatar";
-import { LICENSE_TYPE_TO_DISCIPLINE } from "@/lib/constants";
+import { TherapistDisplayName } from "@/components/ui/TherapistDisplayName";
 
 /**
  * @param {object} props
@@ -28,8 +28,6 @@ export function TherapistListCard({
     const borderClass = isHighlighted
         ? "border-2 border-primary shadow-lg shadow-primary/10"
         : "border border-border-light hover:border-primary/30 hover:shadow-md";
-
-    const disciplineLabel = LICENSE_TYPE_TO_DISCIPLINE[therapist.licenseType] ?? therapist.licenseType ?? "Licensed";
 
     return (
         <motion.div
@@ -55,12 +53,16 @@ export function TherapistListCard({
                     <div className="flex items-start justify-between gap-2">
                         <div className="min-w-0">
                             <h3 className="text-sm font-bold text-text-main truncate">
-                                {therapist.fullName}
+                                <TherapistDisplayName
+                                    fullName={therapist.fullName}
+                                    licenseType={therapist.licenseType}
+                                />
                             </h3>
-                            <span className="inline-flex items-center gap-1 mt-1 bg-emerald-50 text-emerald-700 text-[9px] font-bold px-1.5 py-0.5 rounded-full uppercase tracking-wider">
-                                <MdVerified className="text-[11px]" />
-                                {disciplineLabel}
-                            </span>
+                            {therapist.licenseType && (
+                                <p className="text-xs text-text-muted font-medium mt-0.5 truncate">
+                                    {therapist.licenseType}
+                                </p>
+                            )}
                         </div>
                         <div className="text-right shrink-0">
                             <p className="text-lg font-extrabold text-primary whitespace-nowrap leading-tight">

@@ -17,6 +17,7 @@ import {
     useAdminUsers,
 } from '@/hooks/useAdmin';
 import { useAdminUser } from '@/contexts/AdminUserContext';
+import { TherapistDisplayName } from '@/components/ui/TherapistDisplayName';
 
 // Shared primitives
 const fmt$ = (v) =>
@@ -295,7 +296,11 @@ export default function AdminDashboardPage() {
                                                 </div>
                                                 <div className="flex-1 min-w-0">
                                                     <p className="text-sm font-medium text-text-main  truncate">
-                                                        {t.therapistProfile?.fullName ?? '—'}
+                                                        <TherapistDisplayName
+                                                            fullName={t.therapistProfile?.fullName}
+                                                            licenseType={t.therapistProfile?.primaryLicenseType}
+                                                            fallback="—"
+                                                        />
                                                     </p>
                                                     <p className="text-xs text-text-muted  truncate">
                                                         {t.therapistProfile?.primaryLicenseType || 'Therapist'} · Applied {fmtDate(t.createdAt)}
@@ -346,7 +351,11 @@ export default function AdminDashboardPage() {
                                                 {b.customer?.fullName || '—'}
                                             </td>
                                             <td className="px-5 py-3.5 text-text-muted  hidden md:table-cell">
-                                                {b.therapist?.fullName || '—'}
+                                                <TherapistDisplayName
+                                                    fullName={b.therapist?.fullName}
+                                                    licenseType={b.therapist?.primaryLicenseType}
+                                                    fallback="—"
+                                                />
                                             </td>
                                             <td className="px-5 py-3.5 text-text-muted  hidden lg:table-cell">
                                                 {fmtDate(b.scheduledDate)}

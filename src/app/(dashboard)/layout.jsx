@@ -24,8 +24,10 @@ import useAgencyOnboardingStore from '@/stores/agencyOnboardingStore';
 import useRequestStore from '@/stores/requestStore';
 import { useUnreadCount } from '@/hooks/useMessages';
 import { useIdleTimeout } from '@/hooks/useIdleTimeout';
-import { LOGOUT_REASON, USER_ROLES, CUSTOMER_TYPES, APPROVAL_STATUS } from '@/lib/constants';
+import { LOGOUT_REASON, USER_ROLES, CUSTOMER_TYPES, APPROVAL_STATUS, formatTherapistDisplayName } from '@/lib/constants';
 import { UnifiedAgreementModal } from '@/components/features/auth/UnifiedAgreementModal';
+import { ChatWidget } from '@/components/ai/ChatWidget';
+import { getDashboardAudience } from '@/lib/aiChatConfig';
 import {
     MdDashboard, MdSearch, MdSend, MdCalendarMonth,
     MdChatBubble, MdPayments, MdPerson,
@@ -356,7 +358,9 @@ export default function DashboardLayout({ children }) {
     const isOnOnboardingRoute = pathname.startsWith("/therapist/onboarding");
 
     // Backend returns both therapist and customer data under "profile" key
-    const profileName = user.profile?.fullName || "";
+    const profileName = user.role === USER_ROLES.THERAPIST
+        ? formatTherapistDisplayName(user.profile?.fullName, user.profile?.primaryLicenseType)
+        : (user.profile?.fullName || "");
     const initials = profileName
         .split(' ').map(n => n[0]).join('').toUpperCase().slice(0, 2);
 
@@ -479,6 +483,7 @@ function CollapseToggle({ collapsed }) {
  */
 function DashboardInner({ user, pathname, sidebarOpen, setSidebarOpen, handleLogout, isOnOnboardingRoute, profileName, initials, therapistAccess, adminNavItems, hasAdminPermission, subAdminPermissions, children }) {
     const { isCollapsed } = useSidebar();
+    const chatAudience = getDashboardAudience({ role: user.role, customerType: user.profile?.customerType });
     const sidebarWidth = isOnOnboardingRoute ? 'lg:w-64' : isCollapsed ? 'lg:w-16' : 'lg:w-64';
     const mainMargin = isOnOnboardingRoute ? 'lg:ml-64' : isCollapsed ? 'lg:ml-16' : 'lg:ml-64';
     const c = !isOnOnboardingRoute && isCollapsed;
@@ -728,6 +733,17 @@ function DashboardInner({ user, pathname, sidebarOpen, setSidebarOpen, handleLog
                     children
                 )}
             </main>
+
+            {chatAudience && !isOnOnboardingRoute && (
+                <ChatWidget
+                    audience={chatAudience}
+                    account={{
+                        name: profileName || user.profile?.agencyName || "",
+                        email: user.email,
+                        phone: user.profile?.phone,
+                    }}
+                />
+            )}
         </div>
     );
 }

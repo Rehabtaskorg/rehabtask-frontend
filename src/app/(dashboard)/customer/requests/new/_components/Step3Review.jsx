@@ -49,15 +49,6 @@ export default function Step3Review({ onEditStep }) {
 
                     <div>
                         <p className="text-[10px] font-bold uppercase tracking-wider text-text-muted  mb-1">
-                            Description
-                        </p>
-                        <p className="text-sm text-text-main  leading-relaxed">
-                            {step1.description || "—"}
-                        </p>
-                    </div>
-
-                    <div>
-                        <p className="text-[10px] font-bold uppercase tracking-wider text-text-muted  mb-1">
                             Preferred Date
                         </p>
                         <p className="text-sm font-medium text-text-main  flex items-center gap-1.5">
@@ -96,16 +87,14 @@ export default function Step3Review({ onEditStep }) {
                         </div>
                     </div>
 
-                    {step1.specialInstructions && (
-                        <div className="pt-2 border-t border-border-light ">
-                            <p className="text-[10px] font-bold uppercase tracking-wider text-text-muted  mb-1">
-                                Special Instructions
-                            </p>
-                            <p className="text-sm text-text-main  leading-relaxed whitespace-pre-wrap">
-                                {step1.specialInstructions}
-                            </p>
-                        </div>
-                    )}
+                    <div className="pt-2 border-t border-border-light ">
+                        <p className="text-[10px] font-bold uppercase tracking-wider text-text-muted  mb-1">
+                            Special Instructions
+                        </p>
+                        <p className="text-sm text-text-main  leading-relaxed whitespace-pre-wrap">
+                            {step1.specialInstructions || "—"}
+                        </p>
+                    </div>
                 </div>
             </div>
 

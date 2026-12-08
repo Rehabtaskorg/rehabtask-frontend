@@ -2,7 +2,6 @@
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
-import { MdScience } from "react-icons/md";
 import { APPROVAL_STATUS } from "@/lib/constants";
 import Button from "@/components/ui/Button";
 import { ClinicalProfileSection } from "./ClinicalProfileSection";
@@ -71,17 +70,11 @@ const ProfileTab = ({ profile, approvalStatus, onboardingComplete }) => {
                         onViewCredentials={() => setOpenPanel(PANELS.CREDENTIALS)}
                     />
 
-                    <div className="space-y-2">
-                        <ClinicalProfileSection profile={profile} />
-                        <Button
-                            variant="outline"
-                            size="sm"
-                            onClick={() => setOpenPanel(PANELS.CLINICAL)}
-                        >
-                            <MdScience className="text-base" />
-                            Edit clinical profile
-                        </Button>
-                    </div>
+                    <ClinicalProfileSection
+                        profile={profile}
+                        isOnboardingComplete={onboardingComplete}
+                        onEdit={() => setOpenPanel(PANELS.CLINICAL)}
+                    />
                 </div>
 
                 <div className="space-y-6">

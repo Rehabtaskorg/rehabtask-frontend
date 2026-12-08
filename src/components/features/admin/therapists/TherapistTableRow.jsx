@@ -1,5 +1,6 @@
 import { MdDescription } from 'react-icons/md';
 import { PendingReviewBadge } from '@/components/features/admin/PendingReviewBadge';
+import { TherapistDisplayName } from '@/components/ui/TherapistDisplayName';
 import { THERAPIST_STATUS_STYLES, THERAPIST_STATUS_FALLBACK, fmtDate } from './therapistStatusStyles';
 
 /**
@@ -25,7 +26,13 @@ export function TherapistTableRow({ therapist, isSelected, onSelect }) {
                         {profile?.fullName?.charAt(0)?.toUpperCase() || 'T'}
                     </div>
                     <div className="min-w-0">
-                        <p className="font-medium text-text-main  truncate">{profile?.fullName}</p>
+                        <p className="font-medium text-text-main  truncate">
+                            <TherapistDisplayName
+                                fullName={profile?.fullName}
+                                licenseType={profile?.primaryLicenseType}
+                                fallback="—"
+                            />
+                        </p>
                         <p className="text-xs text-text-muted  truncate hidden sm:block">{therapist.email}</p>
                     </div>
                 </div>

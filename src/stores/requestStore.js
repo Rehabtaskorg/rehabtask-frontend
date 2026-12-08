@@ -2,7 +2,7 @@
 
 import { create } from "zustand";
 import { persist } from "zustand/middleware";
-import { localDateStr, localDateTimeParts } from "@/utils/dates";
+import { localDateStr, localDateTimeParts, defaultDeadlineLocalDate } from "@/utils/dates";
 
 const INITIAL_STEP1 = {
     serviceType: "",
@@ -50,7 +50,7 @@ const useRequestStore = create(
                     patientId: null,
                     targetTherapistId: null,
                     editingRequestId: null,
-                    step1: { ...INITIAL_STEP1 },
+                    step1: { ...INITIAL_STEP1, preferredDate: defaultDeadlineLocalDate() },
                     step2: { ...INITIAL_STEP2 },
                 }),
 
@@ -114,13 +114,16 @@ const useRequestStore = create(
                 const stalePastDate =
                     persistedStep1.preferredDate &&
                     persistedStep1.preferredDate < localDateStr();
+                const isEditing = Boolean(persisted?.editingRequestId);
+                const needsDefaultDate =
+                    !isEditing && (stalePastDate || !persistedStep1.preferredDate);
                 return {
                     ...current,
                     ...persisted,
                     step1: {
                         ...current.step1,
                         ...persistedStep1,
-                        ...(stalePastDate ? { preferredDate: "" } : {}),
+                        ...(needsDefaultDate ? { preferredDate: defaultDeadlineLocalDate() } : {}),
                     },
                     step2: {
                         ...current.step2,

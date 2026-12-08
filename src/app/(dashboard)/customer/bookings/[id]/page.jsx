@@ -12,6 +12,7 @@ import { useBookingDetail } from "@/hooks/useBookings";
 import { useBookingPolling, usePaymentRedirect } from "@/hooks/useBookingPolling";
 import { bookingsApi } from "@/services/booking.api";
 import { BOOKING_STATUS, USER_ROLES, SESSION_STATUS } from "@/lib/constants";
+import { TherapistDisplayName } from "@/components/ui/TherapistDisplayName";
 import { PAYABLE_BOOKING_STATUSES, getPendingPaymentDeadline, isPendingPaymentExpired } from "@/lib/bookingPayment";
 import { resolveVisitPlan, computeTotalVisits } from "@/lib/visitPlan";
 import { formatCurrency } from "@/utils/messages";
@@ -322,7 +323,10 @@ export default function CustomerBookingDetailPage() {
                             )}
                             <div className="flex-1 min-w-0">
                                 <h3 className="text-base font-bold text-text-main ">
-                                    {therapist?.fullName || "Therapist"}
+                                    <TherapistDisplayName
+                                        fullName={therapist?.fullName}
+                                        licenseType={therapist?.primaryLicenseType}
+                                    />
                                 </h3>
                                 {therapist?.specialization && (
                                     <p className="text-sm text-text-muted  mt-0.5">{therapist.specialization}</p>
@@ -359,7 +363,7 @@ export default function CustomerBookingDetailPage() {
                     </div>
 
                     {booking.patient && (
-                        <PatientInfoBlock patient={booking.patient} therapist={booking.therapist} />
+                        <PatientInfoBlock patient={booking.patient} therapist={booking.therapist} showAgency={false} />
                     )}
 
                     {/* Session details */}
@@ -685,7 +689,7 @@ export default function CustomerBookingDetailPage() {
                                         onClick={() => { setRevisionSessionId(session?.id); setShowRevisionModal(true); }}
                                         className="border border-amber-300  text-amber-700  hover:bg-amber-100  px-5 py-2 rounded-lg text-sm font-bold transition-colors"
                                     >
-                                        Request Revision
+                                        Request Extension
                                     </button>
                                 </div>
                             </div>

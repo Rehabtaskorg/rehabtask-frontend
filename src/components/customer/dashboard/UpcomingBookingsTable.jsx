@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { PatientIdentityCell } from "@/components/bookings/PatientIdentityCell";
 import { LICENSE_TYPE_TO_DISCIPLINE, CUSTOMER_TYPES } from "@/lib/constants";
+import { TherapistDisplayName } from "@/components/ui/TherapistDisplayName";
 import BookingStatusBadge from "@/components/bookings/BookingStatusBadge";
 
 /**
@@ -55,7 +56,11 @@ export function UpcomingBookingsTable({ bookings, onViewBooking }) {
                                             {discipline}
                                         </td>
                                         <td className="px-6 py-4 text-slate-700">
-                                            {therapist?.fullName || "—"}
+                                            <TherapistDisplayName
+                                                fullName={therapist?.fullName}
+                                                licenseType={therapist?.primaryLicenseType}
+                                                fallback="—"
+                                            />
                                         </td>
                                         <td className="px-6 py-4 text-slate-700">
                                             {booking.scheduledDate

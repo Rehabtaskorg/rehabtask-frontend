@@ -6,6 +6,7 @@ import { MdClose, MdCheckCircle, MdWarning } from "react-icons/md";
 import { api } from "@/lib/api";
 import { formatCurrency } from "@/utils/messages";
 import InlinePaymentSection from "@/components/bookings/InlinePaymentSection";
+import { TherapistDisplayName } from "@/components/ui/TherapistDisplayName";
 
 /** @typedef {"idle"|"accepting"|"pay"|"success"|"error"} ModalStep */
 
@@ -30,7 +31,12 @@ export default function AcceptOfferModal({ isOpen, onClose, offer, onAccepted })
 
     if (!isOpen || !offer) return null;
 
-    const therapistName = offer.therapist?.fullName || "Therapist";
+    const therapistNameNode = (
+        <TherapistDisplayName
+            fullName={offer.therapist?.fullName}
+            licenseType={offer.therapist?.primaryLicenseType}
+        />
+    );
     const rate = formatCurrency(parseFloat(offer.rate));
 
     const handleConfirm = async () => {
@@ -106,7 +112,7 @@ export default function AcceptOfferModal({ isOpen, onClose, offer, onAccepted })
                             <div className="bg-muted-light  rounded-xl p-4 space-y-2 border border-border-light ">
                                 <div className="flex justify-between text-sm">
                                     <span className="text-text-muted ">Therapist</span>
-                                    <span className="font-bold text-text-main ">{therapistName}</span>
+                                    <span className="font-bold text-text-main ">{therapistNameNode}</span>
                                 </div>
                                 <div className="flex justify-between text-sm">
                                     <span className="text-text-muted ">Rate</span>
@@ -174,7 +180,7 @@ export default function AcceptOfferModal({ isOpen, onClose, offer, onAccepted })
                             <div>
                                 <p className="text-base font-bold text-text-main ">Payment confirmed!</p>
                                 <p className="text-xs text-text-muted  mt-1">
-                                    Your session with {therapistName} is booked and paid.
+                                    Your session with {therapistNameNode} is booked and paid.
                                 </p>
                             </div>
                             <button

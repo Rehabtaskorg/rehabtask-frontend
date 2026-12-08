@@ -75,6 +75,13 @@ export const localDateStr = (offsetMs = 0) => {
     return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
 };
 
+/** Default request preferred date: same calendar day, `monthsAhead` months from today (local). */
+export const defaultDeadlineLocalDate = (monthsAhead = 2) => {
+    const d = new Date();
+    d.setMonth(d.getMonth() + monthsAhead);
+    return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+};
+
 /**
  * Returns a local datetime string in YYYY-MM-DDTHH:MM format for use as the `min`
  * attribute on datetime-local inputs. offsetMs shifts the result forward in time.

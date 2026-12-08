@@ -19,7 +19,8 @@ import { useMessageGuard } from "@/hooks/useMessageGuard";
 import { useAnalytics } from "@/hooks/useAnalytics";
 import { MessageGateModal } from "@/components/ui/MessageGateModal";
 import { UserText } from "@/components/ui/UserText";
-import { LICENSE_TYPE_TO_DISCIPLINE } from "@/lib/constants";
+import { TherapistDisplayName } from "@/components/ui/TherapistDisplayName";
+import { TherapistPublicDocuments } from "@/components/public/TherapistPublicDocuments";
 
 const GOOGLE_MAPS_API_KEY = process.env.NEXT_PUBLIC_GOOGLE_MAPS_API_KEY;
 
@@ -100,7 +101,10 @@ export default function TherapistProfilePage() {
                     </button>
                     <MdChevronRight className="text-text-muted " />
                     <span className="text-text-main  font-medium truncate">
-                        {therapist.fullName}
+                        <TherapistDisplayName
+                            fullName={therapist.fullName}
+                            licenseType={therapist.primaryLicenseType}
+                        />
                     </span>
                 </nav>
 
@@ -121,13 +125,11 @@ export default function TherapistProfilePage() {
                             {/* Name + badges */}
                             <div className="flex items-center flex-wrap gap-2 mb-2">
                                 <h1 className="text-2xl font-bold text-text-main ">
-                                    {therapist.fullName}
+                                    <TherapistDisplayName
+                                        fullName={therapist.fullName}
+                                        licenseType={therapist.primaryLicenseType}
+                                    />
                                 </h1>
-                                {therapist.primaryLicenseType && (
-                                    <span className="bg-sky-100  text-sky-700  text-xs font-bold px-2.5 py-0.5 rounded-full uppercase">
-                                        {LICENSE_TYPE_TO_DISCIPLINE[therapist.primaryLicenseType] ?? therapist.primaryLicenseType}
-                                    </span>
-                                )}
                                 <span className="inline-flex items-center gap-0.5 bg-emerald-100  text-emerald-700  text-xs font-bold px-2.5 py-0.5 rounded-full">
                                     <MdVerified className="text-sm" />
                                     Approved
@@ -286,9 +288,19 @@ export default function TherapistProfilePage() {
                 )}
 
                 {/* ── Clinical Background ── */}
-                {(therapist.pastSettings?.length > 0 || therapist.populationExperience?.length > 0 || therapist.yearsInHomeHealth != null) && (
+                {(therapist.pastSettings?.length > 0 || therapist.populationExperience?.length > 0 || therapist.yearsInHomeHealth != null || therapist.emr?.length > 0) && (
                     <div className="bg-card-light border border-border-light rounded-xl p-6 sm:p-8 shadow-sm mb-6 space-y-4">
                         <h2 className="text-lg font-bold text-text-main">Clinical Background</h2>
+                        {therapist.emr?.length > 0 && (
+                            <div>
+                                <p className="text-xs text-text-muted font-bold uppercase tracking-wider mb-2">EMR Systems</p>
+                                <div className="flex flex-wrap gap-2">
+                                    {therapist.emr.map((system) => (
+                                        <span key={system} className="bg-primary/10 text-primary border border-primary/20 text-sm font-semibold px-3 py-1.5 rounded-lg">{system}</span>
+                                    ))}
+                                </div>
+                            </div>
+                        )}
                         {therapist.pastSettings?.length > 0 && (
                             <div>
                                 <p className="text-xs text-text-muted font-bold uppercase tracking-wider mb-2">Past Settings</p>
@@ -317,6 +329,18 @@ export default function TherapistProfilePage() {
                                 </p>
                             </div>
                         )}
+                    </div>
+                )}
+
+                {therapist.documents?.length > 0 && (
+                    <div className="mb-6">
+                        <TherapistPublicDocuments
+                            therapistId={therapist.id}
+                            documents={therapist.documents}
+                            licenseVerified={therapist.licenseVerified}
+                            insuranceVerified={therapist.insuranceVerified}
+                            variant="dashboard"
+                        />
                     </div>
                 )}
 
@@ -462,11 +486,16 @@ export default function TherapistProfilePage() {
                         />
                         <div className="min-w-0">
                             <p className="text-sm font-bold text-text-main  truncate">
-                                {therapist.fullName}
+                                <TherapistDisplayName
+                                    fullName={therapist.fullName}
+                                    licenseType={therapist.primaryLicenseType}
+                                />
                             </p>
-                            <p className="text-xs text-text-muted  truncate">
-                                {LICENSE_TYPE_TO_DISCIPLINE[therapist.primaryLicenseType] ?? therapist.primaryLicenseType}
-                            </p>
+                            {therapist.primaryLicenseType && (
+                                <p className="text-xs text-text-muted  truncate">
+                                    {therapist.primaryLicenseType}
+                                </p>
+                            )}
                         </div>
                     </div>
                     <div className="flex items-center gap-2 shrink-0">
