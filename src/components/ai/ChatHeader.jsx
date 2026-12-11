@@ -7,8 +7,8 @@ export function ChatHeader({ canReset, onReset, onClose }) {
         <header className="flex items-center justify-between border-b border-border-light px-4 py-3">
             <div className="flex items-center gap-2">
                 <h2 className="text-sm font-bold text-text-main">Ask RehabTask</h2>
-                <span className="rounded-full bg-background-light px-2 py-0.5 text-[0.625rem] font-semibold uppercase tracking-wide text-text-muted">
-                    AI assistant
+                <span className="rounded-full bg-background-light px-2 py-0.5 text-[0.625rem] font-semibold tracking-wide text-text-muted">
+                    Powered by Grok AI
                 </span>
             </div>
             <div className="flex items-center gap-1">
