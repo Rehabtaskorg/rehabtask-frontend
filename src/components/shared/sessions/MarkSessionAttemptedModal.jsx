@@ -39,7 +39,8 @@ export default function MarkSessionAttemptedModal({
     const trimmedReason = reason.trim();
     const isValid = trimmedReason.length >= 10;
 
-    const safeAttempted = Number(attemptedRate ?? 0);
+    const rawAttempted = Number(attemptedRate ?? 0);
+    const safeAttempted = Number.isFinite(rawAttempted) && rawAttempted > 0 ? rawAttempted : 0;
     const safeSession = Number(sessionRate ?? 0);
     const refundAmount = Math.max(0, safeSession - safeAttempted);
 

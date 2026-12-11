@@ -633,7 +633,6 @@ export default function TherapistBookingDetailPage() {
                         {booking.status === "confirmed" && session?.status === "scheduled" && sessions.length <= 1 && !logSessionId && (
                             (() => {
                                 const scheduledInPast = session.scheduledDate && new Date(session.scheduledDate) <= new Date();
-                                const hasAttemptedRate = booking.attemptedVisitRate != null && parseFloat(booking.attemptedVisitRate) > 0;
                                 if (!scheduledInPast) return null;
                                 return (
                                     <div className="flex items-center gap-3">
@@ -643,14 +642,12 @@ export default function TherapistBookingDetailPage() {
                                         >
                                             Mark Missed
                                         </button>
-                                        {hasAttemptedRate && (
-                                            <button
-                                                onClick={() => setMarkAttemptedSession(session)}
-                                                className="text-sm font-bold text-amber-600  border border-amber-300  px-4 py-2 rounded-lg hover:bg-amber-50  transition-colors"
-                                            >
-                                                Mark Attempted
-                                            </button>
-                                        )}
+                                        <button
+                                            onClick={() => setMarkAttemptedSession(session)}
+                                            className="text-sm font-bold text-amber-600  border border-amber-300  px-4 py-2 rounded-lg hover:bg-amber-50  transition-colors"
+                                        >
+                                            Mark Attempted
+                                        </button>
                                     </div>
                                 );
                             })()
