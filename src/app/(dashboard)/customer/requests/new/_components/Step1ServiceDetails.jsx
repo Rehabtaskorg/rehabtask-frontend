@@ -90,6 +90,27 @@ export default function Step1ServiceDetails() {
                 )}
             </div>
 
+            {/* Special Instructions */}
+            <div>
+                <label htmlFor="special-instructions" className={LABEL_CLASS}>
+                    Special Instructions <span className="text-red-500">*</span>
+                </label>
+                <textarea
+                    id="special-instructions"
+                    rows={3}
+                    maxLength={1000}
+                    value={step1.specialInstructions}
+                    onChange={(e) => setStep1({ specialInstructions: e.target.value })}
+                    placeholder="e.g. EVV IN KINNSER"
+                    className={`${INPUT_CLASS} resize-none`}
+                />
+                {step1.specialInstructions.length > 0 && step1.specialInstructions.trim().length < 10 && (
+                    <p className="text-xs text-red-500 mt-1">
+                        Please provide at least 10 characters
+                    </p>
+                )}
+            </div>
+
             {/* Date + Time */}
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div>
@@ -199,27 +220,6 @@ export default function Step1ServiceDetails() {
                     selectClassName={INPUT_CLASS}
                     inputClassName={INPUT_CLASS}
                 />
-            </div>
-
-            {/* Special Instructions */}
-            <div>
-                <label htmlFor="special-instructions" className={LABEL_CLASS}>
-                    Special Instructions <span className="text-red-500">*</span>
-                </label>
-                <textarea
-                    id="special-instructions"
-                    rows={3}
-                    maxLength={1000}
-                    value={step1.specialInstructions}
-                    onChange={(e) => setStep1({ specialInstructions: e.target.value })}
-                    placeholder="e.g. EVV IN KINNSER"
-                    className={`${INPUT_CLASS} resize-none`}
-                />
-                {step1.specialInstructions.length > 0 && step1.specialInstructions.trim().length < 10 && (
-                    <p className="text-xs text-red-500 mt-1">
-                        Please provide at least 10 characters
-                    </p>
-                )}
             </div>
         </div>
     );
