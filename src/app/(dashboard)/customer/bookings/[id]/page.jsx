@@ -368,7 +368,12 @@ export default function CustomerBookingDetailPage() {
                     </div>
 
                     {booking.patient && (
-                        <PatientInfoBlock patient={booking.patient} therapist={booking.therapist} showAgency={false} />
+                        <PatientInfoBlock
+                            patient={booking.patient}
+                            therapist={booking.therapist}
+                            showAgency={false}
+                            showClinician={false}
+                        />
                     )}
 
                     {/* Session details */}
