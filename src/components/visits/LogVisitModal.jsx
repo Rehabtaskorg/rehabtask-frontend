@@ -82,7 +82,7 @@ export function LogVisitModal({ isOpen, onClose, bookingId, openSessions = [], d
     }, [form.visitTypeChoice, form.visitTypeOther, form.defaultVisitType, visitTypes]);
 
     const notesTooShort = form.notes.trim().length < VISIT_MIN_NOTES_LENGTH;
-    const canSubmit = !!resolvedVisitType.visitType && !!form.date && Number(form.durationMinutes) > 0 && !notesTooShort && (isEdit || form.sessionId);
+    const canSubmit = !!resolvedVisitType.visitType && !!form.date && Number(form.durationMinutes) > 0 && form.emrReferenceId.trim().length > 0 && !notesTooShort && (isEdit || form.sessionId);
 
     const captureLocation = () => {
         if (!navigator.geolocation) {
@@ -112,7 +112,7 @@ export function LogVisitModal({ isOpen, onClose, bookingId, openSessions = [], d
             ...resolvedVisitType,
             actualVisitDate: dateInputToIso(form.date),
             durationMinutes: Number(form.durationMinutes),
-            emrReferenceId: form.emrReferenceId.trim() || null,
+            emrReferenceId: form.emrReferenceId.trim(),
             notes: form.notes.trim(),
             ...(form.checkIn && { checkIn: form.checkIn }),
         };
@@ -228,8 +228,8 @@ export function LogVisitModal({ isOpen, onClose, bookingId, openSessions = [], d
                 </div>
 
                 <div>
-                    <label className={LABEL} htmlFor="visit-emr">EMR Reference ID <span className="font-normal normal-case text-text-muted">(optional)</span></label>
-                    <input id="visit-emr" value={form.emrReferenceId} onChange={set("emrReferenceId")} placeholder="e.g. EMR-2026-05120" maxLength={100} className={FIELD} />
+                    <label className={LABEL} htmlFor="visit-emr">EMR Reference ID <span className="text-red-500">*</span></label>
+                    <input id="visit-emr" value={form.emrReferenceId} onChange={set("emrReferenceId")} placeholder="e.g. EMR-2026-05120" maxLength={100} className={FIELD} required />
                 </div>
 
                 <div>
