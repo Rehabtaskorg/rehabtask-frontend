@@ -529,6 +529,16 @@ export default function SessionList({
                                             Mark Missed
                                         </button>
                                     )}
+                                    {canMarkAttempted && scheduleSessionId !== session.id && (
+                                        <button
+                                            onClick={() => onMarkAttempted(session)}
+                                            disabled={isAnyLoading}
+                                            className="text-xs font-bold text-amber-600  border border-amber-300  px-3 py-1.5 rounded-lg hover:bg-amber-50  disabled:opacity-50"
+                                            title={`Patient not home — record attempted visit (${formatCurrency(bookingAttemptedRate)} fee)`}
+                                        >
+                                            Mark Attempted
+                                        </button>
+                                    )}
                                     {canCancelSession && scheduleSessionId !== session.id && (
                                         <button
                                             onClick={() => onCancelSession(session)}
@@ -569,16 +579,6 @@ export default function SessionList({
                                                 </div>
                                             )}
                                         </div>
-                                    )}
-                                    {canMarkAttempted && scheduleSessionId !== session.id && (
-                                        <button
-                                            onClick={() => onMarkAttempted(session)}
-                                            disabled={isAnyLoading}
-                                            className="text-xs font-bold text-amber-600  border border-amber-300  px-3 py-1.5 rounded-lg hover:bg-amber-50  disabled:opacity-50"
-                                            title={`Patient not home — record attempted visit (${formatCurrency(bookingAttemptedRate)} fee)`}
-                                        >
-                                            Mark Attempted
-                                        </button>
                                     )}
                                     {canReportMissed && (
                                         <button
