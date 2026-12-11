@@ -104,12 +104,9 @@ export default function SessionList({
     const progressDenominator = deliverableCount > 0 ? deliverableCount : totalSessions;
     const progressPercent = progressDenominator > 0 ? Math.round((confirmedCount / progressDenominator) * 100) : 0;
 
-    // Distinguish "field missing from API response" (undefined) from "genuinely not
-    // configured" (null). Both hide the button, but only undefined is unexpected.
     const attemptedRateRaw = booking?.attemptedVisitRate;
-    const attemptedRateFieldPresent = attemptedRateRaw !== undefined;
-    const bookingAttemptedRate = attemptedRateRaw != null ? parseFloat(attemptedRateRaw) : null;
-    const attemptedFeatureEnabled = attemptedRateFieldPresent && bookingAttemptedRate != null && bookingAttemptedRate > 0;
+    const parsedAttemptedRate = attemptedRateRaw != null ? parseFloat(attemptedRateRaw) : 0;
+    const bookingAttemptedRate = Number.isFinite(parsedAttemptedRate) && parsedAttemptedRate > 0 ? parsedAttemptedRate : 0;
 
     const todayStr = localDateStr();
 
@@ -239,12 +236,11 @@ export default function SessionList({
                     const canRejectCancellation = isCancellationPending && session.cancellationRequestedBy !== role && onRejectSessionCancellation;
                     const canMarkMissed = role === "therapist" && session.status === "scheduled" && onMarkMissed;
                     const canReportMissed = role === "customer" && session.status === "scheduled" && scheduledInPast && onReportMissed;
-                    // Attempted visit: therapist-only; needs the snapshot rate set; same
-                    // timing block as missed (must be on or after the scheduled date).
+                    // Attempted visit: therapist-only; same timing block as missed
+                    // (must be on or after the scheduled date). If no rate is set, release is $0.
                     const canMarkAttempted = role === "therapist"
                         && session.status === "scheduled"
                         && scheduledInPast
-                        && attemptedFeatureEnabled
                         && onMarkAttempted;
                     const refundPill = getRefundPill(session);
                     const showActionsRow = (isCompletable && scheduleSessionId !== session.id)
@@ -257,7 +253,6 @@ export default function SessionList({
                         || (canCancelSession && scheduleSessionId !== session.id)
                         || isCancellationPending
                         || (canMarkAttempted && scheduleSessionId !== session.id)
-                        || (!canMarkAttempted && !attemptedRateFieldPresent && role === "therapist" && session.status === "scheduled" && scheduledInPast)
                         || canReportMissed;
 
                     return (
@@ -584,11 +579,6 @@ export default function SessionList({
                                         >
                                             Mark Attempted
                                         </button>
-                                    )}
-                                    {!canMarkAttempted && !attemptedRateFieldPresent && role === "therapist" && session.status === "scheduled" && scheduledInPast && (
-                                        <span className="text-xs text-text-muted ">
-                                            Attempted visit unavailable — contact support.
-                                        </span>
                                     )}
                                     {canReportMissed && (
                                         <button
