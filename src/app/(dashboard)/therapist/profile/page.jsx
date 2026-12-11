@@ -113,7 +113,7 @@ function TherapistProfileContent() {
                                 {profile.specialization}
                             </span>
                         )}
-                        {profile.approvalStatus && (
+                        {profile.approvalStatus && profile.approvalStatus !== APPROVAL_STATUS.APPROVED && (
                             <span
                                 className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold capitalize ${approvalColor[profile.approvalStatus] || approvalColor.pending
                                     }`}
