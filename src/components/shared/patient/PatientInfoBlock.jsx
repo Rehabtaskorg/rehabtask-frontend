@@ -25,8 +25,8 @@ export function PatientInfoBlock({ patient, therapist, note, showAgency = true, 
         patient.dateOfBirth && { label: "DOB", value: formatShortDate(patient.dateOfBirth) },
         patient.gender && { label: "Gender", value: patient.gender.charAt(0).toUpperCase() + patient.gender.slice(1) },
         certPeriod && { label: "Cert Period", value: certPeriod },
-        patient.agency?.agencyName && { label: "Agency", value: patient.agency.agencyName },
-        therapist?.fullName && {
+        showAgency && patient.agency?.agencyName && { label: "Agency", value: patient.agency.agencyName },
+        showClinician && therapist?.fullName && {
             label: "Clinician",
             value: (
                 <TherapistDisplayName

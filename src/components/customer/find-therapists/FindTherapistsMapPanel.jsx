@@ -6,6 +6,7 @@ import { Map, AdvancedMarker, InfoWindow, useMap } from "@vis.gl/react-google-ma
 import { MdStar, MdLocationOn, MdChatBubble } from "react-icons/md";
 import UserAvatar from "@/components/ui/UserAvatar";
 import { TherapistDisplayName } from "@/components/ui/TherapistDisplayName";
+import { TherapistVerifiedBadge } from "@/components/ui/TherapistVerifiedBadge";
 import TherapistPriceMarker from "@/components/public/TherapistPriceMarker";
 import { useMessageGuard } from "@/hooks/useMessageGuard";
 import { MessageGateModal } from "@/components/ui/MessageGateModal";
@@ -55,11 +56,13 @@ function AggregateInfoWindow({ marker, onMessage }) {
                         <div className="flex items-start gap-2.5">
                             <UserAvatar name={t.fullName || "Therapist"} photoUrl={t.photoUrl} size="sm" />
                             <div className="flex-1 min-w-0">
-                                <p className="text-sm font-bold text-text-main truncate">
+                                <p className="flex items-center gap-1.5 text-sm font-bold text-text-main">
                                     <TherapistDisplayName
+                                        compact
                                         fullName={t.fullName}
                                         licenseType={t.licenseType || t.primaryLicenseType}
                                     />
+                                    {t.hipaaAttested && <TherapistVerifiedBadge />}
                                 </p>
                                 {t.reviewCount > 0 && (
                                     <div className="flex items-center text-amber-500 text-[10px] font-bold mt-0.5">

@@ -34,7 +34,7 @@ import {
     MdSettings, MdLogout, MdDescription,
     MdPersonSearch, MdCalendarToday, MdStars,
     MdMenu, MdClose, MdLock, MdPeople, MdSupervisorAccount,
-    MdGavel, MdQuestionAnswer, MdNotifications,
+    MdGavel, MdQuestionAnswer, MdNotifications, MdFactCheck,
     MdManageAccounts, MdVerifiedUser,
     MdCardMembership, MdAttachMoney, MdAdminPanelSettings,
     MdHistory, MdAssessment, MdMedicalServices,
@@ -586,6 +586,7 @@ function DashboardInner({ user, pathname, sidebarOpen, setSidebarOpen, handleLog
                             <NavLink href="/customer/requests" icon={MdDescription} label="My Requests" pathname={pathname} collapsed={c} />
                             <NavLink href="/customer/find-therapists" icon={MdPersonSearch} label="Find Therapists" pathname={pathname} collapsed={c} />
                             <NavLink href="/customer/bookings" icon={MdCalendarToday} label="My Bookings" pathname={pathname} collapsed={c} />
+                            <NavLink href="/customer/visit-verification" icon={MdFactCheck} label="Visit Verification" pathname={pathname} collapsed={c} />
                             <NavLink href="/customer/disputes" icon={MdGavel} label="Disputes" pathname={pathname} collapsed={c} />
                             <CustomerMessagesLink pathname={pathname} collapsed={c} />
                             <NavLink href="/customer/payments" icon={MdPayments} label="Payments & Credits" pathname={pathname} collapsed={c} />

@@ -22,6 +22,12 @@ const STATUS_CONFIG = {
     cancellation_requested: { icon: MdWarning, color: "text-yellow-600", bg: "bg-yellow-50 ", label: "Cancellation Pending" },
 };
 
+// Labels shown instead of the legacy ones when the session has a visit log.
+const VISIT_STATUS_LABELS = {
+    completed_by_therapist: "Agency Verification",
+    in_revision: "Correction Requested",
+};
+
 const formatCurrency = (amount) => `$${parseFloat(amount).toFixed(2)}`;
 
 const getRefundPill = (session) => {
@@ -71,6 +77,10 @@ export default function SessionList({
     onRejectSessionCancellation,
     onUpdateTitle,
     onRespondRevision,
+    // EMR visit verification: sessions with a visit log are verified through
+    // the visit flow, so the legacy confirm/revision controls are hidden.
+    visitSessionIds,
+    completeLabel = "Complete",
 }) {
     const [scheduleSessionId, setScheduleSessionId] = useState(null);
     const [scheduleDate, setScheduleDate] = useState("");
@@ -94,12 +104,9 @@ export default function SessionList({
     const progressDenominator = deliverableCount > 0 ? deliverableCount : totalSessions;
     const progressPercent = progressDenominator > 0 ? Math.round((confirmedCount / progressDenominator) * 100) : 0;
 
-    // Distinguish "field missing from API response" (undefined) from "genuinely not
-    // configured" (null). Both hide the button, but only undefined is unexpected.
     const attemptedRateRaw = booking?.attemptedVisitRate;
-    const attemptedRateFieldPresent = attemptedRateRaw !== undefined;
-    const bookingAttemptedRate = attemptedRateRaw != null ? parseFloat(attemptedRateRaw) : null;
-    const attemptedFeatureEnabled = attemptedRateFieldPresent && bookingAttemptedRate != null && bookingAttemptedRate > 0;
+    const parsedAttemptedRate = attemptedRateRaw != null ? parseFloat(attemptedRateRaw) : 0;
+    const bookingAttemptedRate = Number.isFinite(parsedAttemptedRate) && parsedAttemptedRate > 0 ? parsedAttemptedRate : 0;
 
     const todayStr = localDateStr();
 
@@ -199,19 +206,23 @@ export default function SessionList({
             {/* Session rows */}
             <div className="space-y-3">
                 {sessions.map((session) => {
-                    const config = STATUS_CONFIG[session.status] || STATUS_CONFIG.pending_schedule;
+                    const hasVisitLog = visitSessionIds?.has(session.id) ?? false;
+                    const baseConfig = STATUS_CONFIG[session.status] || STATUS_CONFIG.pending_schedule;
+                    const config = hasVisitLog && VISIT_STATUS_LABELS[session.status]
+                        ? { ...baseConfig, label: VISIT_STATUS_LABELS[session.status] }
+                        : baseConfig;
                     const StatusIcon = config.icon;
                     const isSchedulable = role === "therapist" && (session.status === "pending_schedule" || session.status === "scheduled");
                     const canEditTitle = role === "therapist" && !LOCKED_VISIT_TITLE_STATUSES.includes(session.status) && onUpdateTitle;
                     const isCompletable = role === "therapist" && session.status === "scheduled";
-                    const isConfirmable = role === "customer" && session.status === SESSION_STATUS.COMPLETED_BY_THERAPIST;
-                    const canRequestRevision = role === "customer" && session.status === SESSION_STATUS.COMPLETED_BY_THERAPIST && onRequestRevision;
-                    const canExtendRevision = role === "therapist" && session.status === SESSION_STATUS.IN_REVISION && onExtendRevision;
-                    const canResubmitSession = role === "therapist" && session.status === SESSION_STATUS.IN_REVISION && session.revisionDueBy && onResubmitSession;
-                    const canRespondRevision = role === "therapist" && session.status === SESSION_STATUS.IN_REVISION && !session.revisionDueBy && onRespondRevision;
-                    const isInRevision = session.status === SESSION_STATUS.IN_REVISION;
+                    const isConfirmable = !hasVisitLog && role === "customer" && session.status === SESSION_STATUS.COMPLETED_BY_THERAPIST;
+                    const canRequestRevision = isConfirmable && onRequestRevision;
+                    const isInRevision = !hasVisitLog && session.status === SESSION_STATUS.IN_REVISION;
+                    const canExtendRevision = isInRevision && role === "therapist" && onExtendRevision;
+                    const canResubmitSession = isInRevision && role === "therapist" && session.revisionDueBy && onResubmitSession;
+                    const canRespondRevision = isInRevision && role === "therapist" && !session.revisionDueBy && onRespondRevision;
                     const wasRevised = session.revisionCount > 0;
-                    const isResubmitted = wasRevised && session.status === SESSION_STATUS.COMPLETED_BY_THERAPIST;
+                    const isResubmitted = !hasVisitLog && wasRevised && session.status === SESSION_STATUS.COMPLETED_BY_THERAPIST;
                     const isThisLoading = loadingSessionId === session.id;
                     const isAnyLoading = loadingSessionId !== null;
 
@@ -225,12 +236,11 @@ export default function SessionList({
                     const canRejectCancellation = isCancellationPending && session.cancellationRequestedBy !== role && onRejectSessionCancellation;
                     const canMarkMissed = role === "therapist" && session.status === "scheduled" && onMarkMissed;
                     const canReportMissed = role === "customer" && session.status === "scheduled" && scheduledInPast && onReportMissed;
-                    // Attempted visit: therapist-only; needs the snapshot rate set; same
-                    // timing block as missed (must be on or after the scheduled date).
+                    // Attempted visit: therapist-only; same timing block as missed
+                    // (must be on or after the scheduled date). If no rate is set, release is $0.
                     const canMarkAttempted = role === "therapist"
                         && session.status === "scheduled"
                         && scheduledInPast
-                        && attemptedFeatureEnabled
                         && onMarkAttempted;
                     const refundPill = getRefundPill(session);
                     const showActionsRow = (isCompletable && scheduleSessionId !== session.id)
@@ -243,7 +253,6 @@ export default function SessionList({
                         || (canCancelSession && scheduleSessionId !== session.id)
                         || isCancellationPending
                         || (canMarkAttempted && scheduleSessionId !== session.id)
-                        || (!canMarkAttempted && !attemptedRateFieldPresent && role === "therapist" && session.status === "scheduled" && scheduledInPast)
                         || canReportMissed;
 
                     return (
@@ -455,7 +464,7 @@ export default function SessionList({
                                             disabled={isAnyLoading}
                                             className="text-xs font-bold text-white bg-primary px-3 py-1.5 rounded-lg hover:bg-primary/90 disabled:opacity-50"
                                         >
-                                            {isThisLoading && loadingAction === "complete" ? "Completing..." : "Complete"}
+                                            {isThisLoading && loadingAction === "complete" ? "Opening..." : completeLabel}
                                         </button>
                                     )}
 
@@ -520,6 +529,16 @@ export default function SessionList({
                                             Mark Missed
                                         </button>
                                     )}
+                                    {canMarkAttempted && scheduleSessionId !== session.id && (
+                                        <button
+                                            onClick={() => onMarkAttempted(session)}
+                                            disabled={isAnyLoading}
+                                            className="text-xs font-bold text-amber-600  border border-amber-300  px-3 py-1.5 rounded-lg hover:bg-amber-50  disabled:opacity-50"
+                                            title={`Patient not home — record attempted visit (${formatCurrency(bookingAttemptedRate)} fee)`}
+                                        >
+                                            Mark Attempted
+                                        </button>
+                                    )}
                                     {canCancelSession && scheduleSessionId !== session.id && (
                                         <button
                                             onClick={() => onCancelSession(session)}
@@ -560,21 +579,6 @@ export default function SessionList({
                                                 </div>
                                             )}
                                         </div>
-                                    )}
-                                    {canMarkAttempted && scheduleSessionId !== session.id && (
-                                        <button
-                                            onClick={() => onMarkAttempted(session)}
-                                            disabled={isAnyLoading}
-                                            className="text-xs font-bold text-amber-600  border border-amber-300  px-3 py-1.5 rounded-lg hover:bg-amber-50  disabled:opacity-50"
-                                            title={`Patient not home — record attempted visit (${formatCurrency(bookingAttemptedRate)} fee)`}
-                                        >
-                                            Mark Attempted
-                                        </button>
-                                    )}
-                                    {!canMarkAttempted && !attemptedRateFieldPresent && role === "therapist" && session.status === "scheduled" && scheduledInPast && (
-                                        <span className="text-xs text-text-muted ">
-                                            Attempted visit unavailable — contact support.
-                                        </span>
                                     )}
                                     {canReportMissed && (
                                         <button

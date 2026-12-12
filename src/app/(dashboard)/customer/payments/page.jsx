@@ -532,8 +532,9 @@ export default function CustomerPaymentsPage() {
 
                                                         {/* Therapist + meta */}
                                                         <div className="flex-1 min-w-0">
-                                                            <p className="text-sm font-bold text-text-main  truncate">
+                                                            <p className="text-sm font-bold text-text-main">
                                                                 <TherapistDisplayName
+                                                                    compact
                                                                     fullName={therapist?.fullName}
                                                                     licenseType={therapist?.primaryLicenseType}
                                                                     fallback="—"

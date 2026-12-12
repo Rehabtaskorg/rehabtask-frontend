@@ -776,8 +776,9 @@ export default function AdminPaymentsPage() {
                                                             </span>
                                                         </div>
                                                     </td>
-                                                    <td className="px-4 py-3 text-text-main  truncate max-w-22.5">
+                                                    <td className="px-4 py-3 text-text-main max-w-22.5">
                                                         <TherapistDisplayName
+                                                            compact
                                                             fullName={p.therapist?.fullName}
                                                             licenseType={p.therapist?.primaryLicenseType}
                                                             fallback="—"

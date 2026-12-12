@@ -33,6 +33,9 @@ import MarkSessionMissedModal from "@/components/shared/sessions/MarkSessionMiss
 import RevisionStatusBanner from "@/components/shared/sessions/RevisionStatusBanner";
 import { PatientInfoBlock } from "@/components/shared/patient/PatientInfoBlock";
 import ConfirmModal from "@/components/ui/ConfirmModal";
+import AgencyVisitList from "@/components/visits/AgencyVisitList";
+import { useBookingVisits } from "@/hooks/useVisits";
+import { visitsBySession } from "@/components/visits/visitUtils";
 
 export default function CustomerBookingDetailPage() {
     usePageTitle("Booking Details");
@@ -69,6 +72,8 @@ export default function CustomerBookingDetailPage() {
     const [cancellationActing, setCancellationActing] = useState(false);
 
     useBookingPolling({ booking, refetch, awaitingPaymentUpdate, setAwaitingPaymentUpdate });
+    const { visits } = useBookingVisits(params.id);
+    const visitBySessionId = visitsBySession(visits);
     usePaymentRedirect({ params, searchParams, setShowPaymentBanner, setAwaitingPaymentUpdate });
 
     const handleConfirmCompletion = async () => {
@@ -363,7 +368,12 @@ export default function CustomerBookingDetailPage() {
                     </div>
 
                     {booking.patient && (
-                        <PatientInfoBlock patient={booking.patient} therapist={booking.therapist} showAgency={false} />
+                        <PatientInfoBlock
+                            patient={booking.patient}
+                            therapist={booking.therapist}
+                            showAgency={false}
+                            showClinician={false}
+                        />
                     )}
 
                     {/* Session details */}
@@ -422,11 +432,20 @@ export default function CustomerBookingDetailPage() {
 
                     <BookingTimeline booking={booking} />
 
+                    {/* EMR visit verification — therapist-logged visits awaiting/after review */}
+                    {visits.length > 0 && (
+                        <section className="space-y-3">
+                            <h3 className="text-base font-bold text-text-main">Visit Verification</h3>
+                            <AgencyVisitList visits={visits} highlightedId={searchParams.get("visit")} onChanged={() => refetch()} />
+                        </section>
+                    )}
+
                     {sessions.length > 1 && (
                         <SessionList
                             sessions={sessions}
                             booking={booking}
                             role="customer"
+                            visitSessionIds={new Set(visitBySessionId.keys())}
                             onConfirm={async (sessionId) => {
                                 await bookingsApi.confirmSession(sessionId);
                                 await refetch();
@@ -649,7 +668,7 @@ export default function CustomerBookingDetailPage() {
                             </div>
                         )}
 
-                        {session?.status === "in_revision" && (
+                        {session?.status === "in_revision" && !visitBySessionId.has(session.id) && (
                             <RevisionStatusBanner
                                 revisionRequestedAt={session.revisionRequestedAt}
                                 revisionReason={session.revisionReason}
@@ -660,7 +679,7 @@ export default function CustomerBookingDetailPage() {
                             />
                         )}
 
-                        {sessions.length <= 1 && session?.status === "completed_by_therapist" && !showConfirmDialog && (
+                        {sessions.length <= 1 && session?.status === "completed_by_therapist" && !showConfirmDialog && !visitBySessionId.has(session.id) && (
                             <div className="bg-amber-50  border border-amber-200  rounded-xl p-5">
                                 <div className="flex items-start gap-3">
                                     <MdWarning className="text-amber-600  text-lg mt-0.5 shrink-0" />
