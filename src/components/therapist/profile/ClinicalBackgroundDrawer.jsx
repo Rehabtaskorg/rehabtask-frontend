@@ -7,8 +7,7 @@ import { Drawer, DRAWER_SIZES } from "@/components/ui/Drawer";
 import Input from "@/components/ui/Input";
 import Button from "@/components/ui/Button";
 import Alert from "@/components/ui/Alert";
-import { MultiSelectTagPicker } from "@/components/ui/MultiSelectTagPicker";
-import { useRequestOptions } from "@/hooks/useRequestOptions";
+import { EmrMultiSelect } from "@/components/features/EmrMultiSelect";
 import { useUpdateProfile } from "@/hooks/useTherapistProfile";
 import { clinicalBackgroundSchema } from "@/lib/validators/therapistProfileEdit.schema";
 import { pickChangedFields } from "@/lib/validators/pickChangedFields";
@@ -18,8 +17,6 @@ const FIELDS = ["yearsInHomeHealth", "emr"];
 export function ClinicalBackgroundDrawer({ isOpen, onClose, profile, onSuccess }) {
     const [alert, setAlert] = useState(null);
     const updateProfile = useUpdateProfile();
-    const { data: emrOptionData = [] } = useRequestOptions("emr");
-    const emrOptions = emrOptionData.map((option) => option.value);
 
     const {
         register,
@@ -110,29 +107,12 @@ export function ClinicalBackgroundDrawer({ isOpen, onClose, profile, onSuccess }
                     {...register("yearsInHomeHealth")}
                 />
 
-                <div>
-                    <label className="mb-1.5 block text-sm font-medium text-text-main">
-                        EMR Systems
-                    </label>
-                    <MultiSelectTagPicker
-                        options={emrOptions}
-                        selected={watch("emr") ?? []}
-                        onAdd={(value) =>
-                            setValue("emr", [...(watch("emr") ?? []), value], { shouldDirty: true })
-                        }
-                        onRemove={(value) =>
-                            setValue("emr", (watch("emr") ?? []).filter((v) => v !== value), { shouldDirty: true })
-                        }
-                        placeholder="Select an EMR system..."
-                        customPlaceholder="Add another EMR system..."
-                        allowCustom
-                        maxItems={5}
-                        error={errors.emr?.message}
-                    />
-                    <p className="mt-1.5 text-xs text-text-muted">
-                        Shown on your public profile. You can list the systems you work in, or add your own.
-                    </p>
-                </div>
+                <EmrMultiSelect
+                    value={watch("emr")}
+                    onChange={(next) => setValue("emr", next, { shouldDirty: true })}
+                    error={errors.emr?.message}
+                    helperText="Shown on your public profile. You can list the systems you work in, or add your own."
+                />
             </form>
         </Drawer>
     );

@@ -8,7 +8,7 @@ import { useAnalytics } from "@/hooks/useAnalytics";
 import { useOnboardingDataSync } from "@/hooks/useOnboardingDataSync";
 import useOnboardingStore from "@/stores/onboardingStore";
 import OnboardingProgressBar from "@/components/therapist/OnboardingProgressBar";
-import { EmrSelect } from "@/components/ui/EmrSelect";
+import { EmrMultiSelect } from "@/components/features/EmrMultiSelect";
 import { MultiSelectTagPicker } from "@/components/ui/MultiSelectTagPicker";
 import { professionalProfileSchema } from "@/lib/validators/onboarding.schema";
 import {
@@ -21,6 +21,8 @@ import {
 import { LICENSE_TYPES } from "@/lib/constants/credentials";
 import { onboardingAPI } from "@/services/onboarding.api";
 import { usePageTitle } from "@/hooks/usePageTitle";
+import { getApiErrorMessage, getFieldErrors } from "@/lib/apiError";
+import { logger } from "@/lib/logger";
 
 /**
  * Professional profile form — onboarding Step 2.
@@ -44,16 +46,15 @@ export function ProfessionalProfileForm() {
     const [certifications, setCertifications] = useState(professionalProfile.certifications ?? []);
     const [pastSettings, setPastSettings] = useState(professionalProfile.pastSettings ?? []);
     const [populationExperience, setPopulationExperience] = useState(professionalProfile.populationExperience ?? []);
+    const [emr, setEmr] = useState(professionalProfile.emr ?? []);
 
-    const { register, handleSubmit, formState: { errors }, setValue, reset, watch } = useForm({
+    const { register, handleSubmit, formState: { errors }, setValue, setError, reset } = useForm({
         resolver: zodResolver(professionalProfileSchema),
         defaultValues: {
             yearsOfExperience: professionalProfile.yearsOfExperience?.toString() || "",
             primaryLicenseType: professionalProfile.primaryLicenseType || "",
             yearsInHomeHealth: professionalProfile.yearsInHomeHealth?.toString() || "",
             professionalSummary: professionalProfile.professionalSummary || "",
-            emr: professionalProfile.emr || "",
-            emrOther: professionalProfile.emrOther || "",
             profilePhotoUrl: professionalProfile.profilePhotoUrl || null,
             specialties: [],
             languages: [],
@@ -80,8 +81,6 @@ export function ProfessionalProfileForm() {
                 primaryLicenseType: p.primaryLicenseType || "",
                 yearsInHomeHealth: p.yearsInHomeHealth?.toString() || "",
                 professionalSummary: p.professionalSummary || "",
-                emr: p.emr || "",
-                emrOther: p.emrOther || "",
                 profilePhotoUrl: p.profilePhotoUrl || null,
                 specialties: [],
                 languages: [],
@@ -95,6 +94,7 @@ export function ProfessionalProfileForm() {
             setCertifications(p.certifications ?? []);
             setPastSettings(p.pastSettings ?? []);
             setPopulationExperience(p.populationExperience ?? []);
+            setEmr(p.emr ?? []);
         });
         // eslint-disable-next-line react-hooks/exhaustive-deps
     }, []);
@@ -102,9 +102,18 @@ export function ProfessionalProfileForm() {
     const handlePhotoUpload = async (e) => {
         const file = e.target.files?.[0];
         if (!file) return;
-        if (file.size > 5 * 1024 * 1024) { alert("File too large. Maximum size is 5MB"); return; }
+
+        setSubmitError("");
+
+        if (file.size > 5 * 1024 * 1024) {
+            setSubmitError("Photo is too large. Maximum size is 5MB.");
+            return;
+        }
         const allowed = ["image/jpeg", "image/jpg", "image/png"];
-        if (!allowed.includes(file.type)) { alert("Invalid file type. Please upload a JPEG or PNG image."); return; }
+        if (!allowed.includes(file.type)) {
+            setSubmitError("Invalid file type. Please upload a JPEG or PNG image.");
+            return;
+        }
 
         const preview = URL.createObjectURL(file);
         setProfilePhoto(preview);
@@ -115,7 +124,8 @@ export function ProfessionalProfileForm() {
             setValue("profilePhotoUrl", result.url, { shouldValidate: true });
             URL.revokeObjectURL(preview);
         } catch (err) {
-            alert(err.message || "Failed to upload photo. Please try again.");
+            logger.error("Failed to upload profile photo:", err);
+            setSubmitError(getApiErrorMessage(err));
             setProfilePhoto(professionalProfile.profilePhotoUrl || null);
             setValue("profilePhotoUrl", professionalProfile.profilePhotoUrl || null, { shouldValidate: true });
         } finally {
@@ -142,8 +152,7 @@ export function ProfessionalProfileForm() {
                 populationExperience,
                 yearsInHomeHealth: data.yearsInHomeHealth ? Number(data.yearsInHomeHealth) : null,
                 professionalSummary: data.professionalSummary,
-                emr: data.emr || null,
-                emrOther: data.emr === "Other" ? data.emrOther : null,
+                emr,
                 profilePhotoUrl: data.profilePhotoUrl,
             };
 
@@ -154,7 +163,19 @@ export function ProfessionalProfileForm() {
             setCurrentStep(3);
             router.push("/therapist/onboarding/credentials");
         } catch (err) {
-            setSubmitError(err.response?.data?.message || err.message || "Failed to save profile. Please try again.");
+            logger.error("Failed to save professional profile:", err);
+
+            const fieldErrors = getFieldErrors(err);
+            const fieldNames = Object.keys(fieldErrors);
+
+            if (fieldNames.length) {
+                fieldNames.forEach((name) =>
+                    setError(name, { type: "server", message: fieldErrors[name] })
+                );
+                setSubmitError("Please fix the highlighted fields and try again.");
+            } else {
+                setSubmitError(getApiErrorMessage(err));
+            }
         } finally {
             setLoading(false);
         }
@@ -277,20 +298,17 @@ export function ProfessionalProfileForm() {
                             </div>
 
                             <div className="md:w-1/2">
-                                <EmrSelect
-                                    value={watch("emr")}
-                                    otherValue={watch("emrOther")}
-                                    onChange={(emr) => setValue("emr", emr)}
-                                    onOtherChange={(emrOther) => setValue("emrOther", emrOther)}
+                                <EmrMultiSelect
+                                    value={emr}
+                                    onChange={setEmr}
                                     label={
                                         <>
-                                            EMR System{" "}
-                                            <span className="text-text-muted font-normal text-sm">(optional)</span>
+                                            EMR Systems{" "}
+                                            <span className="text-text-muted font-normal text-sm">(optional, multi-select)</span>
                                         </>
                                     }
-                                    labelClassName="text-text-main text-base font-semibold"
-                                    selectClassName="w-full px-4 py-3 rounded-lg border border-border-light bg-input-light text-text-main focus:ring-2 focus:ring-primary focus:border-transparent transition-all outline-none appearance-none mt-2"
-                                    inputClassName="w-full px-4 py-3 rounded-lg border border-border-light bg-input-light text-text-main focus:ring-2 focus:ring-primary focus:border-transparent transition-all outline-none"
+                                    labelClassName="text-text-main text-base font-semibold mb-2 block"
+                                    helperText="Select the systems you work in, or add your own."
                                 />
                             </div>
 
@@ -376,7 +394,7 @@ export function ProfessionalProfileForm() {
                                 UI intentionally hidden; the field remains optional and fully
                                 functional in the data layer (defaultValues, reset, and the
                                 onSubmit payload still carry professionalSummary).
-                                To restore: uncomment this block as-is.
+                                To restore: uncomment this block and re-add `watch` to the useForm destructure.
 
                                 <div className="flex flex-col gap-2">
                                     <label className="flex justify-between items-center">
@@ -397,7 +415,17 @@ export function ProfessionalProfileForm() {
                                 </div>
                             */}
 
-                            {submitError && <p className="text-red-500 text-sm">{submitError}</p>}
+                            {submitError && (
+                                <div
+                                    role="alert"
+                                    className="flex items-start gap-3 rounded-lg border border-red-200 bg-red-50 px-4 py-3"
+                                >
+                                    <svg className="h-5 w-5 text-red-500 mt-0.5 shrink-0" fill="currentColor" viewBox="0 0 20 20">
+                                        <path clipRule="evenodd" fillRule="evenodd" d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-8-4a1 1 0 011 1v4a1 1 0 11-2 0V7a1 1 0 011-1zm0 8a1 1 0 100 2 1 1 0 000-2z" />
+                                    </svg>
+                                    <p className="text-sm text-red-700">{submitError}</p>
+                                </div>
+                            )}
                         </div>
 
                         {/* Footer Actions */}
