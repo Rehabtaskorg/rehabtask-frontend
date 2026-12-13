@@ -8,6 +8,7 @@ import { useOnboardingDataSync } from "@/hooks/useOnboardingDataSync";
 import useOnboardingStore from "@/stores/onboardingStore";
 import { onboardingAPI } from "@/services/onboarding.api";
 import { identitySchema } from "@/lib/validators/onboarding.schema";
+import { getApiErrorMessage } from "@/lib/apiError";
 
 /**
  * Drives the Identity Verification onboarding step (Step 6): three document
@@ -66,7 +67,7 @@ export function useIdentityVerificationForm() {
             setCurrentStep(7);
             router.push("/therapist/onboarding/hipaa");
         } catch (err) {
-            upload.setError(err.response?.data?.message || "Failed to save identity verification documents. Please try again.");
+            upload.setError(getApiErrorMessage(err));
         } finally {
             setLoading(false);
         }
