@@ -7,6 +7,7 @@ import { useOnboardingSync } from "@/hooks/useOnboardingSync";
 import { onboardingAPI } from "@/services/onboarding.api";
 import useOnboardingStore from "@/stores/onboardingStore";
 import { logger } from "@/lib/logger";
+import { getApiErrorMessage } from "@/lib/apiError";
 
 /**
  * Drives the Final Review step (Step 8): a read-only checklist of every
@@ -62,7 +63,7 @@ export function useFinalReview() {
             router.push("/therapist/dashboard");
         } catch (err) {
             logger.error("Failed to complete onboarding:", err);
-            setError(err.response?.data?.message || "Failed to submit your application. Please try again.");
+            setError(getApiErrorMessage(err));
             setSubmitting(false);
         } finally {
             submittingRef.current = false;
