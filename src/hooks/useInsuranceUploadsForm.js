@@ -7,6 +7,7 @@ import { useInsuranceDocumentUpload } from "@/hooks/useInsuranceDocumentUpload";
 import { useOnboardingDataSync } from "@/hooks/useOnboardingDataSync";
 import useOnboardingStore from "@/stores/onboardingStore";
 import { onboardingAPI } from "@/services/onboarding.api";
+import { getApiErrorMessage } from "@/lib/apiError";
 
 /**
  * Drives the Insurance Documentation onboarding step (Step 5): home-visits
@@ -72,7 +73,7 @@ export function useInsuranceUploadsForm() {
             setCurrentStep(6);
             router.push("/therapist/onboarding/identity");
         } catch (err) {
-            upload.setError(err.response?.data?.message || "Failed to save insurance documentation. Please try again.");
+            upload.setError(getApiErrorMessage(err));
         } finally {
             setLoading(false);
         }
