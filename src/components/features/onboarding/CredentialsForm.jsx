@@ -4,11 +4,10 @@ import { useCallback, useEffect, useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { z } from "zod";
 import { MdInfoOutline, MdClose } from "react-icons/md";
 
 import useOnboardingStore from "@/stores/onboardingStore";
-import { credentialsSchema } from "@/lib/validators/onboarding.schema";
+import { credentialsSchema, attemptedRateWithinSessionRate } from "@/lib/validators/onboarding.schema";
 import { onboardingAPI } from "@/services/onboarding.api";
 import OnboardingProgressBar from "@/components/therapist/OnboardingProgressBar";
 import { DocumentDropzone } from "@/components/features/onboarding/DocumentDropzone";
@@ -76,19 +75,7 @@ export function CredentialsForm() {
         resolver: zodResolver(
             credentialsSchema
                 .omit({ licenseDocuments: true })
-                .extend({
-                    ratePerVisit: z.coerce.number({ required_error: "Rate per visit is required", invalid_type_error: "Rate per visit is required" }).min(1, "Rate per visit is required").max(10000, "Rate must be $10,000 or less"),
-                    attemptedVisitRate: z.coerce.number({ required_error: "Attempted visit rate is required", invalid_type_error: "Attempted visit rate is required" }).min(0, "Must be $0 or greater").max(10000, "Must be $10,000 or less"),
-                    evaluationRate: z.coerce.number({ required_error: "Evaluation rate is required", invalid_type_error: "Evaluation rate is required" }).min(1, "Evaluation rate is required").max(10000, "Rate must be $10,000 or less"),
-                    travelFee: z.preprocess(
-                        (val) => (val === "" || val === undefined ? null : val),
-                        z.coerce.number().min(0).max(500).nullable()
-                    ),
-                })
-                .refine(
-                    (data) => data.attemptedVisitRate <= data.ratePerVisit,
-                    { message: "Cannot be greater than your session rate", path: ["attemptedVisitRate"] }
-                )
+                .refine(...attemptedRateWithinSessionRate)
         ),
         defaultValues: {
             licenseNumber: credentials.licenseNumber,
