@@ -18,6 +18,7 @@ import { useAuth } from "@/hooks/useAuth";
 import { useAnalytics } from "@/hooks/useAnalytics";
 import { useOnboardingDataSync } from "@/hooks/useOnboardingDataSync";
 import { usePageTitle } from "@/hooks/usePageTitle";
+import { makeOnInvalid } from "@/lib/formErrors";
 
 const MAX_LICENSE_DOCS = 5;
 const ALLOWED_DOC_TYPES = ["application/pdf", "image/jpeg", "image/jpg", "image/png"];
@@ -254,6 +255,8 @@ export function CredentialsForm() {
         clearW9Document();
     };
 
+    const onInvalid = makeOnInvalid(setUploadError);
+
     const onSubmit = async (data) => {
         setLoading(true);
         setUploadError("");
@@ -332,7 +335,7 @@ export function CredentialsForm() {
                     </p>
                 </header>
 
-                <form onSubmit={handleSubmit(onSubmit)}>
+                <form onSubmit={handleSubmit(onSubmit, onInvalid)}>
                     <div className="bg-card-light border border-border-light rounded-xl p-8 space-y-6 shadow-sm">
 
                         {/* Section 1 — License Number + State */}

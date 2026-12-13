@@ -14,6 +14,7 @@ import OnboardingProgressBar from "@/components/therapist/OnboardingProgressBar"
 import { useAnalytics } from "@/hooks/useAnalytics";
 import { useOnboardingDataSync } from "@/hooks/useOnboardingDataSync";
 import { usePageTitle } from "@/hooks/usePageTitle";
+import { makeOnInvalid } from "@/lib/formErrors";
 
 /**
  * HIPAA Attestation form — onboarding Step 6 (compliance sub-step).
@@ -102,6 +103,8 @@ export function HipaaAttestationForm() {
         disabled: !!certDoc || uploading,
     });
 
+    const onInvalid = makeOnInvalid(setUploadError);
+
     const onSubmit = async (data) => {
         setLoading(true);
         setUploadError("");
@@ -144,7 +147,7 @@ export function HipaaAttestationForm() {
                     </p>
                 </header>
 
-                <form onSubmit={handleSubmit(onSubmit)}>
+                <form onSubmit={handleSubmit(onSubmit, onInvalid)}>
                     <div className="bg-card-light border border-border-light rounded-xl overflow-hidden shadow-sm">
                         <div className="p-8 space-y-8">
 

@@ -17,6 +17,7 @@ import { US_STATES } from "@/lib/constants/credentials";
 import { onboardingAPI } from "@/services/onboarding.api";
 import { usePageTitle } from "@/hooks/usePageTitle";
 import { getApiErrorMessage, getFieldErrors } from "@/lib/apiError";
+import { makeOnInvalid } from "@/lib/formErrors";
 import { logger } from "@/lib/logger";
 
 /** Max date for DOB input — must be at least 18 years old */
@@ -114,6 +115,8 @@ export function PersonalInformationForm() {
         // eslint-disable-next-line react-hooks/exhaustive-deps
     }, []);
 
+    const onInvalid = makeOnInvalid(setSubmitError);
+
     const onSubmit = async (data) => {
         setLoading(true);
         setSubmitError(null);
@@ -184,7 +187,7 @@ export function PersonalInformationForm() {
                         </p>
                     </header>
 
-                    <form onSubmit={handleSubmit(onSubmit)}>
+                    <form onSubmit={handleSubmit(onSubmit, onInvalid)}>
                         {submitError && (
                             <div
                                 role="alert"
