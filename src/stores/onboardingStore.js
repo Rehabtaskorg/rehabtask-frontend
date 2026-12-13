@@ -231,9 +231,21 @@ const useOnboardingStore = create(
             },
 
             removeTimeBlock: (day, index) => {
-                const schedule = { ...get().availability.schedule };
-                schedule[day].timeBlocks.splice(index, 1);
-                set({ availability: { ...get().availability, schedule } });
+                const current = get().availability.schedule[day];
+                const timeBlocks = current.timeBlocks.filter((_, i) => i !== index);
+                set((state) => ({
+                    availability: {
+                        ...state.availability,
+                        schedule: {
+                            ...state.availability.schedule,
+                            [day]: {
+                                ...current,
+                                enabled: timeBlocks.length === 0 ? false : current.enabled,
+                                timeBlocks,
+                            },
+                        },
+                    },
+                }));
             },
 
             updateTimeBlock: (day, index, updatedBlock) =>
