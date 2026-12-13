@@ -5,13 +5,16 @@ import Link from "next/link";
 import {
     MdPerson, MdCalendarToday, MdDescription, MdCheck, MdEditNote, MdMoreTime,
     MdSchedule, MdVerifiedUser, MdHistory, MdLocationOn, MdExpandMore, MdExpandLess,
+    MdAttachFile, MdOpenInNew,
 } from "react-icons/md";
 import ConfirmModal from "@/components/ui/ConfirmModal";
 import { VISIT_STATUS, VISIT_EXTENSION_STATUS, VISIT_EXTENSION_DAYS, VISIT_MAX_EXTENSIONS } from "@/lib/constants";
+import { visitsApi } from "@/services/visit.api";
+import { showToast } from "@/lib/toast";
 import { VisitStatusBadge } from "./VisitStatusBadge";
 import { VisitProgress } from "./VisitProgress";
 import {
-    correctionReasonLabel, dayDifference, formatVisitDate, formatVisitDateTime, remainingTone,
+    apiErrorMessage, correctionReasonLabel, dayDifference, formatVisitDate, formatVisitDateTime, remainingTone,
 } from "./visitUtils";
 
 const AUDIT_LABELS = {
@@ -85,6 +88,45 @@ function DeadlineBox({ visit }) {
             </div>
             {visit.extensionStatus === VISIT_EXTENSION_STATUS.PENDING && (
                 <span className="text-xs font-bold bg-white/70 border border-current/20 px-2 py-1 rounded-full">Extension request pending</span>
+            )}
+        </div>
+    );
+}
+
+function VisitDocumentLink({ visit }) {
+    const [opening, setOpening] = useState(false);
+    if (!visit.document?.fileName && !visit.notes) return null;
+
+    const openDocument = async () => {
+        setOpening(true);
+        try {
+            const res = await visitsApi.getVisitDocument(visit.id);
+            const url = res.data.data.url;
+            window.open(url, "_blank", "noopener,noreferrer");
+        } catch (err) {
+            showToast.error(apiErrorMessage(err, "Couldn't open the visit document."));
+        } finally {
+            setOpening(false);
+        }
+    };
+
+    return (
+        <div className="rounded-xl bg-muted-light p-3 space-y-2">
+            <p className="text-[11px] font-bold uppercase tracking-wide text-text-muted">Visit document</p>
+            {visit.document?.fileName ? (
+                <button
+                    type="button"
+                    onClick={openDocument}
+                    disabled={opening}
+                    className="flex items-center gap-2 text-sm font-semibold text-primary hover:underline disabled:opacity-50"
+                >
+                    <MdAttachFile className="text-lg shrink-0" />
+                    <span className="truncate">{visit.document.fileName}</span>
+                    <MdOpenInNew className="text-base shrink-0" />
+                    {opening ? <span className="text-xs font-normal text-text-muted">Opening…</span> : null}
+                </button>
+            ) : (
+                <p className="text-sm text-text-main whitespace-pre-wrap">{visit.notes}</p>
             )}
         </div>
     );
@@ -174,10 +216,7 @@ export default function AgencyVisitCard({ visit, highlighted = false, busy = fal
                 </div>
                 <div className="space-y-3">
                     <ComparisonCard visit={visit} />
-                    <div className="rounded-xl bg-muted-light p-3">
-                        <p className="text-[11px] font-bold uppercase tracking-wide text-text-muted mb-1">Therapist notes</p>
-                        <p className="text-sm text-text-main whitespace-pre-wrap">{visit.notes}</p>
-                    </div>
+                    <VisitDocumentLink visit={visit} />
                 </div>
             </div>
 

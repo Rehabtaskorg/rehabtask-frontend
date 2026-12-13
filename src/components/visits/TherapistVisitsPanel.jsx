@@ -50,6 +50,7 @@ function TherapistVisitCard({ visit, onEdit, onRespondExtension, responding }) {
                     <p className="text-xs text-text-muted mt-0.5">
                         {formatVisitDate(visit.actualVisitDate)} · {visit.durationMinutes} min
                         {visit.emrReferenceId && <> · EMR {visit.emrReferenceId}</>}
+                        {visit.document?.fileName && <> · {visit.document.fileName}</>}
                     </p>
                 </div>
                 <div className="flex flex-wrap items-center gap-1.5">
