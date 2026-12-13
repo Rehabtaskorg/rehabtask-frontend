@@ -22,6 +22,7 @@ import { LICENSE_TYPES } from "@/lib/constants/credentials";
 import { onboardingAPI } from "@/services/onboarding.api";
 import { usePageTitle } from "@/hooks/usePageTitle";
 import { getApiErrorMessage, getFieldErrors } from "@/lib/apiError";
+import { makeOnInvalid } from "@/lib/formErrors";
 import { logger } from "@/lib/logger";
 
 /**
@@ -41,14 +42,13 @@ export function ProfessionalProfileForm() {
     const [submitError, setSubmitError] = useState("");
 
     const [specialties, setSpecialties] = useState(professionalProfile.specialties ?? []);
-    const [specialtiesError, setSpecialtiesError] = useState("");
     const [languages, setLanguages] = useState(professionalProfile.languages ?? []);
     const [certifications, setCertifications] = useState(professionalProfile.certifications ?? []);
     const [pastSettings, setPastSettings] = useState(professionalProfile.pastSettings ?? []);
     const [populationExperience, setPopulationExperience] = useState(professionalProfile.populationExperience ?? []);
     const [emr, setEmr] = useState(professionalProfile.emr ?? []);
 
-    const { register, handleSubmit, formState: { errors }, setValue, setError, reset } = useForm({
+    const { register, handleSubmit, formState: { errors }, setValue, setError, clearErrors, reset } = useForm({
         resolver: zodResolver(professionalProfileSchema),
         defaultValues: {
             yearsOfExperience: professionalProfile.yearsOfExperience?.toString() || "",
@@ -133,12 +133,9 @@ export function ProfessionalProfileForm() {
         }
     };
 
+    const onInvalid = makeOnInvalid(setSubmitError);
+
     const onSubmit = async (data) => {
-        if (specialties.length === 0) {
-            setSpecialtiesError("Please select at least one specialty");
-            return;
-        }
-        setSpecialtiesError("");
         setLoading(true);
         setSubmitError("");
         try {
@@ -195,7 +192,7 @@ export function ProfessionalProfileForm() {
                     </p>
                 </header>
 
-                <form onSubmit={handleSubmit(onSubmit)}>
+                <form onSubmit={handleSubmit(onSubmit, onInvalid)}>
                     <div className="bg-card-light border border-border-light rounded-xl overflow-hidden shadow-sm">
 
                         {/* Profile Photo */}
@@ -320,13 +317,13 @@ export function ProfessionalProfileForm() {
                                 <MultiSelectTagPicker
                                     options={THERAPIST_SPECIALTIES}
                                     selected={specialties}
-                                    onAdd={(v) => { setSpecialties((p) => [...p, v]); setSpecialtiesError(""); }}
+                                    onAdd={(v) => { setSpecialties((p) => [...p, v]); clearErrors("specialties"); }}
                                     onRemove={(v) => setSpecialties((p) => p.filter((x) => x !== v))}
                                     placeholder="Add a specialty..."
                                     allowOther
                                     otherPlaceholder="Please specify..."
                                 />
-                                {specialtiesError && <p className="text-red-500 text-sm">{specialtiesError}</p>}
+                                {errors.specialties && <p className="text-red-500 text-sm">{errors.specialties.message}</p>}
                             </div>
 
                             {/* Languages */}
