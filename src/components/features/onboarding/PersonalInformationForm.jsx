@@ -16,6 +16,8 @@ import { personalInfoSchema } from "@/lib/validators/onboarding.schema";
 import { US_STATES } from "@/lib/constants/credentials";
 import { onboardingAPI } from "@/services/onboarding.api";
 import { usePageTitle } from "@/hooks/usePageTitle";
+import { getApiErrorMessage, getFieldErrors } from "@/lib/apiError";
+import { logger } from "@/lib/logger";
 
 /** Max date for DOB input — must be at least 18 years old */
 const getMaxDob = () => {
@@ -43,12 +45,14 @@ export function PersonalInformationForm() {
     } = useOnboardingStore();
 
     const [loading, setLoading] = useState(false);
+    const [submitError, setSubmitError] = useState(null);
 
     const {
         register,
         handleSubmit,
         control,
         setValue,
+        setError,
         reset,
         formState: { errors },
     } = useForm({
@@ -112,6 +116,7 @@ export function PersonalInformationForm() {
 
     const onSubmit = async (data) => {
         setLoading(true);
+        setSubmitError(null);
         try {
             await onboardingAPI.savePersonalInfo({
                 dateOfBirth: data.dateOfBirth,
@@ -146,8 +151,19 @@ export function PersonalInformationForm() {
             setCurrentStep(2);
             router.push("/therapist/onboarding/profile");
         } catch (error) {
-            console.error("Failed to save personal info:", error);
-            alert(error.message || "Failed to save personal information. Please try again.");
+            logger.error("Failed to save personal info:", error);
+
+            const fieldErrors = getFieldErrors(error);
+            const fieldNames = Object.keys(fieldErrors);
+
+            if (fieldNames.length) {
+                fieldNames.forEach((name) =>
+                    setError(name, { type: "server", message: fieldErrors[name] })
+                );
+                setSubmitError("Please fix the highlighted fields and try again.");
+            } else {
+                setSubmitError(getApiErrorMessage(error));
+            }
         } finally {
             setLoading(false);
         }
@@ -169,6 +185,17 @@ export function PersonalInformationForm() {
                     </header>
 
                     <form onSubmit={handleSubmit(onSubmit)}>
+                        {submitError && (
+                            <div
+                                role="alert"
+                                className="mb-4 flex items-start gap-3 rounded-lg border border-red-200 bg-red-50 px-4 py-3"
+                            >
+                                <svg className="h-5 w-5 text-red-500 mt-0.5 shrink-0" fill="currentColor" viewBox="0 0 20 20">
+                                    <path clipRule="evenodd" fillRule="evenodd" d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-8-4a1 1 0 011 1v4a1 1 0 11-2 0V7a1 1 0 011-1zm0 8a1 1 0 100 2 1 1 0 000-2z" />
+                                </svg>
+                                <p className="text-sm text-red-700">{submitError}</p>
+                            </div>
+                        )}
                         <div className="bg-card-light border border-border-light rounded-xl overflow-hidden shadow-sm">
 
                             {/* Info banner */}
