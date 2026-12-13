@@ -22,6 +22,7 @@ import { parse, format } from "date-fns";
 import "react-datepicker/dist/react-datepicker.css";
 import { usePageTitle } from "@/hooks/usePageTitle";
 import { logger } from "@/lib/logger";
+import { makeOnInvalid } from "@/lib/formErrors";
 
 const DAYS = ["monday", "tuesday", "wednesday", "thursday", "friday", "saturday", "sunday"];
 const DAY_LABELS = {
@@ -87,6 +88,8 @@ export default function AvailabilityPage() {
 
 
     const formData = watch();
+
+    const onInvalid = makeOnInvalid(setValidationError);
 
     const onSubmit = async (data) => {
         setValidationError("");
@@ -157,7 +160,7 @@ export default function AvailabilityPage() {
                         </p>
                     </header>
 
-                    <form onSubmit={handleSubmit(onSubmit)} className="flex flex-col gap-8">
+                    <form onSubmit={handleSubmit(onSubmit, onInvalid)} className="flex flex-col gap-8">
                         {/* Grid wrapper for side-by-side layout */}
                         <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
                             {/* Weekly Schedule - Takes 2 columns */}
@@ -215,10 +218,8 @@ export default function AvailabilityPage() {
                                                     {isEnabled && (
                                                         <div className="flex flex-col gap-3">
                                                             {dayData.timeBlocks.map((_block, index) => (
-                                                                <div
-                                                                    key={index}
-                                                                    className="flex items-center gap-3"
-                                                                >
+                                                                <div key={index} className="flex flex-col gap-1">
+                                                                  <div className="flex items-center gap-3">
                                                                     {/* Start Time */}
                                                                     <Controller
                                                                         name={`schedule.${day}.timeBlocks.${index}.startTime`}
@@ -290,8 +291,21 @@ export default function AvailabilityPage() {
                                                                     >
                                                                         <LuX size={20} />
                                                                     </button>
+                                                                  </div>
+                                                                  {(errors.schedule?.[day]?.timeBlocks?.[index]?.endTime ||
+                                                                      errors.schedule?.[day]?.timeBlocks?.[index]?.startTime) && (
+                                                                      <p className="text-red-500 text-sm">
+                                                                          {errors.schedule[day].timeBlocks[index].endTime?.message ||
+                                                                              errors.schedule[day].timeBlocks[index].startTime?.message}
+                                                                      </p>
+                                                                  )}
                                                                 </div>
                                                             ))}
+                                                            {errors.schedule?.[day]?.timeBlocks?.message && (
+                                                                <p className="text-red-500 text-sm">
+                                                                    {errors.schedule[day].timeBlocks.message}
+                                                                </p>
+                                                            )}
 
                                                             <button
                                                                 type="button"
