@@ -21,10 +21,21 @@ const usPhoneSchema = z
         message: "Please enter a valid US phone number",
     });
 
+const NAME_PATTERN = /^[\p{L}\s'.-]+$/u;
+
+const optionalNameSchema = (label) =>
+    z
+        .string()
+        .max(255, `${label} must be 255 characters or less`)
+        .regex(NAME_PATTERN, `${label} can only contain letters, spaces, hyphens and apostrophes`)
+        .optional()
+        .nullable();
+
 export const personalInfoSchema = z.object({
     dateOfBirth: z
         .string()
         .min(1, "Date of birth is required")
+        .regex(/^\d{4}-\d{2}-\d{2}$/, "Date of birth must be a valid date (YYYY-MM-DD)")
         .refine((val) => !isNaN(new Date(val).getTime()), {
             message: "Date of birth must be a valid date",
         })
@@ -40,7 +51,7 @@ export const personalInfoSchema = z.object({
     city: z.string().min(1, "City is required").max(100),
     state: z
         .string()
-        .min(1, "State is required")
+        .length(2, "State must be a 2-letter code")
         .refine((val) => US_STATE_CODES.includes(val.toUpperCase()), {
             message: "Please select a valid US state",
         }),
@@ -51,7 +62,7 @@ export const personalInfoSchema = z.object({
     latitude: z.number().min(-90).max(90).optional().nullable(),
     longitude: z.number().min(-180).max(180).optional().nullable(),
 
-    emergencyContactName: z.string().max(255).optional().nullable(),
+    emergencyContactName: optionalNameSchema("Emergency contact name"),
     emergencyContactPhone: z
         .string()
         .optional()
