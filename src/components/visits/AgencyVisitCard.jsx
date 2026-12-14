@@ -5,7 +5,7 @@ import Link from "next/link";
 import {
     MdPerson, MdCalendarToday, MdDescription, MdCheck, MdEditNote, MdMoreTime,
     MdSchedule, MdVerifiedUser, MdHistory, MdLocationOn, MdExpandMore, MdExpandLess,
-    MdAttachFile, MdOpenInNew,
+    MdAttachFile, MdOpenInNew, MdMedicalServices,
 } from "react-icons/md";
 import ConfirmModal from "@/components/ui/ConfirmModal";
 import { VISIT_STATUS, VISIT_EXTENSION_STATUS, VISIT_EXTENSION_DAYS, VISIT_MAX_EXTENSIONS } from "@/lib/constants";
@@ -193,27 +193,34 @@ export default function AgencyVisitCard({ visit, highlighted = false, busy = fal
 
             <div className="space-y-4">
                 <div className="grid grid-cols-1 sm:grid-cols-2 sm:gap-x-6">
-                    <InfoRow icon={MdPerson} label="Therapist">{booking?.therapist?.fullName ?? "—"}</InfoRow>
-                    <InfoRow icon={MdPerson} label="Patient">{booking?.patient?.fullName ?? "—"}</InfoRow>
-                    <InfoRow icon={MdCalendarToday} label="Visit date & duration">
-                        {formatVisitDate(visit.actualVisitDate)} · {visit.durationMinutes} min
-                    </InfoRow>
-                    <InfoRow icon={MdDescription} label="EMR Visit ID">
-                        {visit.emrReferenceId || <span className="font-normal text-amber-700">Not provided</span>}
-                    </InfoRow>
-                    {visit.checkInAt && (
-                        <InfoRow icon={MdLocationOn} label="GPS check-in">
-                            {formatVisitDateTime(visit.checkInAt)}
-                            <a
-                                className="ml-2 text-xs font-normal text-primary underline"
-                                href={`https://www.google.com/maps?q=${visit.checkInLatitude},${visit.checkInLongitude}`}
-                                target="_blank"
-                                rel="noopener noreferrer"
-                            >
-                                map
-                            </a>
+                    <div>
+                        <InfoRow icon={MdPerson} label="Therapist">{booking?.therapist?.fullName ?? "—"}</InfoRow>
+                        <InfoRow icon={MdCalendarToday} label="Visit date & duration">
+                            {formatVisitDate(visit.actualVisitDate)} · {visit.durationMinutes} min
                         </InfoRow>
-                    )}
+                        {visit.checkInAt && (
+                            <InfoRow icon={MdLocationOn} label="GPS check-in">
+                                {formatVisitDateTime(visit.checkInAt)}
+                                <a
+                                    className="ml-2 text-xs font-normal text-primary underline"
+                                    href={`https://www.google.com/maps?q=${visit.checkInLatitude},${visit.checkInLongitude}`}
+                                    target="_blank"
+                                    rel="noopener noreferrer"
+                                >
+                                    map
+                                </a>
+                            </InfoRow>
+                        )}
+                    </div>
+                    <div>
+                        <InfoRow icon={MdPerson} label="Patient">{booking?.patient?.fullName ?? "—"}</InfoRow>
+                        <InfoRow icon={MdMedicalServices} label="EMR">
+                            {booking?.offer?.request?.emr || <span className="font-normal text-text-muted">—</span>}
+                        </InfoRow>
+                        <InfoRow icon={MdDescription} label="EMR Visit ID">
+                            {visit.emrReferenceId || <span className="font-normal text-amber-700">Not provided</span>}
+                        </InfoRow>
+                    </div>
                 </div>
                 <div className="space-y-3">
                     <ComparisonCard visit={visit} />
