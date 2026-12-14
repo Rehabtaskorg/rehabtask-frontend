@@ -44,6 +44,20 @@ const requiredRate = ({ requiredMessage, min, minMessage }) =>
             .max(10000, "Must be $10,000 or less")
     );
 
+const optionalRate = ({ min, minMessage }) =>
+    z.preprocess(
+        (value) => {
+            if (value == null) return null;
+            if (typeof value === "string" && value.trim() === "") return null;
+            return value;
+        },
+        z.coerce
+            .number()
+            .min(min, minMessage)
+            .max(10000, "Must be $10,000 or less")
+            .nullable()
+    );
+
 export const personalInfoSchema = z.object({
     dateOfBirth: z
         .string()
@@ -230,10 +244,9 @@ export const credentialsSchema = z.object({
         minMessage: "Must be $0 or greater",
     }),
 
-    evaluationRate: requiredRate({
-        requiredMessage: "Evaluation rate is required",
+    evaluationRate: optionalRate({
         min: 1,
-        minMessage: "Evaluation rate is required",
+        minMessage: "Evaluation rate must be at least $1",
     }),
 
     travelFee: z.preprocess(
@@ -249,6 +262,11 @@ export const credentialsSchema = z.object({
 export const attemptedRateWithinSessionRate = [
     (data) => data.attemptedVisitRate <= data.ratePerVisit,
     { message: "Cannot be greater than your session rate", path: ["attemptedVisitRate"] },
+];
+
+export const evaluationRateRequiredUnlessAssistant = (isAssistant) => [
+    (data) => isAssistant || data.evaluationRate != null,
+    { message: "Evaluation rate is required", path: ["evaluationRate"] },
 ];
 
 export const availabilitySchema = z.object({
