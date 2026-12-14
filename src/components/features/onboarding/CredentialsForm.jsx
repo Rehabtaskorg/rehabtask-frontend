@@ -7,7 +7,8 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { MdInfoOutline, MdClose } from "react-icons/md";
 
 import useOnboardingStore from "@/stores/onboardingStore";
-import { credentialsSchema, attemptedRateWithinSessionRate } from "@/lib/validators/onboarding.schema";
+import { credentialsSchema, attemptedRateWithinSessionRate, evaluationRateRequiredUnlessAssistant } from "@/lib/validators/onboarding.schema";
+import { isAssistantLicenseType } from "@/lib/constants/credentials";
 import { onboardingAPI } from "@/services/onboarding.api";
 import OnboardingProgressBar from "@/components/therapist/OnboardingProgressBar";
 import { DocumentDropzone } from "@/components/features/onboarding/DocumentDropzone";
@@ -42,6 +43,7 @@ export function CredentialsForm() {
     const { syncData } = useOnboardingDataSync();
     const {
         credentials,
+        professionalProfile,
         updateCredentials,
         addLicenseDocument,
         removeLicenseDocument,
@@ -65,6 +67,8 @@ export function CredentialsForm() {
     const uploadedDocs = credentials.licenseDocuments;
     const w9Doc = credentials.w9Document;
 
+    const isAssistant = isAssistantLicenseType(professionalProfile.primaryLicenseType);
+
     const {
         register,
         handleSubmit,
@@ -76,6 +80,7 @@ export function CredentialsForm() {
             credentialsSchema
                 .omit({ licenseDocuments: true })
                 .refine(...attemptedRateWithinSessionRate)
+                .refine(...evaluationRateRequiredUnlessAssistant(isAssistant))
         ),
         defaultValues: {
             licenseNumber: credentials.licenseNumber,
@@ -498,7 +503,12 @@ export function CredentialsForm() {
                         <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                             <div className="flex flex-col gap-2">
                                 <label className="text-text-main text-sm font-semibold">
-                                    Evaluation Rate <span className="text-red-500">*</span>
+                                    Evaluation Rate{" "}
+                                    {isAssistant ? (
+                                        <span className="text-text-muted font-normal text-sm">(optional)</span>
+                                    ) : (
+                                        <span className="text-red-500">*</span>
+                                    )}
                                 </label>
                                 <div className="relative">
                                     <span className="absolute left-4 top-1/2 -translate-y-1/2 text-text-muted text-sm pointer-events-none">$</span>

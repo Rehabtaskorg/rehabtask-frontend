@@ -59,3 +59,11 @@ export const LICENSE_TYPES = [
     { value: "Physical Therapist Assistant", label: "PT Assistant (PTA)" },
     { value: "Occupational Therapist Assistant", label: "OT Assistant (OTA)" },
 ];
+
+export const ASSISTANT_LICENSE_TYPES = [
+    "Physical Therapist Assistant",
+    "Occupational Therapist Assistant",
+];
+
+export const isAssistantLicenseType = (licenseType) =>
+    ASSISTANT_LICENSE_TYPES.includes(licenseType);
