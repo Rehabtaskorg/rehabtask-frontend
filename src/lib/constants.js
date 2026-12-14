@@ -346,10 +346,12 @@ export const VISIT_CORRECTION_REASONS = Object.freeze([
     { value: "MISSING_EMR_REFERENCE", label: "Missing EMR reference ID" },
     { value: "EMR_NOTE_NOT_FOUND", label: "EMR note not found" },
     { value: "DURATION_MISMATCH", label: "Duration doesn't match EMR" },
-    { value: "INCOMPLETE_NOTES", label: "Notes incomplete" },
+    { value: "INCOMPLETE_NOTES", label: "Visit document missing or incomplete" },
     { value: "OTHER", label: "Other" },
 ]);
 
 export const VISIT_EXTENSION_DAYS = 3;
 export const VISIT_MAX_EXTENSIONS = 2;
+/** @deprecated Replaced by required visit document upload. */
 export const VISIT_MIN_NOTES_LENGTH = 10;
+export const VISIT_DOCUMENT_MAX_BYTES = 25 * 1024 * 1024;

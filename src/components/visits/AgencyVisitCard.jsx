@@ -5,13 +5,17 @@ import Link from "next/link";
 import {
     MdPerson, MdCalendarToday, MdDescription, MdCheck, MdEditNote, MdMoreTime,
     MdSchedule, MdVerifiedUser, MdHistory, MdLocationOn, MdExpandMore, MdExpandLess,
+    MdAttachFile, MdOpenInNew, MdMedicalServices,
 } from "react-icons/md";
 import ConfirmModal from "@/components/ui/ConfirmModal";
 import { VISIT_STATUS, VISIT_EXTENSION_STATUS, VISIT_EXTENSION_DAYS, VISIT_MAX_EXTENSIONS } from "@/lib/constants";
+import { visitsApi } from "@/services/visit.api";
+import { showToast } from "@/lib/toast";
+import { VisitAgencyAttachmentLink } from "./VisitActionModals";
 import { VisitStatusBadge } from "./VisitStatusBadge";
 import { VisitProgress } from "./VisitProgress";
 import {
-    correctionReasonLabel, dayDifference, formatVisitDate, formatVisitDateTime, remainingTone,
+    apiErrorMessage, correctionReasonLabel, dayDifference, formatVisitDate, formatVisitDateTime, remainingTone,
 } from "./visitUtils";
 
 const AUDIT_LABELS = {
@@ -90,6 +94,45 @@ function DeadlineBox({ visit }) {
     );
 }
 
+function VisitDocumentLink({ visit }) {
+    const [opening, setOpening] = useState(false);
+    if (!visit.document?.fileName && !visit.notes) return null;
+
+    const openDocument = async () => {
+        setOpening(true);
+        try {
+            const res = await visitsApi.getVisitDocument(visit.id);
+            const url = res.data.data.url;
+            window.open(url, "_blank", "noopener,noreferrer");
+        } catch (err) {
+            showToast.error(apiErrorMessage(err, "Couldn't open the visit document."));
+        } finally {
+            setOpening(false);
+        }
+    };
+
+    return (
+        <div className="rounded-xl bg-muted-light p-3 space-y-2">
+            <p className="text-[11px] font-bold uppercase tracking-wide text-text-muted">Visit document</p>
+            {visit.document?.fileName ? (
+                <button
+                    type="button"
+                    onClick={openDocument}
+                    disabled={opening}
+                    className="flex items-center gap-2 text-sm font-semibold text-primary hover:underline disabled:opacity-50"
+                >
+                    <MdAttachFile className="text-lg shrink-0" />
+                    <span className="truncate">{visit.document.fileName}</span>
+                    <MdOpenInNew className="text-base shrink-0" />
+                    {opening ? <span className="text-xs font-normal text-text-muted">Opening…</span> : null}
+                </button>
+            ) : (
+                <p className="text-sm text-text-main whitespace-pre-wrap">{visit.notes}</p>
+            )}
+        </div>
+    );
+}
+
 function History({ logs }) {
     const [open, setOpen] = useState(false);
     if (!logs?.length) return null;
@@ -150,42 +193,49 @@ export default function AgencyVisitCard({ visit, highlighted = false, busy = fal
 
             <div className="space-y-4">
                 <div className="grid grid-cols-1 sm:grid-cols-2 sm:gap-x-6">
-                    <InfoRow icon={MdPerson} label="Therapist">{booking?.therapist?.fullName ?? "—"}</InfoRow>
-                    <InfoRow icon={MdPerson} label="Patient">{booking?.patient?.fullName ?? "—"}</InfoRow>
-                    <InfoRow icon={MdCalendarToday} label="Visit date & duration">
-                        {formatVisitDate(visit.actualVisitDate)} · {visit.durationMinutes} min
-                    </InfoRow>
-                    <InfoRow icon={MdDescription} label="EMR Visit ID">
-                        {visit.emrReferenceId || <span className="font-normal text-amber-700">Not provided</span>}
-                    </InfoRow>
-                    {visit.checkInAt && (
-                        <InfoRow icon={MdLocationOn} label="GPS check-in">
-                            {formatVisitDateTime(visit.checkInAt)}
-                            <a
-                                className="ml-2 text-xs font-normal text-primary underline"
-                                href={`https://www.google.com/maps?q=${visit.checkInLatitude},${visit.checkInLongitude}`}
-                                target="_blank"
-                                rel="noopener noreferrer"
-                            >
-                                map
-                            </a>
+                    <div>
+                        <InfoRow icon={MdPerson} label="Therapist">{booking?.therapist?.fullName ?? "—"}</InfoRow>
+                        <InfoRow icon={MdCalendarToday} label="Visit date & duration">
+                            {formatVisitDate(visit.actualVisitDate)} · {visit.durationMinutes} min
                         </InfoRow>
-                    )}
+                        {visit.checkInAt && (
+                            <InfoRow icon={MdLocationOn} label="GPS check-in">
+                                {formatVisitDateTime(visit.checkInAt)}
+                                <a
+                                    className="ml-2 text-xs font-normal text-primary underline"
+                                    href={`https://www.google.com/maps?q=${visit.checkInLatitude},${visit.checkInLongitude}`}
+                                    target="_blank"
+                                    rel="noopener noreferrer"
+                                >
+                                    map
+                                </a>
+                            </InfoRow>
+                        )}
+                    </div>
+                    <div>
+                        <InfoRow icon={MdPerson} label="Patient">{booking?.patient?.fullName ?? "—"}</InfoRow>
+                        <InfoRow icon={MdMedicalServices} label="EMR">
+                            {booking?.offer?.request?.emr || <span className="font-normal text-text-muted">—</span>}
+                        </InfoRow>
+                        <InfoRow icon={MdDescription} label="EMR Visit ID">
+                            {visit.emrReferenceId || <span className="font-normal text-amber-700">Not provided</span>}
+                        </InfoRow>
+                    </div>
                 </div>
                 <div className="space-y-3">
                     <ComparisonCard visit={visit} />
-                    <div className="rounded-xl bg-muted-light p-3">
-                        <p className="text-[11px] font-bold uppercase tracking-wide text-text-muted mb-1">Therapist notes</p>
-                        <p className="text-sm text-text-main whitespace-pre-wrap">{visit.notes}</p>
-                    </div>
+                    <VisitDocumentLink visit={visit} />
                 </div>
             </div>
 
             {visit.verificationStatus === VISIT_STATUS.NEEDS_CORRECTION && (
-                <p className="text-sm bg-red-50 border border-red-200 text-red-800 rounded-lg p-3">
-                    Waiting for the therapist to correct: <strong>{correctionReasonLabel(visit.correctionReason)}</strong>
-                    {visit.correctionNotes && <> — {visit.correctionNotes}</>}
-                </p>
+                <div className="text-sm bg-red-50 border border-red-200 text-red-800 rounded-lg p-3 space-y-1">
+                    <p>
+                        Waiting for the therapist to correct: <strong>{correctionReasonLabel(visit.correctionReason)}</strong>
+                        {visit.correctionNotes && <> — {visit.correctionNotes}</>}
+                    </p>
+                    <VisitAgencyAttachmentLink visit={visit} />
+                </div>
             )}
 
             {(visit.verificationStatus === VISIT_STATUS.APPROVED || visit.verificationStatus === VISIT_STATUS.AUTO_RELEASED) && (

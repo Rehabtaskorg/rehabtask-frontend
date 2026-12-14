@@ -7,6 +7,7 @@ import { visitsApi } from "@/services/visit.api";
 import { useBookingVisits, useInvalidateVisits } from "@/hooks/useVisits";
 import { showToast } from "@/lib/toast";
 import { LogVisitModal } from "./LogVisitModal";
+import { VisitAgencyAttachmentLink } from "./VisitActionModals";
 import { VisitStatusBadge, RemainingTimeBadge } from "./VisitStatusBadge";
 import { VisitProgress } from "./VisitProgress";
 import { apiErrorMessage, correctionReasonLabel, formatVisitDate, formatVisitDateTime } from "./visitUtils";
@@ -22,6 +23,7 @@ function ExtensionRequestBanner({ visit, onRespond, responding }) {
                 <div className="flex-1 min-w-0">
                     <p className="text-sm font-bold text-blue-900">Agency requested +{VISIT_EXTENSION_DAYS} days to review</p>
                     {visit.extensionReason && <p className="text-xs text-blue-800 mt-0.5">&ldquo;{visit.extensionReason}&rdquo;</p>}
+                    <VisitAgencyAttachmentLink visit={visit} className="mt-1 text-blue-800" />
                     <p className="text-xs text-blue-700 mt-0.5">If you approve, payment releases up to {VISIT_EXTENSION_DAYS} days later.</p>
                 </div>
             </div>
@@ -50,6 +52,7 @@ function TherapistVisitCard({ visit, onEdit, onRespondExtension, responding }) {
                     <p className="text-xs text-text-muted mt-0.5">
                         {formatVisitDate(visit.actualVisitDate)} · {visit.durationMinutes} min
                         {visit.emrReferenceId && <> · EMR {visit.emrReferenceId}</>}
+                        {visit.document?.fileName && <> · {visit.document.fileName}</>}
                     </p>
                 </div>
                 <div className="flex flex-wrap items-center gap-1.5">
@@ -67,6 +70,7 @@ function TherapistVisitCard({ visit, onEdit, onRespondExtension, responding }) {
                         <div className="flex-1 min-w-0">
                             <p className="text-sm font-bold text-red-900">Correction requested: {correctionReasonLabel(visit.correctionReason)}</p>
                             {visit.correctionNotes && <p className="text-xs text-red-800 mt-0.5">{visit.correctionNotes}</p>}
+                            <VisitAgencyAttachmentLink visit={visit} className="mt-1 text-red-800" />
                             <p className="text-xs text-red-700 mt-0.5">Payment is on hold until you update and resubmit this visit.</p>
                         </div>
                     </div>

@@ -1,12 +1,13 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import { MdAssignmentTurnedIn, MdMyLocation, MdCheckCircle } from "react-icons/md";
 import { Modal, MODAL_SIZES } from "@/components/ui/Modal";
+import { DocumentDropzone, DEFAULT_ACCEPTED_TYPES } from "@/components/features/onboarding/DocumentDropzone";
 import { useVisitTypes } from "@/hooks/useVisitTypes";
 import { visitsApi } from "@/services/visit.api";
 import { localDateStr } from "@/utils/dates";
-import { VISIT_MIN_NOTES_LENGTH } from "@/lib/constants";
+import { VISIT_DOCUMENT_MAX_BYTES } from "@/lib/constants";
 import { apiErrorMessage, correctionReasonLabel } from "./visitUtils";
 
 const OTHER = "__other__";
@@ -34,7 +35,9 @@ const initialForm = (visit, defaultVisitType, defaultSessionId) => ({
     date: visit ? isoToDateInput(visit.actualVisitDate) : localDateStr(),
     durationMinutes: visit?.durationMinutes ?? 45,
     emrReferenceId: visit?.emrReferenceId ?? "",
-    notes: visit?.notes ?? "",
+    // Uploaded file metadata for submit; null means "keep existing" when editing.
+    document: null,
+    existingDocument: visit?.document ?? null,
     checkIn: null,
 });
 
@@ -51,7 +54,9 @@ export function LogVisitModal({ isOpen, onClose, bookingId, openSessions = [], d
     const isEdit = !!visit;
     const [form, setForm] = useState(() => initialForm(visit, defaultVisitType, defaultSessionId));
     const [submitting, setSubmitting] = useState(false);
+    const [uploading, setUploading] = useState(false);
     const [error, setError] = useState("");
+    const [uploadError, setUploadError] = useState("");
     const [locating, setLocating] = useState(false);
     const { data: visitTypes = [], isLoading: typesLoading } = useVisitTypes({ useOwnDiscipline: true, enabled: isOpen });
 
@@ -59,6 +64,7 @@ export function LogVisitModal({ isOpen, onClose, bookingId, openSessions = [], d
         if (isOpen) {
             setForm(initialForm(visit, defaultVisitType, defaultSessionId ?? openSessions[0]?.id));
             setError("");
+            setUploadError("");
         }
         // eslint-disable-next-line react-hooks/exhaustive-deps
     }, [isOpen, visit?.id, defaultSessionId]);
@@ -75,14 +81,45 @@ export function LogVisitModal({ isOpen, onClose, bookingId, openSessions = [], d
 
     const resolvedVisitType = useMemo(() => {
         if (form.visitTypeChoice === OTHER || (!form.visitTypeChoice && !visitTypes.length)) {
-            return { visitType: (form.visitTypeOther || form.defaultVisitType).trim() };
+            return { visitType: form.visitTypeOther.trim() };
         }
         const t = visitTypes.find((v) => v.id === form.visitTypeChoice);
         return t ? { visitTypeId: t.id, visitType: t.name } : { visitType: "" };
-    }, [form.visitTypeChoice, form.visitTypeOther, form.defaultVisitType, visitTypes]);
+    }, [form.visitTypeChoice, form.visitTypeOther, visitTypes]);
 
-    const notesTooShort = form.notes.trim().length < VISIT_MIN_NOTES_LENGTH;
-    const canSubmit = !!resolvedVisitType.visitType && !!form.date && Number(form.durationMinutes) > 0 && form.emrReferenceId.trim().length > 0 && !notesTooShort && (isEdit || form.sessionId);
+    const displayDocument = form.document
+        ? { fileName: form.document.fileName }
+        : form.existingDocument
+            ? { fileName: form.existingDocument.fileName }
+            : null;
+    const hasDocument = Boolean(form.document || (isEdit && form.existingDocument));
+    const canSubmit = !!resolvedVisitType.visitType && !!form.date && Number(form.durationMinutes) > 0
+        && form.emrReferenceId.trim().length > 0 && hasDocument && !uploading && (isEdit || form.sessionId);
+
+    const handleDocumentDrop = useCallback(async (files) => {
+        const file = files?.[0];
+        if (!file) return;
+        if (file.size > VISIT_DOCUMENT_MAX_BYTES) {
+            setUploadError("File too large. Maximum size is 25MB.");
+            return;
+        }
+        setUploading(true);
+        setUploadError("");
+        setError("");
+        try {
+            const res = await visitsApi.uploadVisitDocument(bookingId, file);
+            setForm((f) => ({ ...f, document: res.data.data, existingDocument: null }));
+        } catch (err) {
+            setUploadError(apiErrorMessage(err, "Couldn't upload the document. Please try again."));
+        } finally {
+            setUploading(false);
+        }
+    }, [bookingId]);
+
+    const handleDocumentRemove = () => {
+        setForm((f) => ({ ...f, document: null, existingDocument: null }));
+        setUploadError("");
+    };
 
     const captureLocation = () => {
         if (!navigator.geolocation) {
@@ -113,7 +150,7 @@ export function LogVisitModal({ isOpen, onClose, bookingId, openSessions = [], d
             actualVisitDate: dateInputToIso(form.date),
             durationMinutes: Number(form.durationMinutes),
             emrReferenceId: form.emrReferenceId.trim(),
-            notes: form.notes.trim(),
+            ...(form.document && { document: form.document }),
             ...(form.checkIn && { checkIn: form.checkIn }),
         };
         try {
@@ -150,7 +187,7 @@ export function LogVisitModal({ isOpen, onClose, bookingId, openSessions = [], d
             title={isEdit ? "Edit Visit" : "Log Visit"}
             icon={<MdAssignmentTurnedIn className="text-primary text-xl" />}
             size={MODAL_SIZES.LG}
-            isDismissDisabled={submitting}
+            isDismissDisabled={submitting || uploading}
             footer={footer}
         >
             <form id="log-visit-form" onSubmit={handleSubmit} className="space-y-4">
@@ -232,21 +269,20 @@ export function LogVisitModal({ isOpen, onClose, bookingId, openSessions = [], d
                     <input id="visit-emr" value={form.emrReferenceId} onChange={set("emrReferenceId")} placeholder="e.g. EMR-2026-05120" maxLength={100} className={FIELD} required />
                 </div>
 
-                <div>
-                    <label className={LABEL} htmlFor="visit-notes">Visit Notes <span className="text-red-500">*</span></label>
-                    <textarea
-                        id="visit-notes"
-                        rows={3}
-                        value={form.notes}
-                        onChange={set("notes")}
-                        maxLength={2000}
-                        placeholder="Interventions performed, patient response…"
-                        className={`${FIELD} resize-none`}
-                    />
-                    {form.notes.length > 0 && notesTooShort && (
-                        <p className="text-xs text-amber-700 mt-1">At least {VISIT_MIN_NOTES_LENGTH} characters so the agency has something to review.</p>
-                    )}
-                </div>
+                <DocumentDropzone
+                    label="Visit Document"
+                    required
+                    helperText="Upload the clinical note or EMR export for this visit."
+                    document={displayDocument}
+                    uploading={uploading}
+                    disabled={submitting}
+                    error={uploadError}
+                    acceptedTypes={DEFAULT_ACCEPTED_TYPES}
+                    formatHint="PDF, JPG or PNG (max. 25MB)"
+                    onDrop={handleDocumentDrop}
+                    onDropRejected={() => setUploadError("Invalid file type. Only PDF, JPG, or PNG are allowed.")}
+                    onRemove={handleDocumentRemove}
+                />
 
                 <div className="flex items-center justify-between gap-3 bg-muted-light rounded-lg px-3 py-2.5">
                     <div className="text-xs text-text-muted">

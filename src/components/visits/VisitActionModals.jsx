@@ -1,10 +1,12 @@
 "use client";
 
-import { useEffect, useState } from "react";
-import { MdEditNote, MdMoreTime } from "react-icons/md";
+import { useCallback, useEffect, useState } from "react";
+import { MdEditNote, MdMoreTime, MdAttachFile, MdOpenInNew } from "react-icons/md";
 import { Modal } from "@/components/ui/Modal";
-import { VISIT_CORRECTION_REASONS, VISIT_EXTENSION_DAYS, VISIT_MAX_EXTENSIONS } from "@/lib/constants";
+import { DocumentDropzone, DEFAULT_ACCEPTED_TYPES } from "@/components/features/onboarding/DocumentDropzone";
+import { VISIT_CORRECTION_REASONS, VISIT_EXTENSION_DAYS, VISIT_MAX_EXTENSIONS, VISIT_DOCUMENT_MAX_BYTES } from "@/lib/constants";
 import { visitsApi } from "@/services/visit.api";
+import { showToast } from "@/lib/toast";
 import { apiErrorMessage } from "./visitUtils";
 
 const FIELD = "w-full text-sm rounded-lg bg-white border border-border-light px-3 py-2.5 text-text-main focus:ring-2 focus:ring-primary focus:border-primary focus:outline-none";
@@ -23,6 +25,98 @@ function ModalFooter({ onCancel, submitLabel, disabled, submitting, formId }) {
     );
 }
 
+function AgencySupportingDocumentField({ document, uploading, uploadError, onDrop, onRemoveDocument, onDropRejected, disabled }) {
+    return (
+        <DocumentDropzone
+            label="Supporting Document"
+            helperText="Optional: attach an EMR screenshot, signed note, or other reference for the therapist."
+            document={document ? { fileName: document.fileName } : null}
+            uploading={uploading}
+            disabled={disabled}
+            error={uploadError}
+            acceptedTypes={DEFAULT_ACCEPTED_TYPES}
+            formatHint="PDF, JPG or PNG (max. 25MB)"
+            onDrop={onDrop}
+            onDropRejected={onDropRejected}
+            onRemove={onRemoveDocument}
+        />
+    );
+}
+
+function useAgencySupportingUpload(visitId) {
+    const [document, setDocument] = useState(null);
+    const [uploading, setUploading] = useState(false);
+    const [uploadError, setUploadError] = useState("");
+
+    useEffect(() => {
+        setDocument(null);
+        setUploadError("");
+        setUploading(false);
+    }, [visitId]);
+
+    const onDrop = useCallback(async (files) => {
+        const file = files?.[0];
+        if (!file || !visitId) return;
+        if (file.size > VISIT_DOCUMENT_MAX_BYTES) {
+            setUploadError("File too large. Maximum size is 25MB.");
+            return;
+        }
+        setUploading(true);
+        setUploadError("");
+        try {
+            const res = await visitsApi.uploadAgencySupportingDocument(visitId, file);
+            setDocument(res.data.data);
+        } catch (err) {
+            setUploadError(apiErrorMessage(err, "Couldn't upload the document. Please try again."));
+        } finally {
+            setUploading(false);
+        }
+    }, [visitId]);
+
+    const onRemoveDocument = useCallback(() => {
+        setDocument(null);
+        setUploadError("");
+    }, []);
+
+    const onDropRejected = useCallback(() => {
+        setUploadError("Invalid file type. Only PDF, JPG, or PNG are allowed.");
+    }, []);
+
+    return { document, uploading, uploadError, onDrop, onRemoveDocument, onDropRejected };
+}
+
+/** Therapist / agency: open the agency's supporting attachment if present. */
+export function VisitAgencyAttachmentLink({ visit, className = "" }) {
+    const [opening, setOpening] = useState(false);
+    const meta = visit?.agencySupportingDocument;
+    if (!meta?.fileName) return null;
+
+    const open = async () => {
+        setOpening(true);
+        try {
+            const res = await visitsApi.getVisitSupportingDocument(visit.id);
+            window.open(res.data.data.url, "_blank", "noopener,noreferrer");
+        } catch (err) {
+            showToast.error(apiErrorMessage(err, "Couldn't open the agency attachment."));
+        } finally {
+            setOpening(false);
+        }
+    };
+
+    return (
+        <button
+            type="button"
+            onClick={open}
+            disabled={opening}
+            className={`inline-flex items-center gap-1 text-xs font-bold text-primary hover:underline disabled:opacity-50 ${className}`}
+        >
+            <MdAttachFile className="text-sm" />
+            {meta.fileName}
+            <MdOpenInNew className="text-sm" />
+        </button>
+    );
+}
+
 /**
  * Agency: send a visit back to the therapist with a reason + notes.
  *
@@ -33,6 +127,7 @@ export function RequestCorrectionModal({ visit, onClose, onDone }) {
     const [notes, setNotes] = useState("");
     const [submitting, setSubmitting] = useState(false);
     const [error, setError] = useState("");
+    const { document, uploading, uploadError, onDrop, onRemoveDocument, onDropRejected } = useAgencySupportingUpload(visit?.id);
 
     useEffect(() => {
         if (visit) {
@@ -43,7 +138,7 @@ export function RequestCorrectionModal({ visit, onClose, onDone }) {
     }, [visit]);
 
     const needsNotes = reason === "OTHER";
-    const canSubmit = !!reason && (!needsNotes || notes.trim().length > 0);
+    const canSubmit = !!reason && (!needsNotes || notes.trim().length > 0) && !uploading;
 
     const handleSubmit = async (e) => {
         e.preventDefault();
@@ -51,7 +146,11 @@ export function RequestCorrectionModal({ visit, onClose, onDone }) {
         setSubmitting(true);
         setError("");
         try {
-            const res = await visitsApi.requestCorrection(visit.id, reason, notes.trim() || null);
+            const res = await visitsApi.requestCorrection(visit.id, {
+                reason,
+                notes: notes.trim() || null,
+                ...(document && { document }),
+            });
             onDone(res.data.data);
         } catch (err) {
             setError(apiErrorMessage(err, "Couldn't send the correction request."));
@@ -66,7 +165,7 @@ export function RequestCorrectionModal({ visit, onClose, onDone }) {
             onClose={onClose}
             title="Request Correction"
             icon={<MdEditNote className="text-amber-600 text-xl" />}
-            isDismissDisabled={submitting}
+            isDismissDisabled={submitting || uploading}
             footer={<ModalFooter formId="correction-form" onCancel={onClose} submitLabel="Send to Therapist" disabled={!canSubmit} submitting={submitting} />}
         >
             <form id="correction-form" onSubmit={handleSubmit} className="space-y-4">
@@ -88,6 +187,15 @@ export function RequestCorrectionModal({ visit, onClose, onDone }) {
                     </label>
                     <textarea id="correction-notes" rows={3} maxLength={1000} value={notes} onChange={(e) => setNotes(e.target.value)} className={`${FIELD} resize-none`} placeholder="What should the therapist change?" />
                 </div>
+                <AgencySupportingDocumentField
+                    document={document}
+                    uploading={uploading}
+                    uploadError={uploadError}
+                    onDrop={onDrop}
+                    onRemoveDocument={onRemoveDocument}
+                    onDropRejected={onDropRejected}
+                    disabled={submitting}
+                />
                 {error && <p role="alert" className="text-sm text-red-600">{error}</p>}
             </form>
         </Modal>
@@ -103,6 +211,7 @@ export function RequestVisitExtensionModal({ visit, onClose, onDone }) {
     const [reason, setReason] = useState("");
     const [submitting, setSubmitting] = useState(false);
     const [error, setError] = useState("");
+    const { document, uploading, uploadError, onDrop, onRemoveDocument, onDropRejected } = useAgencySupportingUpload(visit?.id);
 
     useEffect(() => {
         if (visit) {
@@ -113,10 +222,14 @@ export function RequestVisitExtensionModal({ visit, onClose, onDone }) {
 
     const handleSubmit = async (e) => {
         e.preventDefault();
+        if (uploading) return;
         setSubmitting(true);
         setError("");
         try {
-            const res = await visitsApi.requestExtension(visit.id, reason.trim() || null);
+            const res = await visitsApi.requestExtension(visit.id, {
+                reason: reason.trim() || null,
+                ...(document && { document }),
+            });
             onDone(res.data.data);
         } catch (err) {
             setError(apiErrorMessage(err, "Couldn't request an extension."));
@@ -131,8 +244,8 @@ export function RequestVisitExtensionModal({ visit, onClose, onDone }) {
             onClose={onClose}
             title={`Request +${VISIT_EXTENSION_DAYS} Day Extension`}
             icon={<MdMoreTime className="text-primary text-xl" />}
-            isDismissDisabled={submitting}
-            footer={<ModalFooter formId="extension-form" onCancel={onClose} submitLabel="Request Extension" submitting={submitting} />}
+            isDismissDisabled={submitting || uploading}
+            footer={<ModalFooter formId="extension-form" onCancel={onClose} submitLabel="Request Extension" disabled={uploading} submitting={submitting} />}
         >
             <form id="extension-form" onSubmit={handleSubmit} className="space-y-4">
                 <p className="text-sm text-text-muted">
@@ -143,6 +256,15 @@ export function RequestVisitExtensionModal({ visit, onClose, onDone }) {
                     <label className={LABEL} htmlFor="extension-reason">Reason <span className="font-normal normal-case text-text-muted">(optional)</span></label>
                     <textarea id="extension-reason" rows={3} maxLength={500} value={reason} onChange={(e) => setReason(e.target.value)} className={`${FIELD} resize-none`} placeholder="e.g. Waiting for the EMR note to be signed" />
                 </div>
+                <AgencySupportingDocumentField
+                    document={document}
+                    uploading={uploading}
+                    uploadError={uploadError}
+                    onDrop={onDrop}
+                    onRemoveDocument={onRemoveDocument}
+                    onDropRejected={onDropRejected}
+                    disabled={submitting}
+                />
                 {error && <p role="alert" className="text-sm text-red-600">{error}</p>}
             </form>
         </Modal>
