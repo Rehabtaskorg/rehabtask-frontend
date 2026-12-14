@@ -24,12 +24,16 @@ const usPhoneSchema = z
 const NAME_PATTERN = /^[\p{L}\s'.-]+$/u;
 
 const optionalNameSchema = (label) =>
-    z
-        .string()
-        .max(255, `${label} must be 255 characters or less`)
-        .regex(NAME_PATTERN, `${label} can only contain letters, spaces, hyphens and apostrophes`)
-        .optional()
-        .nullable();
+    z.preprocess(
+        (value) => (typeof value === "string" && !value.trim() ? undefined : value),
+        z
+            .string()
+            .trim()
+            .max(255, `${label} must be 255 characters or less`)
+            .regex(NAME_PATTERN, `${label} can only contain letters, spaces, hyphens and apostrophes`)
+            .optional()
+            .nullable()
+    );
 
 const requiredRate = ({ requiredMessage, min, minMessage }) =>
     z.preprocess(
