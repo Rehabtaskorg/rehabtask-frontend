@@ -31,11 +31,6 @@ export function useChatLead({ audience, hasAccount, isLeadOffered, openLead, com
         [audience, trackEvent]
     );
 
-    const onExpand = useCallback(
-        () => trackEvent("lead_form_expanded", { audience }),
-        [audience, trackEvent]
-    );
-
     const onSent = useCallback(
         (result) => {
             completeLead(result);
@@ -49,5 +44,5 @@ export function useChatLead({ audience, hasAccount, isLeadOffered, openLead, com
         [declineLead, hasAccount]
     );
 
-    return { onOpen, onStart, onExpand, onSent, onDecline };
+    return { onOpen, onStart, onSent, onDecline };
 }

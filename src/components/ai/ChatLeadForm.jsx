@@ -1,6 +1,5 @@
 "use client";
 
-import { useState } from "react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { MdArrowBack, MdCheckCircle } from "react-icons/md";
@@ -10,8 +9,7 @@ import { sendChatLead, getChatErrorMessage } from "@/services/ai.api";
 import { ChatLeadFields } from "./ChatLeadFields";
 import { ChatLeadAccountFields } from "./ChatLeadAccountFields";
 
-export function ChatLeadForm({ account, onSent, onBack, onStart, onExpand }) {
-    const [showOptional, setShowOptional] = useState(false);
+export function ChatLeadForm({ account, onSent, onBack, onStart }) {
     const hasAccount = Boolean(account?.email);
 
     const {
@@ -24,7 +22,7 @@ export function ChatLeadForm({ account, onSent, onBack, onStart, onExpand }) {
     } = useForm({
         resolver: zodResolver(getChatLeadSchema(hasAccount)),
         defaultValues: hasAccount
-            ? { category: "", subject: "", context: "" }
+            ? { category: "", phone: account?.phone || "", subject: "", context: "" }
             : { role: "", name: "", email: "", phone: "", category: "", subject: "", context: "" },
     });
 
@@ -35,11 +33,6 @@ export function ChatLeadForm({ account, onSent, onBack, onStart, onExpand }) {
         } catch (error) {
             setError("root", { message: getChatErrorMessage(error) });
         }
-    };
-
-    const expandOptional = () => {
-        setShowOptional(true);
-        onExpand();
     };
 
     return (
@@ -67,15 +60,13 @@ export function ChatLeadForm({ account, onSent, onBack, onStart, onExpand }) {
                 </p>
 
                 {hasAccount ? (
-                    <ChatLeadAccountFields account={account} register={register} errors={errors} />
+                    <ChatLeadAccountFields account={account} register={register} control={control} errors={errors} />
                 ) : (
                     <ChatLeadFields
                         register={register}
                         control={control}
                         errors={errors}
                         selectedRole={watch("role")}
-                        showOptional={showOptional}
-                        onExpand={expandOptional}
                     />
                 )}
 

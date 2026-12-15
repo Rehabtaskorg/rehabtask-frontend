@@ -23,10 +23,11 @@ const DISPOSABLE_EMAIL_DOMAINS = new Set([
     "test.com",
 ]);
 
-const optionalPhoneSchema = z.preprocess(
-    (value) => value || undefined,
-    z.string().regex(/^\+1\d{10}$/, "Please enter a valid US phone number").optional()
-);
+const requiredPhoneSchema = z
+    .string({ error: "Phone number is required" })
+    .trim()
+    .min(1, "Phone number is required")
+    .regex(/^\+1\d{10}$/, "Please enter a valid US phone number");
 
 const optionalCategorySchema = z.preprocess(
     (value) => value || undefined,
@@ -35,6 +36,7 @@ const optionalCategorySchema = z.preprocess(
 
 const sharedFields = {
     category: optionalCategorySchema,
+    phone: requiredPhoneSchema,
     context: z
         .string()
         .trim()
@@ -60,7 +62,6 @@ const guestSchema = z.object({
         .refine((value) => !DISPOSABLE_EMAIL_DOMAINS.has(value.split("@")[1]), {
             message: "Please use a permanent email address we can reply to",
         }),
-    phone: optionalPhoneSchema,
 });
 
 const accountSchema = z.object(sharedFields);

@@ -99,7 +99,6 @@ export function ChatPanel({ isOpen, audience = "public", account = null, onClose
                     onSent={lead.onSent}
                     onBack={closeLead}
                     onStart={lead.onStart}
-                    onExpand={lead.onExpand}
                 />
             ) : (
                 <>
