@@ -1,11 +1,12 @@
 "use client";
 
+import PhoneInput from "@/components/ui/PhoneInput";
 import { LEAD_CATEGORY_OPTIONS, LEAD_COPY } from "@/lib/aiChatConfig";
 
 const FIELD_CLASS =
     "w-full rounded-lg border border-border-light px-3 py-2 text-base text-text-main outline-none focus:border-primary sm:text-sm";
 
-export function ChatLeadAccountFields({ account, register, errors }) {
+export function ChatLeadAccountFields({ account, register, control, errors }) {
     const describe = (field) =>
         errors[field] ? { "aria-invalid": true, "aria-describedby": `lead-${field}-error` } : {};
 
@@ -24,6 +25,16 @@ export function ChatLeadAccountFields({ account, register, errors }) {
             </div>
 
             <div className="space-y-2">
+                <div>
+                    <PhoneInput
+                        label="Phone"
+                        required
+                        name="phone"
+                        control={control}
+                        error={errors.phone?.message}
+                    />
+                </div>
+
                 <div>
                     <label htmlFor="lead-category" className="text-sm text-text-main">
                         What is this about? (optional)

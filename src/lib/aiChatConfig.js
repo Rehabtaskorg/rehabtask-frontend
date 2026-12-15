@@ -89,7 +89,6 @@ export const LEAD_COPY = {
     consent: "By sharing your details you agree to let the RehabTask team contact you about your request. We don't store this chat.",
     contextHelper: "Please keep this general, no medical or patient details.",
     submit: "Ask the team to contact me",
-    expand: "Add a phone number",
     footerAction: "Contact the team",
     offer: "Want the team to get in touch?",
     offerAccept: "Yes, please",

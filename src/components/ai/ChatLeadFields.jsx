@@ -1,13 +1,12 @@
 "use client";
 
-import { MdExpandMore } from "react-icons/md";
 import PhoneInput from "@/components/ui/PhoneInput";
 import { LEAD_CATEGORY_OPTIONS, LEAD_COPY, LEAD_ROLE_OPTIONS } from "@/lib/aiChatConfig";
 
 const FIELD_CLASS =
     "w-full rounded-lg border border-border-light px-3 py-2 text-base text-text-main outline-none focus:border-primary sm:text-sm";
 
-export function ChatLeadFields({ register, control, errors, selectedRole, showOptional, onExpand }) {
+export function ChatLeadFields({ register, control, errors, selectedRole }) {
     const describe = (field) =>
         errors[field] ? { "aria-invalid": true, "aria-describedby": `lead-${field}-error` } : {};
 
@@ -55,6 +54,16 @@ export function ChatLeadFields({ register, control, errors, selectedRole, showOp
                 </div>
 
                 <div>
+                    <PhoneInput
+                        label="Phone"
+                        required
+                        name="phone"
+                        control={control}
+                        error={errors.phone?.message}
+                    />
+                </div>
+
+                <div>
                     <label htmlFor="lead-category" className="text-sm text-text-main">
                         What is this about? (optional)
                     </label>
@@ -78,23 +87,6 @@ export function ChatLeadFields({ register, control, errors, selectedRole, showOp
                 <p className="mt-1 text-xs text-text-muted">{LEAD_COPY.contextHelper}</p>
                 {fieldError("context")}
             </div>
-
-            {showOptional ? (
-                <div className="mt-2">
-                    <PhoneInput
-                        label="Phone (optional)"
-                        name="phone"
-                        control={control}
-                        error={errors.phone?.message}
-                    />
-                </div>
-            ) : (
-                <button type="button" onClick={onExpand}
-                    className="mt-2 inline-flex items-center gap-1 text-xs font-semibold text-primary hover:underline">
-                    <MdExpandMore className="text-sm" />
-                    {LEAD_COPY.expand}
-                </button>
-            )}
         </>
     );
 }
