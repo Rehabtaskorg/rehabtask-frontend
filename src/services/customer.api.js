@@ -137,3 +137,22 @@ export const getCustomerDocumentUrl = async (documentId, isAgency) => {
         throw toSafeError(error, GENERIC_DOCUMENT_ERROR);
     }
 };
+
+/**
+ * Upload a miscellaneous general document from the customer profile Documents tab.
+ *
+ * @param {File} file
+ * @returns {Promise<Object>}
+ */
+export const uploadCustomerProfileDocument = async (file) => {
+    const formData = new FormData();
+    formData.append("file", file);
+    try {
+        const response = await api.post("/customers/profile/documents", formData, {
+            headers: { "Content-Type": "multipart/form-data" },
+        });
+        return response.data.data;
+    } catch (error) {
+        throw toSafeError(error, GENERIC_DOCUMENT_ERROR);
+    }
+};

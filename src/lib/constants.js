@@ -233,7 +233,12 @@ export const THERAPIST_DOCUMENT_TYPE_LABELS = Object.freeze({
     [IDENTITY_DOCUMENT_TYPES.DRIVERS_LICENSE]: "Driver's License",
     [IDENTITY_DOCUMENT_TYPES.GOVERNMENT_ID_FRONT]: "Government ID — Front",
     [IDENTITY_DOCUMENT_TYPES.GOVERNMENT_ID_BACK]: "Government ID — Back",
+    general: "General Document",
 });
+
+/** Misc profile uploads (not onboarding credential slots). */
+export const PROFILE_GENERAL_DOCUMENT_TYPE = "general";
+export const PROFILE_GENERAL_DOCUMENT_MAX = 10;
 
 /** documentType values safe on public therapist profiles (no identity / W-9). */
 export const THERAPIST_PUBLIC_DOCUMENT_TYPES = Object.freeze([
