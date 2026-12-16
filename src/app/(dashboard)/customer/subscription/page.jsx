@@ -2,7 +2,7 @@
 
 import { useState, useEffect } from "react";
 import { MdStars, MdCheckCircle, MdCreditCard, MdCancel, MdWarning, MdAccessTime, MdArrowUpward, MdArrowDownward } from "react-icons/md";
-import { useSubscription, useCreateCheckout, useCreateBillingPortal, useCancelSubscription, useResumeSubscription, useUpgradeSubscription, useDowngradeSubscription, useCancelScheduledDowngrade } from "@/hooks/useSubscription";
+import { usePlans, useSubscription, useCreateCheckout, useCreateBillingPortal, useCancelSubscription, useResumeSubscription, useUpgradeSubscription, useDowngradeSubscription, useCancelScheduledDowngrade } from "@/hooks/useSubscription";
 import { subscriptionApi } from "@/services/subscription.api";
 import { usePageTitle } from "@/hooks/usePageTitle";
 import { useAnalytics } from "@/hooks/useAnalytics";
@@ -10,45 +10,36 @@ import { PLAN_TYPES } from "@/lib/constants";
 import { useCustomerUser } from "@/contexts/CustomerUserContext";
 import { CustomerLockedPageOverlay } from "@/components/customer/CustomerLockedPageOverlay";
 
-const PLANS = [
-    {
-        key: PLAN_TYPES.FREE,
-        name: "Free",
-        monthlyPrice: 0,
-        visitLimit: 10,
-        jobPostingLimit: 5,
-        rank: 0,
-        features: ["10 visits/month", "5 active job postings", "Unlimited messaging", "Standard matching", "Email notifications"],
-    },
-    {
-        key: PLAN_TYPES.PRO,
-        name: "Pro",
-        monthlyPrice: 249,
-        visitLimit: 150,
-        jobPostingLimit: null,
-        rank: 1,
-        features: ["150 visits/month", "Unlimited job postings", "Priority matching", "Credential reminders", "Analytics dashboard"],
-        popular: true,
-    },
-    {
-        key: PLAN_TYPES.ENTERPRISE,
-        name: "Enterprise",
-        monthlyPrice: 799,
-        visitLimit: 500,
-        jobPostingLimit: null,
-        rank: 2,
-        features: ["500 visits/month", "Unlimited job postings", "Multi-branch support", "Priority matching", "Analytics dashboard"],
-    },
-    {
-        key: PLAN_TYPES.UNLIMITED,
-        name: "Unlimited",
-        monthlyPrice: 1499,
-        visitLimit: null,
-        jobPostingLimit: null,
-        rank: 3,
-        features: ["Unlimited visits", "Unlimited job postings", "Priority matching", "Dedicated coordinator", "Analytics dashboard"],
-    },
-];
+const TIER_PERKS = {
+    [PLAN_TYPES.FREE]: ["Standard matching", "Email notifications"],
+    [PLAN_TYPES.STARTER]: ["Priority matching", "Credential reminders"],
+    [PLAN_TYPES.PRO]: ["Priority matching", "Credential reminders", "Analytics dashboard"],
+    [PLAN_TYPES.ENTERPRISE]: ["Priority matching", "Multi-branch support", "Analytics dashboard", "Dedicated coordinator"],
+};
+
+function buildFeatures(plan) {
+    const feePct = plan.serviceFeeRate != null ? `${Math.round(plan.serviceFeeRate * 1000) / 10}% service fee` : null;
+    return [
+        feePct,
+        "Unlimited visits",
+        "Unlimited job postings",
+        "Unlimited messaging",
+        ...(TIER_PERKS[plan.planType] ?? []),
+    ].filter(Boolean);
+}
+
+function toPlanCards(plans) {
+    return [...plans]
+        .sort((a, b) => a.rank - b.rank)
+        .map((plan) => ({
+            key: plan.planType,
+            name: plan.name,
+            monthlyPrice: plan.priceAmount,
+            rank: plan.rank,
+            popular: plan.planType === PLAN_TYPES.PRO,
+            features: buildFeatures(plan),
+        }));
+}
 
 const STATUS_BADGES = {
     active:       { label: "Active",       className: "bg-green-100 text-green-700" },
@@ -58,46 +49,6 @@ const STATUS_BADGES = {
     cancelled:    { label: "Cancelled",    className: "bg-gray-100 text-gray-700" },
     inactive:     { label: "Inactive",     className: "bg-gray-100 text-gray-700" },
 };
-
-/**
- * @param {{ label: string, current: number, limit: number|null }} props
- */
-function UsageBar({ label, current, limit, tooltip }) {
-    const isUnlimited = limit === null || limit >= 999999;
-    const percentage = isUnlimited ? 0 : Math.min((current / limit) * 100, 100);
-    const isAtLimit = !isUnlimited && current >= limit;
-
-    return (
-        <div className="space-y-1">
-            <div className="flex justify-between text-sm">
-                <span className="flex items-center gap-1 text-text-muted">
-                    {label}
-                    {tooltip && (
-                        <span className="group relative inline-flex">
-                            <svg className="h-3.5 w-3.5 text-text-muted opacity-60 cursor-default" fill="currentColor" viewBox="0 0 20 20">
-                                <path fillRule="evenodd" d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-8-3a1 1 0 00-.867.5 1 1 0 11-1.731-1A3 3 0 0113 8a3.001 3.001 0 01-2 2.83V11a1 1 0 11-2 0v-1a1 1 0 011-1 1 1 0 100-2zm0 8a1 1 0 100-2 1 1 0 000 2z" clipRule="evenodd" />
-                            </svg>
-                            <span className="absolute bottom-full left-1/2 -translate-x-1/2 mb-1.5 w-48 rounded-md bg-slate-800 px-2.5 py-1.5 text-xs text-white opacity-0 group-hover:opacity-100 pointer-events-none transition-opacity z-10">
-                                {tooltip}
-                            </span>
-                        </span>
-                    )}
-                </span>
-                <span className={`font-medium ${isAtLimit ? "text-red-500" : "text-text-main"}`}>
-                    {isUnlimited ? `${current} used · Unlimited` : `${current} / ${limit}`}
-                </span>
-            </div>
-            {!isUnlimited && (
-                <div className="h-2 rounded-full bg-gray-200">
-                    <div
-                        className={`h-full rounded-full transition-all ${isAtLimit ? "bg-red-500" : "bg-primary"}`}
-                        style={{ width: `${percentage}%` }}
-                    />
-                </div>
-            )}
-        </div>
-    );
-}
 
 export default function SubscriptionPage() {
     const customer = useCustomerUser();
@@ -110,7 +61,9 @@ export default function SubscriptionPage() {
 function SubscriptionPageContent() {
     usePageTitle("Subscription");
     const { trackEvent } = useAnalytics();
-    const { subscription, usage, loading } = useSubscription();
+    const { subscription, loading } = useSubscription();
+    const { plans, loading: plansLoading } = usePlans();
+    const PLANS = toPlanCards(plans);
     const checkout = useCreateCheckout();
     const billingPortal = useCreateBillingPortal();
     const cancelSub = useCancelSubscription();
@@ -133,7 +86,7 @@ function SubscriptionPageContent() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
     }, [loading]);
 
-    if (loading) {
+    if (loading || plansLoading) {
         return (
             <div className="flex items-center justify-center h-64">
                 <div className="w-8 h-8 border-4 border-primary border-t-transparent rounded-full animate-spin" />
@@ -316,20 +269,6 @@ function SubscriptionPageContent() {
                         </div>
                     )}
                 </div>
-
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                    <UsageBar
-                        label="Visits this billing period"
-                        current={usage.sessionsUsed}
-                        limit={subscription?.visitLimit >= 999999 ? null : subscription?.visitLimit}
-                        tooltip="Sessions are counted when you accept a therapist offer. Cancelled sessions are deducted."
-                    />
-                    <UsageBar
-                        label="Active job postings"
-                        current={usage.activeJobPostings}
-                        limit={subscription?.jobPostingLimit >= 999999 ? null : subscription?.jobPostingLimit}
-                    />
-                </div>
             </div>
 
             {/* Plan Cards */}
@@ -363,6 +302,8 @@ function SubscriptionPageContent() {
                                 <div className="mt-3 mb-4">
                                     {plan.monthlyPrice === 0 ? (
                                         <span className="text-3xl font-bold text-text-main">Free</span>
+                                    ) : plan.monthlyPrice == null ? (
+                                        <span className="text-xl font-semibold text-text-muted">Contact us</span>
                                     ) : (
                                         <div>
                                             <span className="text-3xl font-bold text-text-main">${plan.monthlyPrice}</span>

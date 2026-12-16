@@ -1,6 +1,7 @@
 import { api } from "@/lib/api";
 
 export const subscriptionApi = {
+    getPlans: () => api.get("/subscriptions/plans"),
     getCurrent: () => api.get("/subscriptions/current"),
     createCheckout: (data) => api.post("/subscriptions/checkout", data),
     createBillingPortal: () => api.post("/subscriptions/billing-portal"),
