@@ -6,6 +6,19 @@ import { subscriptionApi } from "@/services/subscription.api";
 
 const stripePromise = loadStripe(process.env.NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY);
 
+export function usePlans() {
+    const { data, isLoading, error } = useQuery({
+        queryKey: ["subscription", "plans"],
+        queryFn: async () => {
+            const res = await subscriptionApi.getPlans();
+            return res.data.data.plans;
+        },
+        staleTime: 5 * 60 * 1000,
+    });
+
+    return { plans: data ?? [], loading: isLoading, error };
+}
+
 export function useSubscription() {
     const { data, isLoading, error, refetch } = useQuery({
         queryKey: ["subscription"],
