@@ -1,18 +1,27 @@
 "use client";
 
-import { MdDescription, MdOpenInNew, MdSwapHoriz } from "react-icons/md";
+import { useCallback } from "react";
+import { MdDescription, MdOpenInNew, MdSwapHoriz, MdUploadFile } from "react-icons/md";
 import { FileRow } from "@/components/ui/FileRow";
 import Alert from "@/components/ui/Alert";
 import ConfirmModal from "@/components/ui/ConfirmModal";
-import { DOCUMENT_MIME_TYPES } from "@/lib/constants";
+import { DOCUMENT_MIME_TYPES, PROFILE_GENERAL_DOCUMENT_TYPE, THERAPIST_DOCUMENT_TYPE_LABELS } from "@/lib/constants";
 import { formatShortDate } from "@/utils/dates";
 import { useDocumentActions } from "@/hooks/useDocumentActions";
-import { CUSTOMER_KEYS, replaceCustomerDocument, getCustomerDocumentUrl } from "@/services/customer.api";
+import { useProfileGeneralUpload } from "@/hooks/useProfileGeneralUpload";
+import {
+    CUSTOMER_KEYS,
+    replaceCustomerDocument,
+    getCustomerDocumentUrl,
+    uploadCustomerProfileDocument,
+} from "@/services/customer.api";
 import { DocumentStatusFlags } from "@/components/therapist/profile/DocumentStatusFlags";
 import { ProfileCardShell } from "./ProfileCardShell";
 
 const ACTION_CLASS =
     "inline-flex items-center gap-1 rounded-lg px-2 py-1 text-sm font-medium text-primary transition-colors hover:bg-primary/5 disabled:opacity-50";
+const UPLOAD_BTN_CLASS =
+    "inline-flex items-center gap-1.5 rounded-lg border border-border-light bg-white px-3 py-1.5 text-sm font-bold text-primary transition-colors hover:bg-primary/5 disabled:opacity-50";
 
 /**
  * Customer document list with always-visible view and replace actions.
@@ -47,11 +56,102 @@ export function CustomerDocumentsCard({ documents = [], slots, reviewStartedAt, 
         invalidateKey: CUSTOMER_KEYS.profile(),
     });
 
+    const slottedTypes = new Set(slots.map((s) => s.key));
+    const generalDocs = documents.filter((d) => d.documentType === PROFILE_GENERAL_DOCUMENT_TYPE);
+    const otherExtraDocs = documents.filter(
+        (d) => !slottedTypes.has(d.documentType) && d.documentType !== PROFILE_GENERAL_DOCUMENT_TYPE
+    );
+
+    const uploadGeneral = useCallback((file) => uploadCustomerProfileDocument(file), []);
+    const {
+        inputRef: generalInputRef,
+        uploading: generalUploading,
+        error: generalUploadError,
+        clearError: clearGeneralUploadError,
+        openPicker: openGeneralPicker,
+        handleFileChange: handleGeneralFileChange,
+        accept: generalAccept,
+    } = useProfileGeneralUpload({
+        uploadFn: uploadGeneral,
+        invalidateKey: CUSTOMER_KEYS.profile(),
+        currentGeneralCount: generalDocs.length,
+    });
+
+    const displayError = error || generalUploadError;
+
+    const renderUploadedRow = (doc, title, key) => {
+        const meta = [
+            title,
+            doc.uploadedAt ? `Uploaded ${formatShortDate(doc.uploadedAt)}` : null,
+        ]
+            .filter(Boolean)
+            .join(" · ");
+
+        return (
+            <FileRow
+                key={key}
+                fileName={doc.fileName}
+                mimeType={doc.mimeType}
+                meta={meta}
+                footer={
+                    <DocumentStatusFlags
+                        uploadedAt={doc.uploadedAt}
+                        reviewStartedAt={reviewStartedAt}
+                        supersedesId={doc.supersedesId}
+                    />
+                }
+                actions={
+                    <>
+                        <button
+                            type="button"
+                            onClick={() => handleViewDocument(doc.id)}
+                            disabled={viewingDocId === doc.id}
+                            className={ACTION_CLASS}
+                        >
+                            <MdOpenInNew className="text-base" aria-hidden="true" />
+                            {viewingDocId === doc.id ? "Opening..." : "View"}
+                        </button>
+                        <button
+                            type="button"
+                            onClick={() => startReplace(doc.id)}
+                            disabled={replacingDocId === doc.id}
+                            className={ACTION_CLASS}
+                        >
+                            <MdSwapHoriz className="text-base" aria-hidden="true" />
+                            {replacingDocId === doc.id ? "Replacing..." : "Replace"}
+                        </button>
+                    </>
+                }
+            />
+        );
+    };
+
     return (
-        <ProfileCardShell icon={MdDescription} title="Documents">
-            {error && (
+        <ProfileCardShell
+            icon={MdDescription}
+            title="Documents"
+            headerAction={
+                <button
+                    type="button"
+                    onClick={openGeneralPicker}
+                    disabled={generalUploading}
+                    className={UPLOAD_BTN_CLASS}
+                >
+                    <MdUploadFile className="text-base" aria-hidden="true" />
+                    {generalUploading ? "Uploading..." : "Upload"}
+                </button>
+            }
+        >
+            {displayError && (
                 <div className="mb-3">
-                    <Alert type="error" message={error} onClose={clearError} />
+                    <Alert
+                        type="error"
+                        message={displayError}
+                        onClose={() => {
+                            clearError();
+                            clearGeneralUploadError();
+                        }}
+                    />
                 </div>
             )}
 
@@ -73,51 +173,26 @@ export function CustomerDocumentsCard({ documents = [], slots, reviewStartedAt, 
                         );
                     }
 
-                    const meta = [
-                        slot.label,
-                        doc.uploadedAt ? `Uploaded ${formatShortDate(doc.uploadedAt)}` : null,
-                    ]
-                        .filter(Boolean)
-                        .join(" · ");
-
-                    return (
-                        <FileRow
-                            key={slot.key}
-                            fileName={doc.fileName}
-                            mimeType={doc.mimeType}
-                            meta={meta}
-                            footer={
-                                <DocumentStatusFlags
-                                    uploadedAt={doc.uploadedAt}
-                                    reviewStartedAt={reviewStartedAt}
-                                    supersedesId={doc.supersedesId}
-                                />
-                            }
-                            actions={
-                                <>
-                                    <button
-                                        type="button"
-                                        onClick={() => handleViewDocument(doc.id)}
-                                        disabled={viewingDocId === doc.id}
-                                        className={ACTION_CLASS}
-                                    >
-                                        <MdOpenInNew className="text-base" aria-hidden="true" />
-                                        {viewingDocId === doc.id ? "Opening..." : "View"}
-                                    </button>
-                                    <button
-                                        type="button"
-                                        onClick={() => startReplace(doc.id)}
-                                        disabled={replacingDocId === doc.id}
-                                        className={ACTION_CLASS}
-                                    >
-                                        <MdSwapHoriz className="text-base" aria-hidden="true" />
-                                        {replacingDocId === doc.id ? "Replacing..." : "Replace"}
-                                    </button>
-                                </>
-                            }
-                        />
-                    );
+                    return renderUploadedRow(doc, slot.label, slot.key);
                 })}
+
+                {generalDocs.map((doc, i) =>
+                    renderUploadedRow(
+                        doc,
+                        generalDocs.length > 1
+                            ? `${THERAPIST_DOCUMENT_TYPE_LABELS.general} (${i + 1})`
+                            : THERAPIST_DOCUMENT_TYPE_LABELS.general,
+                        doc.id
+                    )
+                )}
+
+                {otherExtraDocs.map((doc) =>
+                    renderUploadedRow(
+                        doc,
+                        THERAPIST_DOCUMENT_TYPE_LABELS[doc.documentType] || doc.documentType,
+                        doc.id
+                    )
+                )}
             </div>
 
             <input
@@ -125,6 +200,15 @@ export function CustomerDocumentsCard({ documents = [], slots, reviewStartedAt, 
                 type="file"
                 accept={DOCUMENT_MIME_TYPES.join(",")}
                 onChange={handleReplaceFileChange}
+                className="hidden"
+                tabIndex={-1}
+                aria-hidden="true"
+            />
+            <input
+                ref={generalInputRef}
+                type="file"
+                accept={generalAccept}
+                onChange={handleGeneralFileChange}
                 className="hidden"
                 tabIndex={-1}
                 aria-hidden="true"
