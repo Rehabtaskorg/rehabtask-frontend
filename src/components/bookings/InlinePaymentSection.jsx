@@ -12,6 +12,7 @@ import { resolveVisitPlan, computeTotalVisits } from "@/lib/visitPlan";
 import { getStripeAppearance } from "@/lib/stripe.appearance";
 import { formatCurrency } from "@/utils/messages";
 import { useAnalytics } from "@/hooks/useAnalytics";
+import { usePlans, useSubscription } from "@/hooks/useSubscription";
 import { PriceBreakdown } from "@/components/ui/PriceBreakdown";
 import NewCardCheckoutForm from "./NewCardCheckoutForm";
 
@@ -32,6 +33,8 @@ const BRAND_LABELS = {
  */
 export default function InlinePaymentSection({ booking, onPaymentSuccess }) {
     const { trackEvent } = useAnalytics();
+    const { plans } = usePlans();
+    const { subscription } = useSubscription();
     const [selectedPmId, setSelectedPmId] = useState(null);
     const [showNewCard, setShowNewCard] = useState(false);
     const [paying, setPaying] = useState(false);
@@ -132,10 +135,18 @@ export default function InlinePaymentSection({ booking, onPaymentSuccess }) {
 
     const gross = perSessionRate * sessionsCount;
     const snapshot = booking.payment;
-    const subtotal = snapshot?.therapistGross != null ? parseFloat(snapshot.therapistGross) : gross;
-    const serviceFee = snapshot?.serviceFee != null ? parseFloat(snapshot.serviceFee) : null;
-    const feeRatePercent = snapshot?.serviceFeeRate != null ? Math.round(parseFloat(snapshot.serviceFeeRate) * 1000) / 10 : null;
-    const chargeTotal = snapshot?.amount != null ? parseFloat(snapshot.amount) : gross;
+
+    const tierRate = plans.find((p) => p.planType === subscription?.planType)?.serviceFeeRate;
+    const estServiceFee = tierRate != null ? Math.round(gross * tierRate * 100) / 100 : null;
+
+    const hasSnapshot = snapshot?.serviceFee != null;
+    const subtotal = hasSnapshot ? parseFloat(snapshot.therapistGross) : gross;
+    const serviceFee = hasSnapshot ? parseFloat(snapshot.serviceFee) : estServiceFee;
+    const feeRatePercent = hasSnapshot
+        ? Math.round(parseFloat(snapshot.serviceFeeRate) * 1000) / 10
+        : (tierRate != null ? Math.round(tierRate * 1000) / 10 : null);
+    const isEstimate = !hasSnapshot && serviceFee != null;
+    const chargeTotal = hasSnapshot ? parseFloat(snapshot.amount) : (serviceFee != null ? gross + serviceFee : gross);
     const amount = formatCurrency(chargeTotal);
 
     return (
@@ -160,6 +171,7 @@ export default function InlinePaymentSection({ booking, onPaymentSuccess }) {
                     total={chargeTotal}
                     perSessionRate={perSessionRate}
                     sessionCount={sessionsCount}
+                    isEstimate={isEstimate}
                 />
             ) : (
                 <div>
