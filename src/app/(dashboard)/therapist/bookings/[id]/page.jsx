@@ -728,7 +728,7 @@ export default function TherapistBookingDetailPage() {
                                         </p>
                                         {payment.platformFee && (
                                             <p className="text-xs text-emerald-600  mt-1">
-                                                Session rate: {formatCurrency(parseFloat(payment.amount))} — Platform fee: {formatCurrency(parseFloat(payment.platformFee))} — Your earnings: {formatCurrency(parseFloat(payment.releasedAmount ?? payment.therapistPayout))}
+                                                Session rate: {formatCurrency(parseFloat(payment.therapistGross ?? payment.amount))} — Platform fee: {formatCurrency(parseFloat(payment.platformFee))} — Your earnings: {formatCurrency(parseFloat(payment.releasedAmount ?? payment.therapistPayout))}
                                             </p>
                                         )}
                                     </div>
@@ -851,7 +851,7 @@ export default function TherapistBookingDetailPage() {
                             <div className="flex items-start gap-2">
                                 <MdInfo className="text-blue-600  text-sm mt-0.5 shrink-0" />
                                 <p className="text-xs text-blue-700 ">
-                                    Customer payment of {formatCurrency(parseFloat(payment.amount))} is secured. You&apos;ll receive payouts as each session is confirmed.
+                                    Payment is secured in escrow. You&apos;ll receive {formatCurrency(parseFloat(payment.therapistPayout))} as {sessions.length > 1 ? "each session is confirmed" : "the session is confirmed"}.
                                 </p>
                             </div>
                         </div>
@@ -864,13 +864,14 @@ export default function TherapistBookingDetailPage() {
                             .filter(s => s.status === "attempted")
                             .reduce((sum, s) => sum + (s.attemptedRateCharged != null ? parseFloat(s.attemptedRateCharged) : 0), 0);
                         const deliverable = Math.max(0, totalSessionCount - missedOrCancelled);
-                        const perSessionValue = totalSessionCount > 0 ? parseFloat(payment.amount) / totalSessionCount : 0;
-                        const feeRatio = parseFloat(payment.amount) > 0 ? parseFloat(payment.platformFee) / parseFloat(payment.amount) : 0;
+                        const therapistGross = parseFloat(payment.therapistGross ?? payment.amount);
+                        const perSessionValue = totalSessionCount > 0 ? therapistGross / totalSessionCount : 0;
+                        const feeRatio = therapistGross > 0 ? parseFloat(payment.platformFee) / therapistGross : 0;
                         // Discount from missed/cancelled (full loss) + attempted (partial loss)
                         const lossFromMissedCancelled = missedOrCancelled * perSessionValue;
                         const lossFromAttempted = Math.max(0, attempted * perSessionValue - attemptedRevenue);
                         const totalDiscount = lossFromMissedCancelled + lossFromAttempted;
-                        const adjustedTotal = parseFloat(payment.amount) - totalDiscount;
+                        const adjustedTotal = therapistGross - totalDiscount;
                         const adjustedMaxPayout = parseFloat((adjustedTotal - adjustedTotal * feeRatio).toFixed(2));
                         const released = parseFloat(payment.releasedAmount ?? 0);
                         // Build a readable summary of what happened
