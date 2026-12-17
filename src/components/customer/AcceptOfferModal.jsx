@@ -5,6 +5,9 @@ import { useRouter } from "next/navigation";
 import { MdClose, MdCheckCircle, MdWarning } from "react-icons/md";
 import { api } from "@/lib/api";
 import { formatCurrency } from "@/utils/messages";
+import { usePlans, useSubscription } from "@/hooks/useSubscription";
+import { resolveVisitPlan, computeTotalVisits } from "@/lib/visitPlan";
+import { PriceBreakdown } from "@/components/ui/PriceBreakdown";
 import InlinePaymentSection from "@/components/bookings/InlinePaymentSection";
 import { TherapistDisplayName } from "@/components/ui/TherapistDisplayName";
 
@@ -28,6 +31,8 @@ export default function AcceptOfferModal({ isOpen, onClose, offer, onAccepted })
     const [booking, setBooking] = useState(null);
     const [errorMsg, setErrorMsg] = useState("");
     const [isLimitError, setIsLimitError] = useState(false);
+    const { plans } = usePlans();
+    const { subscription } = useSubscription();
 
     if (!isOpen || !offer) return null;
 
@@ -38,6 +43,15 @@ export default function AcceptOfferModal({ isOpen, onClose, offer, onAccepted })
         />
     );
     const rate = formatCurrency(parseFloat(offer.rate));
+
+    const estPlan = resolveVisitPlan({ offer, request: offer.request });
+    const estSessions = computeTotalVisits(estPlan) ?? 1;
+    const estSubtotal = parseFloat(offer.rate) * estSessions;
+    const currentTier = subscription?.planType;
+    const tierRate = plans.find((p) => p.planType === currentTier)?.serviceFeeRate;
+    const estServiceFee = tierRate != null ? Math.round(estSubtotal * tierRate * 100) / 100 : null;
+    const estTotal = estServiceFee != null ? estSubtotal + estServiceFee : null;
+    const estFeePercent = tierRate != null ? Math.round(tierRate * 1000) / 10 : null;
 
     const handleConfirm = async () => {
         setStep("accepting");
@@ -129,6 +143,18 @@ export default function AcceptOfferModal({ isOpen, onClose, offer, onAccepted })
                                     </div>
                                 )}
                             </div>
+
+                            {estServiceFee != null && (
+                                <PriceBreakdown
+                                    subtotal={estSubtotal}
+                                    serviceFee={estServiceFee}
+                                    feeRatePercent={estFeePercent}
+                                    total={estTotal}
+                                    perSessionRate={parseFloat(offer.rate)}
+                                    sessionCount={estSessions}
+                                    isEstimate
+                                />
+                            )}
 
                             <p className="text-xs text-text-muted  leading-relaxed">
                                 Accepting this offer will create a booking and decline all other pending offers for this request.
