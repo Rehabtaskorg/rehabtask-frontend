@@ -7,7 +7,7 @@ import { formatCurrency } from "@/utils/messages";
 /**
  * @param {Object}   props
  * @param {Object}   props.booking      - Booking object (used for return_url on 3DS redirect)
- * @param {number}   props.totalAmount  - Pre-computed total charge amount (rate × sessions)
+ * @param {number}   props.totalAmount  - Fee-inclusive total charge (payment.amount: therapistGross + serviceFee)
  * @param {Function} props.onSuccess    - Called when payment confirms without redirect
  */
 export default function NewCardCheckoutForm({ booking, totalAmount, onSuccess }) {

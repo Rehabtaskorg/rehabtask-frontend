@@ -60,6 +60,9 @@ export default function PaymentSummaryCard({ booking, role, onAction }) {
     const totalSessions = sessions.length > 1 ? sessions.length : totalSessionsFromFreq;
     const isMultiSession = totalSessions > 1;
     const totalAmount = payment ? parseFloat(payment.amount) : perSessionRate * totalSessions;
+    const customerServiceFee = payment?.serviceFee != null ? parseFloat(payment.serviceFee) : null;
+    const customerSubtotal = payment?.therapistGross != null ? parseFloat(payment.therapistGross) : null;
+    const customerFeeRatePercent = payment?.serviceFeeRate != null ? Math.round(parseFloat(payment.serviceFeeRate) * 1000) / 10 : null;
     const isCustomer = role === "customer";
     const isTherapist = role === "therapist";
 
@@ -156,6 +159,16 @@ export default function PaymentSummaryCard({ booking, role, onAction }) {
                                 {formatCurrency(perSessionRate)} × {totalSessions} sessions
                             </span>
                         </div>
+                        {isCustomer && customerServiceFee != null && (
+                            <div className="flex items-center justify-between">
+                                <span className="text-sm text-text-muted ">
+                                    Platform service fee{customerFeeRatePercent != null ? ` (${customerFeeRatePercent}%)` : ""}
+                                </span>
+                                <span className="text-sm font-medium text-text-main ">
+                                    {formatCurrency(customerServiceFee)}
+                                </span>
+                            </div>
+                        )}
                         <div className="flex items-center justify-between">
                             <span className="text-sm font-semibold text-text-main ">Total Amount</span>
                             <span className="text-sm font-bold text-text-main ">
@@ -245,11 +258,31 @@ export default function PaymentSummaryCard({ booking, role, onAction }) {
 
                 {/* Customer view: total */}
                 {isCustomer && !isMultiSession && (
-                    <div className="border-t border-border-light  pt-3 flex items-center justify-between">
-                        <span className="text-sm font-semibold text-text-main ">Total</span>
-                        <span className="text-lg font-bold text-primary ">
-                            {formatCurrency(totalAmount)}
-                        </span>
+                    <div className="border-t border-border-light  pt-3 space-y-2">
+                        {customerServiceFee != null && (
+                            <>
+                                <div className="flex items-center justify-between">
+                                    <span className="text-sm text-text-muted ">Therapist rate</span>
+                                    <span className="text-sm font-medium text-text-main ">
+                                        {formatCurrency(customerSubtotal ?? perSessionRate * totalSessions)}
+                                    </span>
+                                </div>
+                                <div className="flex items-center justify-between">
+                                    <span className="text-sm text-text-muted ">
+                                        Platform service fee{customerFeeRatePercent != null ? ` (${customerFeeRatePercent}%)` : ""}
+                                    </span>
+                                    <span className="text-sm font-medium text-text-main ">
+                                        {formatCurrency(customerServiceFee)}
+                                    </span>
+                                </div>
+                            </>
+                        )}
+                        <div className="flex items-center justify-between">
+                            <span className="text-sm font-semibold text-text-main ">Total</span>
+                            <span className="text-lg font-bold text-primary ">
+                                {formatCurrency(totalAmount)}
+                            </span>
+                        </div>
                     </div>
                 )}
 

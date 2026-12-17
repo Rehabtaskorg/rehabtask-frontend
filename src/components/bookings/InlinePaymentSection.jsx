@@ -12,6 +12,7 @@ import { resolveVisitPlan, computeTotalVisits } from "@/lib/visitPlan";
 import { getStripeAppearance } from "@/lib/stripe.appearance";
 import { formatCurrency } from "@/utils/messages";
 import { useAnalytics } from "@/hooks/useAnalytics";
+import { PriceBreakdown } from "@/components/ui/PriceBreakdown";
 import NewCardCheckoutForm from "./NewCardCheckoutForm";
 
 const stripePromise = loadStripe(process.env.NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY);
@@ -128,7 +129,14 @@ export default function InlinePaymentSection({ booking, onPaymentSuccess }) {
     const plan = resolveVisitPlan({ booking, offer: booking.offer, request: booking.offer?.request });
     const sessionsCount = booking.sessions?.length > 1 ? booking.sessions.length : (computeTotalVisits(plan) ?? 1);
     const isMultiSession = sessionsCount > 1;
-    const amount = formatCurrency(perSessionRate * sessionsCount);
+
+    const gross = perSessionRate * sessionsCount;
+    const snapshot = booking.payment;
+    const subtotal = snapshot?.therapistGross != null ? parseFloat(snapshot.therapistGross) : gross;
+    const serviceFee = snapshot?.serviceFee != null ? parseFloat(snapshot.serviceFee) : null;
+    const feeRatePercent = snapshot?.serviceFeeRate != null ? Math.round(parseFloat(snapshot.serviceFeeRate) * 1000) / 10 : null;
+    const chargeTotal = snapshot?.amount != null ? parseFloat(snapshot.amount) : gross;
+    const amount = formatCurrency(chargeTotal);
 
     return (
         <div className="bg-card-light  border border-border-light  rounded-xl p-6 space-y-5">
@@ -144,21 +152,32 @@ export default function InlinePaymentSection({ booking, onPaymentSuccess }) {
                 </p>
             </div>
 
-            <div>
-                {isMultiSession ? (
-                    <>
-                        <p className="text-xs font-bold text-text-muted  uppercase tracking-wider">
-                            {formatCurrency(perSessionRate)}/session × {sessionsCount} sessions
-                        </p>
-                        <p className="text-2xl font-black text-text-main ">{amount}</p>
-                    </>
-                ) : (
-                    <>
-                        <p className="text-xs font-bold text-text-muted  uppercase tracking-wider">Session Rate</p>
-                        <p className="text-2xl font-black text-text-main ">{amount}</p>
-                    </>
-                )}
-            </div>
+            {serviceFee != null ? (
+                <PriceBreakdown
+                    subtotal={subtotal}
+                    serviceFee={serviceFee}
+                    feeRatePercent={feeRatePercent}
+                    total={chargeTotal}
+                    perSessionRate={perSessionRate}
+                    sessionCount={sessionsCount}
+                />
+            ) : (
+                <div>
+                    {isMultiSession ? (
+                        <>
+                            <p className="text-xs font-bold text-text-muted  uppercase tracking-wider">
+                                {formatCurrency(perSessionRate)}/session × {sessionsCount} sessions
+                            </p>
+                            <p className="text-2xl font-black text-text-main ">{amount}</p>
+                        </>
+                    ) : (
+                        <>
+                            <p className="text-xs font-bold text-text-muted  uppercase tracking-wider">Session Rate</p>
+                            <p className="text-2xl font-black text-text-main ">{amount}</p>
+                        </>
+                    )}
+                </div>
+            )}
 
             {payError && (
                 <div className="bg-red-50  border border-red-200  rounded-lg px-3 py-2.5">
@@ -240,7 +259,7 @@ export default function InlinePaymentSection({ booking, onPaymentSuccess }) {
                             stripe={stripePromise}
                             options={{ clientSecret: newCardClientSecret, appearance: getStripeAppearance() }}
                         >
-                            <NewCardCheckoutForm booking={booking} totalAmount={perSessionRate * sessionsCount} onSuccess={onPaymentSuccess} />
+                            <NewCardCheckoutForm booking={booking} totalAmount={chargeTotal} onSuccess={onPaymentSuccess} />
                         </Elements>
                     </div>
                 )
