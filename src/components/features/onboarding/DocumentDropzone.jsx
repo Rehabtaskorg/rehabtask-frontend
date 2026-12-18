@@ -27,6 +27,8 @@ export const PHOTO_ONLY_ACCEPTED_TYPES = {
  *   error?: string,
  *   acceptedTypes?: Record<string, string[]>,
  *   formatHint?: string,
+ *   documentTitle?: string,
+ *   documentMeta?: string,
  *   onDrop: (files: File[]) => void,
  *   onRemove: () => void,
  * }} props
@@ -41,6 +43,8 @@ export function DocumentDropzone({
     error,
     acceptedTypes = DEFAULT_ACCEPTED_TYPES,
     formatHint = "PDF, JPG or PNG (max. 25MB)",
+    documentTitle,
+    documentMeta,
     onDrop,
     onDropRejected,
     onRemove,
@@ -67,7 +71,13 @@ export function DocumentDropzone({
                         <svg className="w-5 h-5 text-primary shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                             <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
                         </svg>
-                        <span className="text-text-main text-sm truncate">{document.fileName}</span>
+                        <div className="min-w-0">
+                            <p className="text-text-main text-sm font-medium truncate">{documentTitle || document.fileName}</p>
+                            {documentMeta && <p className="text-text-muted text-xs truncate">{documentMeta}</p>}
+                            {documentTitle && (
+                                <p className="text-text-muted text-xs truncate">{document.fileName}</p>
+                            )}
+                        </div>
                     </div>
                     <button
                         type="button"
