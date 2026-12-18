@@ -94,6 +94,8 @@ export function CredentialsForm() {
     });
 
     const primaryState = watch("licenseState");
+    const licenseNumber = watch("licenseNumber");
+    const licenseTypeLabel = professionalProfile.primaryLicenseType || "Professional";
 
     useEffect(() => {
         trackEvent("onboarding_step_viewed", { step: 3, step_name: "credentials" });
@@ -558,6 +560,14 @@ export function CredentialsForm() {
                                         ? "Additional License Certificate"
                                         : `Additional License Certificate (${slotIndex})`;
 
+                                const uploadedDoc = uploadedDocs[slotIndex] || null;
+                                const documentTitle = uploadedDoc
+                                    ? [`${licenseTypeLabel} License`, primaryState].filter(Boolean).join(" – ")
+                                    : undefined;
+                                const documentMeta = uploadedDoc && licenseNumber
+                                    ? `License #${licenseNumber}`
+                                    : undefined;
+
                                 return (
                                     <DocumentDropzone
                                         key={`license-slot-${slotIndex}`}
@@ -568,7 +578,9 @@ export function CredentialsForm() {
                                                 ? "Upload a clear photo or PDF of your active professional license."
                                                 : "Optional — add another state license or renewal certificate if needed."
                                         }
-                                        document={uploadedDocs[slotIndex] || null}
+                                        document={uploadedDoc}
+                                        documentTitle={documentTitle}
+                                        documentMeta={documentMeta}
                                         uploading={uploadingLicenseIndex === slotIndex}
                                         disabled={authLoading || isUploading}
                                         onDrop={handleLicenseDrop(slotIndex)}
