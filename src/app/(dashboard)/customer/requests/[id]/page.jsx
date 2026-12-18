@@ -345,6 +345,7 @@ export default function CustomerRequestDetailPage() {
                 isOpen={!!acceptOfferTarget}
                 onClose={() => setAcceptOfferTarget(null)}
                 offer={acceptOfferTarget}
+                request={request}
                 onAccepted={handleAccepted}
             />
         </div>
