@@ -1,8 +1,21 @@
 import Link from "next/link";
 import FadeIn from "@/components/ui/FadeIn";
-import { MdHome, MdPeople, MdRecordVoiceOver, MdMedicalServices, MdArrowForward } from "react-icons/md";
+import UserAvatar from "@/components/ui/UserAvatar";
+import { MdHome, MdPeople, MdRecordVoiceOver, MdMedicalServices, MdArrowForward, MdLocationOn } from "react-icons/md";
 
 const API_URL = process.env.NEXT_PUBLIC_API_URL || "http://localhost:5000/api";
+
+const experienceLabel = (years) =>
+    years != null ? `${years} ${years === 1 ? "year" : "years"} experience` : null;
+
+const locationLabel = (t) => {
+    const area = t.workAreas?.[0];
+    if (!area?.city && !area?.state) return null;
+    return [area.city, area.state].filter(Boolean).join(", ");
+};
+
+const rateLabel = (t) =>
+    t.ratePerVisit != null ? `$${parseFloat(t.ratePerVisit)} / visit` : null;
 
 const ICON_MAP = {
     "Physical Therapist": MdHome,
@@ -45,6 +58,12 @@ export default async function FeaturedTherapists() {
                 <FadeIn className="text-center mb-14">
                     <h2 className="mt-2 text-3xl md:text-4xl font-bold text-primary">Available Therapists, right now</h2>
                     <p className="mt-3 text-gray-500">Browse verified professionals ready to take cases</p>
+                    <Link
+                        href="/therapists"
+                        className="mt-4 inline-flex items-center gap-1 text-sm font-semibold text-primary hover:gap-2 transition-all"
+                    >
+                        View all therapists <MdArrowForward className="text-sm" />
+                    </Link>
                 </FadeIn>
 
                 <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
@@ -58,11 +77,34 @@ export default async function FeaturedTherapists() {
                                     duration={0.4}
                                     className="bg-white border border-gray-200 rounded-xl p-6 hover:border-primary/30 hover:shadow-md transition-all group"
                                 >
-                                    <Icon className="text-2xl text-gray-400 mb-4" />
-                                    <h3 className="text-lg font-bold text-gray-900">Licensed {t.primaryLicenseType}</h3>
-                                    <p className="text-sm text-gray-500 mt-0.5">
-                                        {t.yearsOfExperience} years experience
-                                    </p>
+                                    <div className="flex items-center gap-3 mb-3">
+                                        {t.fullName ? (
+                                            <UserAvatar name={t.fullName} photoUrl={t.profilePhotoUrl} size="lg" />
+                                        ) : (
+                                            <Icon className="text-2xl text-gray-400" />
+                                        )}
+                                        <div className="min-w-0">
+                                            <h3 className="text-base font-bold text-gray-900 truncate">
+                                                {t.fullName || `Licensed ${t.primaryLicenseType}`}
+                                            </h3>
+                                            {t.fullName && (
+                                                <p className="text-xs text-gray-500">{t.primaryLicenseType}</p>
+                                            )}
+                                        </div>
+                                    </div>
+
+                                    {locationLabel(t) && (
+                                        <p className="flex items-center gap-1 text-sm text-gray-500">
+                                            <MdLocationOn className="text-sm shrink-0" /> {locationLabel(t)}
+                                        </p>
+                                    )}
+                                    {experienceLabel(t.yearsOfExperience) && (
+                                        <p className="text-sm text-gray-500 mt-0.5">{experienceLabel(t.yearsOfExperience)}</p>
+                                    )}
+                                    {rateLabel(t) && (
+                                        <p className="text-sm font-semibold text-gray-900 mt-1">{rateLabel(t)}</p>
+                                    )}
+
                                     <Link
                                         href={`/therapists/${t.id}`}
                                         className="mt-4 inline-flex items-center gap-1 text-sm font-medium text-gray-600 group-hover:text-primary transition-colors"
@@ -88,8 +130,13 @@ export default async function FeaturedTherapists() {
                                 <>
                                     <p className="text-white/70 text-sm">Featured Therapist</p>
                                     <h3 className="text-2xl font-bold text-white mt-1">
-                                        {featured.primaryLicenseType} &middot; {featured.yearsOfExperience} years experience
+                                        {featured.fullName || `Licensed ${featured.primaryLicenseType}`}
                                     </h3>
+                                    <p className="text-white/80 text-sm mt-1">
+                                        {featured.primaryLicenseType}
+                                        {experienceLabel(featured.yearsOfExperience) ? ` · ${experienceLabel(featured.yearsOfExperience)}` : ""}
+                                        {rateLabel(featured) ? ` · ${rateLabel(featured)}` : ""}
+                                    </p>
                                     <Link
                                         href={`/therapists/${featured.id}`}
                                         className="mt-3 inline-flex items-center gap-1 text-sm font-medium text-white/80 hover:text-white transition-colors"
@@ -100,13 +147,13 @@ export default async function FeaturedTherapists() {
                             )}
 
                             {bottom && (
-                                <div className="mt-4 pt-4 border-t border-white/20">
-                                    <p className="text-white text-sm font-medium">Licensed {bottom.primaryLicenseType}</p>
+                                <Link href={`/therapists/${bottom.id}`} className="mt-4 pt-4 border-t border-white/20 block group/bottom">
+                                    <p className="text-white text-sm font-medium">{bottom.fullName || `Licensed ${bottom.primaryLicenseType}`}</p>
                                     <p className="text-white/60 text-xs">
-                                        {bottom.yearsOfExperience} years experience
-                                        <MdArrowForward className="inline ml-1 text-xs" />
+                                        {[bottom.fullName ? bottom.primaryLicenseType : null, experienceLabel(bottom.yearsOfExperience)].filter(Boolean).join(" · ")}
+                                        <MdArrowForward className="inline ml-1 text-xs group-hover/bottom:translate-x-0.5 transition-transform" />
                                     </p>
-                                </div>
+                                </Link>
                             )}
                         </div>
                     </FadeIn>
