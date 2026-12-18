@@ -298,7 +298,7 @@ export default function ExpandableRequestCard({
                                             changeOfferId={changeOfferId}
                                             changeNote={changeNote}
                                             changingOffer={changingOffer}
-                                            onAccept={onAccept}
+                                            onAccept={(offer) => onAccept(offer, request)}
                                             onDecline={onDecline}
                                             onRequestChange={onRequestChange}
                                             onOpenChange={onOpenChange}

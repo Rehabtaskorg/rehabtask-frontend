@@ -24,7 +24,7 @@ import { TherapistDisplayName } from "@/components/ui/TherapistDisplayName";
  * @param {Object}   props.offer       - the offer being accepted
  * @param {Function} props.onAccepted  - called with booking after offer is accepted
  */
-export default function AcceptOfferModal({ isOpen, onClose, offer, onAccepted }) {
+export default function AcceptOfferModal({ isOpen, onClose, offer, request, onAccepted }) {
     const router = useRouter();
     /** @type {[ModalStep, Function]} */
     const [step, setStep] = useState("idle");
@@ -44,7 +44,7 @@ export default function AcceptOfferModal({ isOpen, onClose, offer, onAccepted })
     );
     const rate = formatCurrency(parseFloat(offer.rate));
 
-    const estPlan = resolveVisitPlan({ offer, request: offer.request });
+    const estPlan = resolveVisitPlan({ offer, request: request ?? offer.request });
     const estSessions = computeTotalVisits(estPlan) ?? 1;
     const estSubtotal = parseFloat(offer.rate) * estSessions;
     const currentTier = subscription?.planType;

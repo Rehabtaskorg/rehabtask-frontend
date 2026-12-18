@@ -98,8 +98,8 @@ export default function MyRequestsPage() {
 
     // ─── Offer Actions ──────────────────────────────────────
 
-    const handleAccept = (offer) => {
-        setAcceptOfferTarget(offer);
+    const handleAccept = (offer, request) => {
+        setAcceptOfferTarget({ offer, request });
     };
 
     const handleAccepted = useCallback(async () => {
@@ -323,7 +323,8 @@ export default function MyRequestsPage() {
             <AcceptOfferModal
                 isOpen={!!acceptOfferTarget}
                 onClose={() => setAcceptOfferTarget(null)}
-                offer={acceptOfferTarget}
+                offer={acceptOfferTarget?.offer}
+                request={acceptOfferTarget?.request}
                 onAccepted={handleAccepted}
             />
         </div>
