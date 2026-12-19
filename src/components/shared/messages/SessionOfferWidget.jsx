@@ -163,7 +163,7 @@ export default function SessionOfferWidget({ offerId }) {
                         <svg className="w-5 h-5 text-primary" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                             <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />
                         </svg>
-                        <h4 className="text-primary font-bold text-sm tracking-tight">Session Offer</h4>
+                        <h4 className="text-primary font-bold text-sm tracking-tight">Visit Offer</h4>
                     </div>
                     <span className={`text-[10px] font-bold px-2 py-0.5 rounded-full ${statusBadge.className}`}>
                         {statusBadge.label}
@@ -174,7 +174,7 @@ export default function SessionOfferWidget({ offerId }) {
                 <div className="p-5 space-y-4">
                     <div className="flex justify-between items-start">
                         <div className="space-y-1">
-                            <p className="text-text-muted  text-[10px] font-bold uppercase">Session Type</p>
+                            <p className="text-text-muted  text-[10px] font-bold uppercase">Visit Type</p>
                             <p className="text-text-main  font-bold text-base">
                                 {offer.sessionType || 'Session'}{offer.description ? ` - ${offer.description}` : ''}
                             </p>

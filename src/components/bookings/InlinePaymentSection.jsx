@@ -184,7 +184,7 @@ export default function InlinePaymentSection({ booking, onPaymentSuccess }) {
                         </>
                     ) : (
                         <>
-                            <p className="text-xs font-bold text-text-muted  uppercase tracking-wider">Session Rate</p>
+                            <p className="text-xs font-bold text-text-muted  uppercase tracking-wider">Visit Rate</p>
                             <p className="text-2xl font-black text-text-main ">{amount}</p>
                         </>
                     )}

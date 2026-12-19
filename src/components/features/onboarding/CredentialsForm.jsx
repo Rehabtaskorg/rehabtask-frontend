@@ -496,7 +496,7 @@ export function CredentialsForm() {
                                     <p className="text-red-500 text-sm">{errors.attemptedVisitRate.message}</p>
                                 )}
                                 <p className="text-xs text-text-muted">
-                                    Charged when you arrive but the patient isn&apos;t home. Enter $0 if you don&apos;t charge for no-shows. Must be less than or equal to your session rate.
+                                    Charged when you arrive but the patient isn&apos;t home. Enter $0 if you don&apos;t charge for no-shows. Must be less than or equal to your visit rate.
                                 </p>
                             </div>
                         </div>
@@ -524,7 +524,7 @@ export function CredentialsForm() {
                                         className="w-full pl-8 pr-4 py-3 h-12 rounded-lg border border-border-light bg-input-light text-text-main focus:ring-2 focus:ring-primary focus:border-transparent outline-none transition-all"
                                     />
                                 </div>
-                                <p className="text-xs text-text-muted">Your rate for initial evaluations. Leave blank if same as session rate.</p>
+                                <p className="text-xs text-text-muted">Your rate for initial evaluations. Leave blank if same as visit rate.</p>
                                 {errors.evaluationRate && <p className="text-red-500 text-sm">{errors.evaluationRate.message}</p>}
                             </div>
 

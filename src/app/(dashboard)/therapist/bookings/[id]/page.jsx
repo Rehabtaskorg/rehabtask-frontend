@@ -169,7 +169,7 @@ export default function TherapistBookingDetailPage() {
     const handleApproveSessionCancellation = async (session) => {
         try {
             await bookingsApi.approveSessionCancellation(session.id);
-            showToast.success("Session cancellation approved. The customer's payment will be credited back to their account.");
+            showToast.success("Visit cancellation approved. The customer's payment will be credited back to their account.");
             await refetch();
         } catch (err) {
             showToast.error(err.response?.data?.message || "Failed to approve cancellation.");
@@ -181,7 +181,7 @@ export default function TherapistBookingDetailPage() {
         setRejectingSession(true);
         try {
             await bookingsApi.rejectSessionCancellation(rejectSessionTarget.id, rejectSessionReason);
-            showToast.success("Cancellation request rejected. The session remains active.");
+            showToast.success("Cancellation request rejected. The visit remains active.");
             setRejectSessionTarget(null);
             setRejectSessionReason("");
             await refetch();
@@ -223,7 +223,7 @@ export default function TherapistBookingDetailPage() {
         setResubmitting(true);
         try {
             await bookingsApi.resubmitSession(session.id);
-            showToast.success("Session resubmitted. Customer has been notified and has 72 hours to review.");
+            showToast.success("Visit resubmitted. Customer has been notified and has 72 hours to review.");
             setShowResubmitConfirm(false);
             await refetch();
         } catch (err) {
@@ -241,7 +241,7 @@ export default function TherapistBookingDetailPage() {
         setFinalizing(true);
         try {
             await bookingsApi.finalizeBooking(params.id);
-            showToast.success("Booking finalized. Confirmed sessions have been paid out and the customer has been credited for remaining sessions.");
+            showToast.success("Booking finalized. Confirmed visits have been paid out and the customer has been credited for remaining visits.");
             setShowFinalizeConfirm(false);
             refetch();
         } catch (err) {
@@ -470,7 +470,7 @@ export default function TherapistBookingDetailPage() {
 
                     {/* Session Details */}
                     <div className="bg-card-light  border border-border-light  rounded-xl p-5">
-                        <h3 className="text-sm font-bold text-text-main  mb-4">Session Details</h3>
+                        <h3 className="text-sm font-bold text-text-main  mb-4">Visit Details</h3>
                         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                             <div className="flex items-start gap-3">
                                 <MdSchedule className="text-primary text-lg mt-0.5 shrink-0" />
@@ -580,7 +580,7 @@ export default function TherapistBookingDetailPage() {
                             onResubmitSession={async (sessionId) => {
                                 try {
                                     await bookingsApi.resubmitSession(sessionId);
-                                    showToast.success("Session resubmitted. Customer has been notified and has 72 hours to review.");
+                                    showToast.success("Visit resubmitted. Customer has been notified and has 72 hours to review.");
                                     await refetch();
                                 } catch (err) {
                                     showToast.error(err.response?.data?.message || "Failed to resubmit session.");
@@ -622,7 +622,7 @@ export default function TherapistBookingDetailPage() {
                                     <div>
                                         <p className="text-sm font-bold text-amber-900 ">Waiting for Customer Payment</p>
                                         <p className="text-xs text-amber-700  mt-0.5">
-                                            The customer needs to complete payment before this session is confirmed.
+                                            The customer needs to complete payment before this visit is confirmed.
                                         </p>
                                     </div>
                                 </div>
@@ -702,8 +702,8 @@ export default function TherapistBookingDetailPage() {
                                         </p>
                                         <p className="text-xs text-amber-700  mt-0.5">
                                             {session.revisionCount > 0
-                                                ? "You've resubmitted the session. The customer has 72 hours to confirm or request another revision."
-                                                : "Customer needs to confirm session completion. Payment auto-releases after 72 hours."}
+                                                ? "You've resubmitted the visit. The customer has 72 hours to confirm or request another revision."
+                                                : "Customer needs to confirm visit completion. Payment auto-releases after 72 hours."}
                                         </p>
                                         <p className="text-xs text-amber-600  mt-1 italic">
                                             Auto-checking every few seconds...
@@ -728,7 +728,7 @@ export default function TherapistBookingDetailPage() {
                                         </p>
                                         {payment.platformFee && (
                                             <p className="text-xs text-emerald-600  mt-1">
-                                                Session rate: {formatCurrency(parseFloat(payment.therapistGross ?? payment.amount))} — Platform fee: {formatCurrency(parseFloat(payment.platformFee))} — Your earnings: {formatCurrency(parseFloat(payment.releasedAmount ?? payment.therapistPayout))}
+                                                Visit rate: {formatCurrency(parseFloat(payment.therapistGross ?? payment.amount))} — Platform fee: {formatCurrency(parseFloat(payment.platformFee))} — Your earnings: {formatCurrency(parseFloat(payment.releasedAmount ?? payment.therapistPayout))}
                                             </p>
                                         )}
                                     </div>
@@ -742,7 +742,7 @@ export default function TherapistBookingDetailPage() {
                                 <div className="flex items-start gap-3">
                                     <MdInfo className="text-text-muted  text-lg mt-0.5 shrink-0" />
                                     <div>
-                                        <p className="text-sm font-bold text-text-main ">Session Cancelled</p>
+                                        <p className="text-sm font-bold text-text-main ">Visit Cancelled</p>
                                         {session?.cancellationReason && (
                                             <p className="text-xs text-text-muted  mt-0.5">
                                                 Reason: {session.cancellationReason}
@@ -836,7 +836,7 @@ export default function TherapistBookingDetailPage() {
                                 <div>
                                     <p className="text-xs font-bold text-text-main ">Series Finalized</p>
                                     <p className="text-xs text-text-muted  mt-0.5">
-                                        {paidOutSessionCount} session{paidOutSessionCount !== 1 ? "s" : ""} paid out
+                                        {paidOutSessionCount} visit{paidOutSessionCount !== 1 ? "s" : ""} paid out
                                         {attemptedSessionCount > 0 && ` (${attemptedSessionCount} attempted visit${attemptedSessionCount !== 1 ? "s" : ""})`}.
                                         {payment?.refundedAmount && ` Customer credited ${formatCurrency(parseFloat(payment.refundedAmount))}.`}
                                     </p>
@@ -991,8 +991,8 @@ export default function TherapistBookingDetailPage() {
                 isOpen={showResubmitConfirm}
                 onClose={() => { if (!resubmitting) setShowResubmitConfirm(false); }}
                 onConfirm={handleResubmitSession}
-                title="Resubmit Session"
-                message="This will notify the customer that the session is ready for review. They will have 72 hours to confirm or request another revision."
+                title="Resubmit Visit"
+                message="This will notify the customer that the visit is ready for review. They will have 72 hours to confirm or request another revision."
                 confirmLabel="Resubmit"
                 confirmClassName="bg-emerald-600 hover:bg-emerald-700 text-white"
                 loading={resubmitting}

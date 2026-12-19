@@ -54,7 +54,7 @@ export function EarningsSummaryCards({ totalEarnings, pendingEarnings, pendingSe
                 label="Pending"
                 value={formatCurrency(pendingEarnings)}
                 tag="In escrow"
-                subtitle={pendingSessionCount > 0 ? `${pendingSessionCount} session${pendingSessionCount !== 1 ? "s" : ""} awaiting confirmation` : "No pending sessions"}
+                subtitle={pendingSessionCount > 0 ? `${pendingSessionCount} visit${pendingSessionCount !== 1 ? "s" : ""} awaiting confirmation` : "No pending visits"}
             />
             <StatCard
                 icon={MdPercent}
@@ -62,7 +62,7 @@ export function EarningsSummaryCards({ totalEarnings, pendingEarnings, pendingSe
                 label="Commission Rate"
                 value={`${Math.round(rate * 100)}%`}
                 tag="Platform rate"
-                subtitle="Platform fee applied per session"
+                subtitle="Platform fee applied per visit"
             />
         </div>
     );

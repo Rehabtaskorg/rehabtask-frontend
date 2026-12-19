@@ -270,7 +270,7 @@ export default function CustomerBookingDetailPage() {
                 <div className="mb-4 flex items-center gap-3 px-4 py-3 rounded-lg bg-emerald-50  border border-emerald-200 ">
                     <MdCheckCircle className="text-emerald-600  text-lg shrink-0" />
                     <p className="text-sm text-emerald-800  flex-1">
-                        Payment successful! Your session is confirmed.
+                        Payment successful! Your visit is confirmed.
                     </p>
                     <button onClick={() => setShowPaymentBanner(false)} className="text-emerald-600  hover:text-emerald-800 ">
                         <MdClose className="text-base" />
@@ -378,7 +378,7 @@ export default function CustomerBookingDetailPage() {
 
                     {/* Session details */}
                     <div className="bg-card-light  border border-border-light  rounded-xl p-5">
-                        <h3 className="text-sm font-bold text-text-main  mb-4">Session Details</h3>
+                        <h3 className="text-sm font-bold text-text-main  mb-4">Visit Details</h3>
                         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                             <div className="flex items-start gap-3">
                                 <MdSchedule className="text-primary text-lg mt-0.5 shrink-0" />
@@ -619,7 +619,7 @@ export default function CustomerBookingDetailPage() {
                                         </p>
                                         <p className="text-xs text-text-muted mt-0.5">
                                             {payment.status === "escrowed"
-                                                ? "Your payment is held securely and will be released after session completion."
+                                                ? "Your payment is held securely and will be released after visit completion."
                                                 : "Your payment has not been completed yet."}
                                         </p>
                                     </div>
@@ -689,8 +689,8 @@ export default function CustomerBookingDetailPage() {
                                         </p>
                                         <p className="text-xs text-amber-700  mt-0.5">
                                             {session.revisionCount > 0
-                                                ? "Your therapist has addressed your revision request and resubmitted the session. Please review and confirm, or request additional changes."
-                                                : "Your therapist has marked this session as complete. Please confirm to release payment, or request changes if something needs updating."}
+                                                ? "Your therapist has addressed your revision request and resubmitted the visit. Please review and confirm, or request additional changes."
+                                                : "Your therapist has marked this visit as complete. Please confirm to release payment, or request changes if something needs updating."}
                                         </p>
                                         <p className="text-xs text-amber-600  mt-1">
                                             Payment auto-releases after 72 hours if not confirmed.
@@ -716,7 +716,7 @@ export default function CustomerBookingDetailPage() {
 
                         {sessions.length <= 1 && showConfirmDialog && (
                             <div className="bg-emerald-50  border border-emerald-200  rounded-xl p-5">
-                                <p className="text-sm font-bold text-emerald-900  mb-1">Confirm Session Completion?</p>
+                                <p className="text-sm font-bold text-emerald-900  mb-1">Confirm Visit Completion?</p>
                                 <p className="text-xs text-emerald-700  mb-4">
                                     This will release {formatCurrency(perSessionRate)} to the therapist. This action cannot be undone.
                                 </p>
@@ -744,7 +744,7 @@ export default function CustomerBookingDetailPage() {
                                     <MdCheckCircle className="text-emerald-600  text-lg mt-0.5 shrink-0" />
                                     <div>
                                         <p className="text-sm font-bold text-emerald-900 ">
-                                            {isMultiSession ? "All Sessions Complete" : "Session Complete"}
+                                            {isMultiSession ? "All Visits Complete" : "Visit Complete"}
                                         </p>
                                         <p className="text-xs text-emerald-700  mt-0.5">
                                             {payment?.status === "released"
@@ -813,8 +813,8 @@ export default function CustomerBookingDetailPage() {
                 title={rescheduleConfirm === "accept" ? "Accept Reschedule" : "Decline Reschedule"}
                 message={
                     rescheduleConfirm === "accept"
-                        ? "The session will be moved to the new proposed date. The therapist will be notified."
-                        : "The session will stay at its original date. The therapist will be notified."
+                        ? "The visit will be moved to the new proposed date. The therapist will be notified."
+                        : "The visit will stay at its original date. The therapist will be notified."
                 }
                 confirmLabel={rescheduleConfirm === "accept" ? "Accept" : "Decline"}
                 confirmClassName={

@@ -151,7 +151,7 @@ export default function BookingTimeline({ booking }) {
         steps.push({
             icon: MdPayments,
             title: failed ? "Payment Failed" : escrowed ? "Payment Secured in Escrow" : "Awaiting Payment",
-            subtitle: escrowed ? "Funds held securely until session completion" : null,
+            subtitle: escrowed ? "Funds held securely until visit completion" : null,
             timestamp: payment.escrowedAt,
             isCompleted: escrowed,
             isWaiting: payment.status === "intent_created",
@@ -163,7 +163,7 @@ export default function BookingTimeline({ booking }) {
     if (session) {
         steps.push({
             icon: MdCalendarToday,
-            title: "Session Scheduled",
+            title: "Visit Scheduled",
             timestamp: session.scheduledDate,
             isCompleted: true,
         });
@@ -199,7 +199,7 @@ export default function BookingTimeline({ booking }) {
             const deliverableCount = deliverableSessions.length;
             steps.push({
                 icon: MdTaskAlt,
-                title: isMultiSession ? "All Sessions Completed by Therapist" : "Therapist Marked Complete",
+                title: isMultiSession ? "All Visits Completed by Therapist" : "Therapist Marked Complete",
                 subtitle: isMultiSession
                     ? (anyTherapistComplete && !allTherapistComplete
                         ? `${completedCount} of ${deliverableCount} deliverable sessions completed${hasReducedScope ? ` (${reducedScopeLabel})` : ""}`
@@ -226,7 +226,7 @@ export default function BookingTimeline({ booking }) {
             const deliverableCount = deliverableSessions.length;
             steps.push({
                 icon: MdPersonPin,
-                title: isMultiSession ? "All Sessions Confirmed" : "Customer Confirmed Completion",
+                title: isMultiSession ? "All Visits Confirmed" : "Customer Confirmed Completion",
                 subtitle: isMultiSession
                     ? (waiting
                         ? `${confirmedCount} of ${deliverableCount} deliverable session${deliverableCount !== 1 ? "s" : ""} confirmed${hasReducedScope ? ` (${reducedScopeLabel})` : ""}`
@@ -250,7 +250,7 @@ export default function BookingTimeline({ booking }) {
                 ? "Booking Finalized"
                 : "Payment Released";
             const subtitle = isFinalized
-                ? `Therapist paid for delivered sessions, customer credited for remaining`
+                ? `Therapist paid for delivered visits, customer credited for remaining`
                 : (hasReducedScope && released
                     ? `Paid out for ${deliverableSessions.filter(s => s.status === "confirmed_by_customer").length} deliverable session${deliverableSessions.filter(s => s.status === "confirmed_by_customer").length !== 1 ? "s" : ""} (${reducedScopeLabel}, credited separately)`
                     : null);

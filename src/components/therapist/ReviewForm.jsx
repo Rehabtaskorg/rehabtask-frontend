@@ -52,7 +52,7 @@ export default function ReviewForm({ reviewableBookings, therapistName, bookingI
         setError("");
 
         if (!selectedBookingId) {
-            setError("Please select a session to review.");
+            setError("Please select a visit to review.");
             return;
         }
         if (missingRating) {
@@ -74,7 +74,7 @@ export default function ReviewForm({ reviewableBookings, therapistName, bookingI
         } catch (err) {
             const status = err.response?.status;
             if (status === 409) {
-                setError("You have already reviewed this session.");
+                setError("You have already reviewed this visit.");
                 return;
             }
             if (status === 403) {
@@ -111,7 +111,7 @@ export default function ReviewForm({ reviewableBookings, therapistName, bookingI
             {showBookingSelector && (
                 <div className="mb-5">
                     <label htmlFor="review-session" className="text-xs font-semibold text-text-muted  uppercase tracking-wider block mb-1.5">
-                        Session
+                        Visit
                     </label>
                     <select
                         id="review-session"
@@ -119,10 +119,10 @@ export default function ReviewForm({ reviewableBookings, therapistName, bookingI
                         onChange={(e) => setSelectedBookingId(e.target.value)}
                         className="w-full px-4 py-3 rounded-xl bg-white  border border-border-light  focus:ring-2 focus:ring-primary/20 focus:border-primary text-text-main  transition-all outline-none text-sm"
                     >
-                        <option value="">Select a session...</option>
+                        <option value="">Select a visit...</option>
                         {reviewableBookings.map((b) => (
                             <option key={b.id} value={b.id}>
-                                Session on {formatDate(b.scheduledDate)}
+                                Visit on {formatDate(b.scheduledDate)}
                             </option>
                         ))}
                     </select>

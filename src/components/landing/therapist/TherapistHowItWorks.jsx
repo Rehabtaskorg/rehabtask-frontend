@@ -19,7 +19,7 @@ const STEPS = [
     },
     {
         icon: MdCheckCircle,
-        title: "Complete Sessions",
+        title: "Complete Visits",
         description: "Complete your visit and mark it done.",
     },
     {

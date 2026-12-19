@@ -35,7 +35,7 @@ export default function RequestTimeline({ request, offers }) {
                 <TimelineStep
                     completed={currentIdx >= 3}
                     current={currentIdx === 2}
-                    label="Session Scheduled"
+                    label="Visit Scheduled"
                 />
                 <TimelineStep
                     completed={request.status === "completed"}

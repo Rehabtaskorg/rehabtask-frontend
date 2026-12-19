@@ -318,7 +318,7 @@ const WorkAreasTab = ({ profile }) => {
                             <h4 className="text-sm font-bold text-text-main  mb-1">Travel Preference</h4>
                             <p className="text-xs text-text-muted leading-relaxed">
                                 Add the cities and areas you are willing to travel to for
-                                in-person sessions. You can add as many locations as you need.
+                                in-person visits. You can add as many locations as you need.
                             </p>
                         </div>
                     </div>

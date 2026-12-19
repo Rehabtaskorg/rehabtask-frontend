@@ -83,7 +83,7 @@ function AccountSettingsContent() {
                     </div>
                     <div>
                         <h2 className="text-xl font-semibold text-text-main ">Payment Setup</h2>
-                        <p className="text-sm text-text-muted ">Manage your payout account for receiving session payments</p>
+                        <p className="text-sm text-text-muted ">Manage your payout account for receiving visit payments</p>
                     </div>
                 </div>
 
@@ -95,7 +95,7 @@ function AccountSettingsContent() {
                                 Connect your bank account to receive payments
                             </h3>
                             <p className="text-sm text-amber-800 ">
-                                You need to set up a payout account before you can receive earnings from completed sessions.
+                                You need to set up a payout account before you can receive earnings from completed visits.
                             </p>
                         </div>
                         <button
@@ -219,7 +219,7 @@ function AccountSettingsContent() {
                                     Payout account active
                                 </h3>
                                 <p className="text-sm text-text-muted ">
-                                    You&apos;ll receive earnings automatically after customers confirm session completion. Payouts typically arrive in 2–7 business days.
+                                    You&apos;ll receive earnings automatically after customers confirm visit completion. Payouts typically arrive in 2–7 business days.
                                 </p>
                             </div>
                         </div>

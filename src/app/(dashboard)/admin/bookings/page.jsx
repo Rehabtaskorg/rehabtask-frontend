@@ -210,7 +210,7 @@ function BookingSidePanel({ booking, onClose, onCancel, onApproveReschedule, onD
                     )}
 
                     <div className="flex justify-between gap-3">
-                        <dt className="text-text-muted ">Session Type</dt>
+                        <dt className="text-text-muted ">Visit Type</dt>
                         <dd className="font-medium text-text-main  capitalize">
                             {booking.sessionType || '—'}
                         </dd>
@@ -232,7 +232,7 @@ function BookingSidePanel({ booking, onClose, onCancel, onApproveReschedule, onD
 
                     {booking.sessions?.length === 1 && (
                         <div className="flex justify-between gap-3 items-center">
-                            <dt className="text-text-muted ">Session</dt>
+                            <dt className="text-text-muted ">Visit</dt>
                             <dd><StatusBadge status={booking.sessions[0].status} styleMap={SESSION_STYLES} /></dd>
                         </div>
                     )}

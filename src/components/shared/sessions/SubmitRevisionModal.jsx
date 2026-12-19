@@ -90,7 +90,7 @@ export function SubmitRevisionModal({
                 {/* Body */}
                 <form onSubmit={handleSubmit} className="p-6 space-y-5">
                     <p className="text-sm text-text-muted ">
-                        Let the customer know when you&apos;ll have the updated session ready. You can resubmit the session once the work is done.
+                        Let the customer know when you&apos;ll have the updated visit ready. You can resubmit the visit once the work is done.
                     </p>
 
                     {/* Customer's reason - quoted block */}
@@ -129,7 +129,7 @@ export function SubmitRevisionModal({
                             className="w-full px-4 py-2.5 rounded-lg border border-border-light  bg-background-light  text-text-main  text-sm focus:outline-none focus:ring-2 focus:ring-primary transition-all scheme-light "
                         />
                         <p className="text-xs text-text-muted  mt-1.5">
-                            The customer will see this date. You can resubmit the session once you&apos;ve completed the changes.
+                            The customer will see this date. You can resubmit the visit once you&apos;ve completed the changes.
                         </p>
                     </div>
 

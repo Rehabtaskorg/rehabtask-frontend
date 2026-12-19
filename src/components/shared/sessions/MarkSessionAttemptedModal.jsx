@@ -102,7 +102,7 @@ export default function MarkSessionAttemptedModal({
                 <form onSubmit={handleSubmit} className="p-6 space-y-5 overflow-y-auto">
                     <div>
                         <p className="text-sm text-text-muted ">
-                            You arrived but the patient wasn&apos;t home. This will close the session and
+                            You arrived but the patient wasn&apos;t home. This will close the visit and
                             split the escrowed funds between you and the customer.
                         </p>
                         {sessionNumber && (
@@ -129,7 +129,7 @@ export default function MarkSessionAttemptedModal({
                         <div className="px-4 py-3 rounded-lg bg-blue-50  border border-blue-200 ">
                             <p className="text-[10px] uppercase tracking-wider font-bold text-blue-700 ">Credited to customer</p>
                             <p className="mt-1 text-lg font-bold text-blue-700 ">${refundAmount.toFixed(2)}</p>
-                            <p className="text-[10px] text-blue-600/80  mt-0.5">remainder of session</p>
+                            <p className="text-[10px] text-blue-600/80  mt-0.5">remainder of visit</p>
                         </div>
                     </div>
 
@@ -161,11 +161,11 @@ export default function MarkSessionAttemptedModal({
                         <MdInfo className="text-primary text-lg shrink-0 mt-0.5" />
                         <div className="text-xs text-text-main  leading-relaxed space-y-1">
                             <p>
-                                The session will close in <span className="font-semibold">attempted</span> status and cannot be reopened.
+                                The visit will close in <span className="font-semibold">attempted</span> status and cannot be reopened.
                                 The customer will be notified by email.
                             </p>
                             <p className="text-text-muted ">
-                                Commission applies to the released amount, just like a normal session payout.
+                                Commission applies to the released amount, just like a normal visit payout.
                             </p>
                         </div>
                     </div>

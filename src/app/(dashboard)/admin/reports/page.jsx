@@ -132,7 +132,7 @@ export default function AdminReportsPage() {
                     icon={MdCalendarMonth}
                     iconBg="bg-primary"
                     title="Bookings Report"
-                    description="Session bookings with customer, therapist, scheduled date, rate, and status."
+                    description="Visit bookings with customer, therapist, scheduled date, rate, and status."
                     loading={bLoading}
                     error={bError}
                     onDownload={() => handleDownload(

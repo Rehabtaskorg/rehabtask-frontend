@@ -337,7 +337,7 @@ export default function SessionList({
                                     {isResubmitted && role === "customer" && (
                                         <div className="mt-1 text-[10px] space-y-0.5">
                                             <p className="text-amber-600  font-medium">
-                                                Therapist resubmitted this session after your revision request. Please review and confirm.
+                                                Therapist resubmitted this visit after your revision request. Please review and confirm.
                                             </p>
                                             {session.revisionLastSubmittedAt && (
                                                 <p className="text-text-muted ">
@@ -400,7 +400,7 @@ export default function SessionList({
                                         <div className="mt-1 text-[10px] space-y-0.5">
                                             <p className="text-red-600  font-medium">
                                                 {session.missedBy === "therapist"
-                                                    ? (role === "therapist" ? "You marked this session as missed." : "Missed by therapist.")
+                                                    ? (role === "therapist" ? "You marked this visit as missed." : "Missed by therapist.")
                                                     : (role === "customer" ? "You reported this as a missed visit." : "Reported as missed by customer.")}
                                             </p>
                                             {session.missedReason && (
@@ -545,7 +545,7 @@ export default function SessionList({
                                             disabled={isAnyLoading}
                                             className="text-xs font-bold text-red-500  border border-red-200  px-3 py-1.5 rounded-lg hover:bg-red-50  disabled:opacity-50"
                                         >
-                                            Cancel Session
+                                            Cancel Visit
                                         </button>
                                     )}
                                     {isCancellationPending && (
@@ -650,8 +650,8 @@ export default function SessionList({
                     setLoadingAction(null);
                 }
             }}
-            title="Resubmit Session"
-            message="This will notify the customer that the session is ready for review. They will have 72 hours to confirm or request another revision."
+            title="Resubmit Visit"
+            message="This will notify the customer that the visit is ready for review. They will have 72 hours to confirm or request another revision."
             confirmLabel="Resubmit"
             confirmClassName="bg-emerald-600 hover:bg-emerald-700 text-white"
             loading={loadingAction === "resubmit" && !!loadingSessionId}

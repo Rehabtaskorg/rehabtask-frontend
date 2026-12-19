@@ -298,7 +298,7 @@ function TherapistRequestDetailContent() {
                             )}
                             {request.sessionType && (
                                 <div>
-                                    <p className="text-xs font-bold text-text-muted  uppercase tracking-widest mb-1">Session Mode</p>
+                                    <p className="text-xs font-bold text-text-muted  uppercase tracking-widest mb-1">Visit Mode</p>
                                     <span className={`inline-flex items-center gap-1 px-2.5 py-0.5 rounded-lg text-xs font-bold ${request.sessionType === "virtual"
                                         ? "bg-blue-50  text-blue-700 "
                                         : "bg-emerald-50  text-emerald-700 "

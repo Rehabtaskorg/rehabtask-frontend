@@ -171,7 +171,7 @@ export default function DashboardApprovedView() {
                             <MdArrowForward className="text-slate-300 text-lg mt-0.5" />
                         </div>
                         <p className="text-2xl font-bold text-text-main">{stats.completedSessions}</p>
-                        <p className="text-sm text-text-muted mt-0.5">Completed Sessions</p>
+                        <p className="text-sm text-text-muted mt-0.5">Completed Visits</p>
                     </Link>
                     <Link href="/therapist/earnings" className="bg-card-light border border-border-light rounded-xl p-5 hover:shadow-md hover:border-primary/30 transition-all">
                         <div className="flex items-start justify-between mb-3">

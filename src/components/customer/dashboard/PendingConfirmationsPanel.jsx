@@ -35,7 +35,7 @@ export function PendingConfirmationsPanel({ pendingConfirmations, nowMs, onViewB
             <div className="p-4">
                 {pendingConfirmations.length === 0 ? (
                     <p className="text-sm text-slate-500 text-center py-4">
-                        No sessions pending confirmation
+                        No visits pending confirmation
                     </p>
                 ) : (
                     <div className="space-y-3">
@@ -57,11 +57,10 @@ export function PendingConfirmationsPanel({ pendingConfirmations, nowMs, onViewB
                                         </p>
                                         {hoursLeft !== null && (
                                             <span
-                                                className={`text-[10px] font-bold px-1.5 py-0.5 rounded shrink-0 ${
-                                                    hoursLeft <= 24
+                                                className={`text-[10px] font-bold px-1.5 py-0.5 rounded shrink-0 ${hoursLeft <= 24
                                                         ? "bg-red-100 text-red-600"
                                                         : "bg-amber-100 text-amber-600"
-                                                }`}
+                                                    }`}
                                             >
                                                 {hoursLeft}h left
                                             </span>
@@ -89,7 +88,7 @@ export function PendingConfirmationsPanel({ pendingConfirmations, nowMs, onViewB
                 <div className="mt-3 bg-slate-50 p-3 rounded-xl flex items-start gap-2">
                     <MdInfo className="text-slate-400 text-sm shrink-0 mt-0.5" />
                     <p className="text-[11px] text-slate-500 leading-relaxed">
-                        Sessions auto-confirm after 72 hours and payment is released to the therapist.
+                        Visits auto-confirm after 72 hours and payment is released to the therapist.
                     </p>
                 </div>
             </div>

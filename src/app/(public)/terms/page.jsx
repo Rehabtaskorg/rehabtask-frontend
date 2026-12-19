@@ -74,14 +74,14 @@ export default function TermsOfServicePage() {
                             </li>
                             <li>
                                 Funds are held in escrow until the Customer confirms service completion (or 3 days
-                                after the session end date, whichever comes first), after which they are released to
+                                after the visit end date, whichever comes first), after which they are released to
                                 the Therapist minus the applicable platform commission.
                             </li>
                             <li>
                                 Commission rates vary by Therapist subscription tier (Basic 20%, Pro 12%, Elite 7%).
                             </li>
                             <li>
-                                Disputes must be raised within 3 days of session completion. We will mediate in good
+                                Disputes must be raised within 3 days of visit completion. We will mediate in good
                                 faith but our decision is final.
                             </li>
                         </ul>
@@ -120,7 +120,7 @@ export default function TermsOfServicePage() {
                             Therapists on RehabTask are independent professionals, not employees or agents of
                             RehabTask. We do not supervise, direct, or control the clinical services
                             provided. The Company is not liable for the quality, safety, or outcome of any therapy
-                            session arranged through the Platform.
+                            visit arranged through the Platform.
                         </p>
                     </div>
 

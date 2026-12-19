@@ -108,7 +108,7 @@ export function RatesDrawer({ isOpen, onClose, profile, onSuccess }) {
                         {...register("attemptedVisitRate")}
                     />
                     <p className="text-xs text-text-muted">
-                        Charged when you arrive but the patient isn&apos;t home. Must be less than or equal to your session rate. Leave blank if you won&apos;t charge for no-shows. Changes only apply to new offers — existing bookings keep their original rate.
+                        Charged when you arrive but the patient isn&apos;t home. Must be less than or equal to your visit rate. Leave blank if you won&apos;t charge for no-shows. Changes only apply to new offers — existing bookings keep their original rate.
                     </p>
                 </div>
 
@@ -124,7 +124,7 @@ export function RatesDrawer({ isOpen, onClose, profile, onSuccess }) {
                         {...register("evaluationRate")}
                     />
                     <p className="text-xs text-text-muted">
-                        Charged for an initial evaluation visit. Leave blank to use your standard session rate.
+                        Charged for an initial evaluation visit. Leave blank to use your standard visit rate.
                     </p>
                 </div>
 
