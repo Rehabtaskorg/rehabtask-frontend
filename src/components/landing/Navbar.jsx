@@ -49,7 +49,7 @@ export default function Navbar() {
                             Log in
                         </Link>
                         <Link
-                            href="/register/customer"
+                            href="/join"
                             className="px-5 py-2 text-sm font-semibold text-white bg-primary rounded-lg hover:bg-primary/90 transition-colors"
                         >
                             Sign up
@@ -82,7 +82,7 @@ export default function Navbar() {
                         <Link href="/login" className="py-2.5 text-sm font-medium text-gray-700 text-center">
                             Log in
                         </Link>
-                        <Link href="/register/customer" className="py-2.5 text-sm font-semibold text-white bg-primary rounded-lg text-center">
+                        <Link href="/join" className="py-2.5 text-sm font-semibold text-white bg-primary rounded-lg text-center">
                             Sign up
                         </Link>
                     </div>
