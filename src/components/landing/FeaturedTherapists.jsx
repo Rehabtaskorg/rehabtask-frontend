@@ -134,7 +134,7 @@ export default async function FeaturedTherapists() {
 
                             <div className="relative z-10 flex items-center justify-between">
                                 <span className="inline-flex items-center gap-1.5 rounded-full bg-white/15 border border-white/25 px-3 py-1 text-xs font-medium text-white backdrop-blur-sm">
-                                    <MdStar className="text-sm" /> Featured Therapist
+                                    <MdStar className="text-sm" /> Top Rated
                                 </span>
                             </div>
 
@@ -166,7 +166,7 @@ export default async function FeaturedTherapists() {
                                     </div>
                                 ) : (
                                     <div>
-                                        <p className="text-sm text-white/80">Featured Therapist</p>
+                                        <p className="text-sm text-white/80">Top Rated</p>
                                         <h3 className="text-2xl font-bold text-white mt-1">Verified professionals, ready now</h3>
                                     </div>
                                 )}
