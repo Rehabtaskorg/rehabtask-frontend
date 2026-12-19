@@ -8,7 +8,7 @@ import LocationAutocomplete from "@/components/maps/LocationAutocomplete";
 import LicenseTypeAutocomplete from "./LicenseTypeAutocomplete";
 
 const MENU_ITEMS = [
-    { label: "Sign up", href: "/register/customer", variant: "cta" },
+    { label: "Sign up", href: "/join", variant: "cta" },
     { label: "Log in", href: "/login", variant: "link" },
     { type: "divider" },
     { label: "Find Therapists", href: "/therapists", variant: "link" },

@@ -16,6 +16,7 @@ import { CancelledBookingsWidget } from "@/components/customer/dashboard/Cancell
 import { RecentRequestsTable } from "@/components/customer/dashboard/RecentRequestsTable";
 import { UpcomingBookingsTable } from "@/components/customer/dashboard/UpcomingBookingsTable";
 import { PendingConfirmationsPanel } from "@/components/customer/dashboard/PendingConfirmationsPanel";
+import { AgencyVerificationBanner } from "@/components/customer/dashboard/ActionBanner";
 
 const UPCOMING_STATUSES = [
     BOOKING_STATUS.PENDING_PAYMENT,
@@ -121,6 +122,8 @@ export default function CustomerDashboard() {
     return (
         <div className="p-4 md:p-6">
             <div className="max-w-7xl mx-auto space-y-6">
+
+                <AgencyVerificationBanner />
 
                 {!alertDismissed && pendingConfirmations.length > 0 && (
                     <div className="flex items-center justify-between p-4 border border-amber-200 bg-amber-50 rounded-xl">

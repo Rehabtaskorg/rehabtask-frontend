@@ -7,7 +7,7 @@ const FOOTER_LINKS = {
     ],
     "For Agencies": [
         { label: "Find therapists", href: "/register/customer" },
-        { label: "Sign up free", href: "/register/customer" },
+        { label: "Sign up free", href: "/join" },
     ],
     "For Therapists": [
         { label: "Join network", href: "/register/therapist" },
