@@ -24,7 +24,7 @@ export default async function Stats() {
 
     const STATS = [
         { value: data ? formatStat(data.therapists) : "500+", label: "Licensed therapists", sublabel: "Available across the platform" },
-        { value: data ? formatStat(data.sessionsCompleted) : "2,000+", label: "Sessions completed", sublabel: "Connecting patients with care" },
+        { value: data ? formatStat(data.sessionsCompleted) : "2,000+", label: "Visits completed", sublabel: "Connecting patients with care" },
         { value: data ? String(data.averageRating) : "4.8", label: "Average rating", sublabel: "From verified patient reviews", icon: MdStar },
         { value: data ? `${data.statesCovered}+` : "50", label: "States covered", sublabel: "Growing network nationwide" },
     ];

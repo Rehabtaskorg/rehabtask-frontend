@@ -17,7 +17,7 @@ const PLATFORM_SETTINGS = [
         icon: MdCheckCircle,
         label: "Auto-Confirm Window",
         value: "72 hours",
-        description: "Sessions auto-confirm and release payment after this period",
+        description: "Visits auto-confirm and release payment after this period",
     },
     {
         icon: MdLocationOn,

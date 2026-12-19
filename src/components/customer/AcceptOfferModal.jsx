@@ -206,7 +206,7 @@ export default function AcceptOfferModal({ isOpen, onClose, offer, request, onAc
                             <div>
                                 <p className="text-base font-bold text-text-main ">Payment confirmed!</p>
                                 <p className="text-xs text-text-muted  mt-1">
-                                    Your session with {therapistNameNode} is booked and paid.
+                                    Your visit with {therapistNameNode} is booked and paid.
                                 </p>
                             </div>
                             <button

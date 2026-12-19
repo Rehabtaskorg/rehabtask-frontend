@@ -11,7 +11,7 @@ import { formatTherapistDisplayName } from "@/lib/constants";
 const DISPUTE_TYPES = [
     { value: "billing", label: "Billing", description: "Issues with charges, payments, or credits" },
     { value: "service_quality", label: "Service Quality", description: "Unsatisfactory service or unprofessional conduct" },
-    { value: "no_show", label: "No Show", description: "Therapist did not show up for the session" },
+    { value: "no_show", label: "No Show", description: "Therapist did not show up for the visit" },
     { value: "communication", label: "Communication", description: "Unresponsive or miscommunication issues" },
     { value: "other", label: "Other", description: "Any other issue not listed above" },
 ];
@@ -137,7 +137,7 @@ export default function NewDisputePage() {
                             <option value="">No specific booking</option>
                             {bookings.map((b) => (
                                 <option key={b.id} value={b.id}>
-                                    {formatTherapistDisplayName(b.therapist?.fullName, b.therapist?.primaryLicenseType)} — {b.offer?.request?.serviceType || "Session"} — {fmtDate(b.scheduledDate)}
+                                    {formatTherapistDisplayName(b.therapist?.fullName, b.therapist?.primaryLicenseType)} — {b.offer?.request?.serviceType || "Visit"} — {fmtDate(b.scheduledDate)}
                                 </option>
                             ))}
                         </select>

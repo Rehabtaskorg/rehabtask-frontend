@@ -230,7 +230,7 @@ function renderOfferState({
                         <p className="text-base font-bold text-primary mt-0.5">${parseFloat(myOffer.rate).toFixed(2)}</p>
                     </div>
                     <div>
-                        <p className="text-[10px] font-bold text-text-muted  uppercase">Session Type</p>
+                        <p className="text-[10px] font-bold text-text-muted  uppercase">Visit Type</p>
                         <p className="text-sm font-semibold text-text-main  mt-0.5 capitalize">{myOffer.sessionType}</p>
                     </div>
                 </div>
@@ -368,7 +368,7 @@ function OfferForm({ request, offerData, setOfferData, submitting, onSubmit, sub
         <form onSubmit={onSubmit} className="p-5 rounded-xl border-2 border-primary/20 bg-primary/5  space-y-4">
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div className="space-y-1.5">
-                    <label className="text-[11px] font-bold text-text-muted  uppercase">Rate per Session</label>
+                    <label className="text-[11px] font-bold text-text-muted  uppercase">Rate per Visit</label>
                     <div className="relative">
                         <span className="absolute left-3 top-1/2 -translate-y-1/2 text-text-muted font-mono text-sm">$</span>
                         <input
@@ -380,7 +380,7 @@ function OfferForm({ request, offerData, setOfferData, submitting, onSubmit, sub
                     </div>
                 </div>
                 <div className="space-y-1.5">
-                    <label className="text-[11px] font-bold text-text-muted  uppercase">Session Type</label>
+                    <label className="text-[11px] font-bold text-text-muted  uppercase">Visit Type</label>
                     <div className="flex bg-white  rounded-lg p-1 border border-border-light  gap-1">
                         {["in-person", "virtual"].map((type) => (
                             <button
@@ -411,10 +411,10 @@ function OfferForm({ request, offerData, setOfferData, submitting, onSubmit, sub
                         className="w-full pl-7 rounded-lg border border-border-light  bg-white  text-text-main  font-mono text-sm py-2 pr-3 focus:outline-none focus:ring-2 focus:ring-primary"
                     />
                 </div>
-                <p className="text-[10px] text-text-muted ">Charged when you arrive but patient isn&apos;t home. Must be ≤ session rate.</p>
+                <p className="text-[10px] text-text-muted ">Charged when you arrive but patient isn&apos;t home. Must be ≤ visit rate.</p>
             </div>
             <div className="space-y-1.5">
-                <label className="text-[11px] font-bold text-text-muted  uppercase">Proposed First Session</label>
+                <label className="text-[11px] font-bold text-text-muted  uppercase">Proposed First Visit</label>
                 <input
                     type="date" required
                     min={localDateStr()}

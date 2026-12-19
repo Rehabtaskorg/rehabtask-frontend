@@ -57,7 +57,7 @@ export function StayInSync() {
                                 <p className="text-[10px] font-bold text-accent-strong uppercase tracking-wide mb-1">New Offer</p>
                                 <p className="text-xs font-semibold text-primary">Physical Therapy</p>
                                 <p className="text-[11px] text-gray-500 mt-0.5">Tue, Jun 11 · 10:00 AM</p>
-                                <p className="text-[11px] text-gray-500">$95 / session</p>
+                                <p className="text-[11px] text-gray-500">$95 / visit</p>
                                 <button className="mt-2 text-xs font-semibold text-accent-strong">View Offer</button>
                             </div>
 
@@ -65,7 +65,7 @@ export function StayInSync() {
                                 <p className="text-[10px] font-bold text-accent-strong uppercase tracking-wide mb-1">Booking Confirmed</p>
                                 <p className="text-xs font-semibold text-primary">Physical Therapy</p>
                                 <p className="text-[11px] text-gray-500 mt-0.5">Tue, Jun 11 · 10:00 AM</p>
-                                <p className="text-[11px] text-gray-500">$95 / session</p>
+                                <p className="text-[11px] text-gray-500">$95 / visit</p>
                                 <button className="mt-2 text-xs font-semibold text-accent-strong">View Booking</button>
                             </div>
 

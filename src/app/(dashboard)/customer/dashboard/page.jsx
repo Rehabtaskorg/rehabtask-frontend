@@ -72,7 +72,7 @@ export default function CustomerDashboard() {
                                     booking.therapist?.fullName,
                                     booking.therapist?.primaryLicenseType
                                 ),
-                                serviceType: booking.offer?.request?.serviceType || booking.serviceType || "Session",
+                                serviceType: booking.offer?.request?.serviceType || booking.serviceType || "Visit",
                                 scheduledDate: booking.scheduledDate,
                             });
                         }
@@ -130,8 +130,8 @@ export default function CustomerDashboard() {
                         <div className="flex items-center gap-3">
                             <MdWarning className="text-amber-600 text-xl shrink-0" />
                             <div className="text-sm">
-                                <span className="font-bold text-amber-900">Sessions Awaiting Your Confirmation.</span>
-                                <span className="text-amber-700 ml-1">You have sessions that will automatically release payment in 2 days.</span>
+                                <span className="font-bold text-amber-900">Visits Awaiting Your Confirmation.</span>
+                                <span className="text-amber-700 ml-1">You have visits that will automatically release payment in 2 days.</span>
                             </div>
                         </div>
                         <button
@@ -182,7 +182,7 @@ export default function CustomerDashboard() {
                         icon={<MdEvent className="text-xl text-white" />}
                         iconBg="bg-blue-500"
                         value={stats.upcomingBookings}
-                        label="Upcoming Sessions"
+                        label="Upcoming Visits"
                         onClick={() => router.push("/customer/bookings")}
                     />
                     <StatCard

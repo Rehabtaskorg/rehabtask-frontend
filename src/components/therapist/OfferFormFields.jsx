@@ -51,7 +51,7 @@ export default function OfferFormFields({ formData, setFormData, serviceType }) 
                     />
                 </div>
                 <p className="mt-1.5 text-[11px] text-text-muted ">
-                    Charged when you arrive but the patient isn&apos;t home. Must be ≤ session rate. Leave blank for no charge.
+                    Charged when you arrive but the patient isn&apos;t home. Must be ≤ visit rate. Leave blank for no charge.
                 </p>
             </div>
 

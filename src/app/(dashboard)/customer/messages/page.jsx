@@ -127,7 +127,7 @@ function CustomerRightSidebar({ selectedConversation }) {
                 return (
                     <div className="mt-4 space-y-2">
                         <p className="text-text-muted  text-[10px] font-bold uppercase tracking-widest">
-                            {isCompleted ? "Session Complete" : "Upcoming Session"}
+                            {isCompleted ? "Visit Complete" : "Upcoming Visit"}
                         </p>
                         <div className={`p-3 rounded-lg border ${isCompleted
                             ? "bg-emerald-50  border-emerald-200 "
@@ -137,7 +137,7 @@ function CustomerRightSidebar({ selectedConversation }) {
                                 {isCompleted ? "COMPLETED" : isUpcoming ? "NEXT SESSION" : "PENDING"}
                             </p>
                             <p className="text-xs text-text-main  font-bold mt-1">
-                                {isCompleted ? "Session completed successfully" : "View booking for details"}
+                                {isCompleted ? "Visit completed successfully" : "View booking for details"}
                             </p>
                             <Link href={`/customer/bookings/${displayContextId}`} className="text-[10px] text-primary font-medium hover:underline mt-1 inline-block">
                                 Go to booking →

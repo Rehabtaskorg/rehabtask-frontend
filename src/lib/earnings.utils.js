@@ -7,7 +7,7 @@ function sanitizeCSVValue(value) {
 export function exportPayoutsCSV(payments) {
     if (!payments?.length) return;
 
-    const headers = ["Customer", "Service Type", "Session Date", "Rate", "Platform Fee", "Earnings", "Status", "Date Paid"];
+    const headers = ["Customer", "Service Type", "Visit Date", "Rate", "Platform Fee", "Earnings", "Status", "Date Paid"];
     const rows = payments.map((p) => [
         sanitizeCSVValue(p.booking?.customer?.fullName ?? ""),
         sanitizeCSVValue(p.booking?.offer?.request?.serviceType ?? ""),

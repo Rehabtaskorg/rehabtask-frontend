@@ -154,7 +154,7 @@ export default function PaymentSummaryCard({ booking, role, onAction }) {
                 {isMultiSession ? (
                     <>
                         <div className="flex items-center justify-between">
-                            <span className="text-sm text-text-muted ">Rate per Session</span>
+                            <span className="text-sm text-text-muted ">Rate per Visit</span>
                             <span className="text-sm font-medium text-text-main ">
                                 {formatCurrency(perSessionRate)} × {totalSessions} sessions
                             </span>
@@ -187,7 +187,7 @@ export default function PaymentSummaryCard({ booking, role, onAction }) {
                                         if (attemptedSessions.length > 0) {
                                             parts.push(`${attemptedSessions.length} attempted`);
                                         }
-                                        return `${parts.join(" + ")} session${(missedOrCancelledCount + attemptedSessions.length) > 1 ? "s" : ""}`;
+                                        return `${parts.join(" + ")} visit${(missedOrCancelledCount + attemptedSessions.length) > 1 ? "s" : ""}`;
                                     })()}
                                 </span>
                                 <span>-{formatCurrency(totalAmount - effectiveTotalAmount)}</span>
@@ -196,7 +196,7 @@ export default function PaymentSummaryCard({ booking, role, onAction }) {
                     </>
                 ) : (
                     <div className="flex items-center justify-between">
-                        <span className="text-sm text-text-muted ">Session Rate</span>
+                        <span className="text-sm text-text-muted ">Visit Rate</span>
                         <span className="text-sm font-semibold text-text-main ">
                             {formatCurrency(perSessionRate)}
                         </span>
@@ -231,7 +231,7 @@ export default function PaymentSummaryCard({ booking, role, onAction }) {
                                         if (attemptedSessions.length > 0) {
                                             parts.push(`${attemptedSessions.length} attempted`);
                                         }
-                                        return `${parts.join(" + ")} session${(missedOrCancelledCount + attemptedSessions.length) > 1 ? "s" : ""}`;
+                                        return `${parts.join(" + ")} visit${(missedOrCancelledCount + attemptedSessions.length) > 1 ? "s" : ""}`;
                                     })()}
                                 </p>
                             )}

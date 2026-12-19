@@ -593,7 +593,7 @@ export default function CustomerPaymentsPage() {
                                                             {/* Session Progress */}
                                                             {sessions.length > 0 && (
                                                                 <div>
-                                                                    <p className="text-[10px] font-bold text-text-muted  uppercase tracking-widest mb-3">Session Progress</p>
+                                                                    <p className="text-[10px] font-bold text-text-muted  uppercase tracking-widest mb-3">Visit Progress</p>
                                                                     <div className="flex justify-between text-xs text-text-main  mb-1.5">
                                                                         <span>{confirmedCount} of {sessions.length} completed</span>
                                                                         <span className="font-bold">{Math.round((confirmedCount / sessions.length) * 100)}%</span>

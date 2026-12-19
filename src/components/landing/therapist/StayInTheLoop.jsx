@@ -12,7 +12,7 @@ const CHANNELS = [
 const SAMPLE_NOTIFICATIONS = [
     { title: "RehabTask", body: "New offer near you", time: "now", read: false },
     { title: "RehabTask", body: "Offer status updated", time: "10m ago", read: false },
-    { title: "RehabTask", body: "Session reminder — Tomorrow at 10:00 AM", time: "1h ago", read: true },
+    { title: "RehabTask", body: "Visit reminder — Tomorrow at 10:00 AM", time: "1h ago", read: true },
 ];
 
 /**

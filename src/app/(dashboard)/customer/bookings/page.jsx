@@ -145,7 +145,7 @@ export default function CustomerBookingsPage() {
                 <div className="mx-4 sm:mx-8 mt-4 flex items-center gap-3 px-4 py-3 rounded-lg bg-amber-50 border border-amber-200">
                     <MdWarning className="text-amber-600 text-lg shrink-0" />
                     <p className="text-sm text-amber-800 flex-1">
-                        A therapist has marked a session complete. Please confirm to release payment.
+                        A therapist has marked a visit complete. Please confirm to release payment.
                     </p>
                     <button
                         onClick={() => {

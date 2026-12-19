@@ -11,7 +11,7 @@ const DEFAULT_STEPS = [
     {
         icon: MdHandshake,
         title: "Connect",
-        description: "Send offers, discuss details, and book sessions securely",
+        description: "Send offers, discuss details, and book visits securely",
         image: "https://images.unsplash.com/photo-1582750433449-648ed127bb54?w=600&h=400&fit=crop",
     },
     {

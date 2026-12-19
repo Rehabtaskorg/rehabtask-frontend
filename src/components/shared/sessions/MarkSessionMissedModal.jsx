@@ -39,18 +39,18 @@ export default function MarkSessionMissedModal({
 
     const copy = isTherapist
         ? {
-            title: "Mark Session as Missed",
-            subtitle: "Let the customer know you couldn't attend this session.",
-            placeholder: "e.g. I had a medical emergency and couldn't make it to the scheduled session.",
-            infoText: "The customer will be credited for this session. If they've set up a payout account, the credit goes directly to their bank. Otherwise, they'll be prompted to set it up.",
+            title: "Mark Visit as Missed",
+            subtitle: "Let the customer know you couldn't attend this visit.",
+            placeholder: "e.g. I had a medical emergency and couldn't make it to the scheduled visit.",
+            infoText: "The customer will be credited for this visit. If they've set up a payout account, the credit goes directly to their bank. Otherwise, they'll be prompted to set it up.",
             submitButton: "Mark as Missed",
-            successMessage: "Session marked as missed. Customer has been notified and will be credited.",
+            successMessage: "Visit marked as missed. Customer has been notified and will be credited.",
         }
         : {
             title: "Report Missed Visit",
-            subtitle: "Let us know the therapist did not attend this session.",
+            subtitle: "Let us know the therapist did not attend this visit.",
             placeholder: "e.g. The therapist did not show up for the scheduled appointment and did not contact me.",
-            infoText: "Once reported, you'll be credited for this session. The therapist will be notified. If they dispute this, our support team will review.",
+            infoText: "Once reported, you'll be credited for this visit. The therapist will be notified. If they dispute this, our support team will review.",
             submitButton: "Report Missed Visit",
             successMessage: "Missed visit reported. Your account credit is being processed.",
         };
@@ -73,7 +73,7 @@ export default function MarkSessionMissedModal({
             onSuccess?.();
             onClose();
         } catch (err) {
-            setError(err.response?.data?.message || "Failed to mark session as missed. Please try again.");
+            setError(err.response?.data?.message || "Failed to mark visit as missed. Please try again.");
         } finally {
             setSubmitting(false);
         }
@@ -123,7 +123,7 @@ export default function MarkSessionMissedModal({
                         </p>
                         {sessionNumber && (
                             <p className="text-xs text-text-muted  mt-1">
-                                Session {sessionNumber}
+                                Visit {sessionNumber}
                             </p>
                         )}
                     </div>

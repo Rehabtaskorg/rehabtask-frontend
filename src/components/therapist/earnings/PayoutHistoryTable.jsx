@@ -212,7 +212,7 @@ export default function PayoutHistoryTable({ payments }) {
                         <>
                             <p className="text-sm font-semibold text-text-main ">No earnings yet</p>
                             <p className="text-xs text-text-muted  mt-1">
-                                Complete your first session to start earning. Your payout history will appear here.
+                                Complete your first visit to start earning. Your payout history will appear here.
                             </p>
                         </>
                     ) : (
@@ -235,7 +235,7 @@ export default function PayoutHistoryTable({ payments }) {
                                 <tr className="bg-slate-50  text-text-muted  text-[10px] font-bold uppercase tracking-wider">
                                     <th className="px-6 py-3">Customer</th>
                                     <th className="px-4 py-3">Rate</th>
-                                    <th className="px-4 py-3">Sessions</th>
+                                    <th className="px-4 py-3">Visits</th>
                                     <th className="px-4 py-3">Fee</th>
                                     <th className="px-4 py-3">Released</th>
                                     <th className="px-4 py-3">Status</th>
@@ -261,7 +261,7 @@ export default function PayoutHistoryTable({ payments }) {
                                                     {formatCurrency(perSessionRate)}
                                                 </span>
                                                 {isMultiSession && (
-                                                    <span className="text-[10px] text-text-muted ">/session</span>
+                                                    <span className="text-[10px] text-text-muted ">/visit</span>
                                                 )}
                                             </td>
                                             <td className="px-4 py-4">
@@ -336,7 +336,7 @@ export default function PayoutHistoryTable({ payments }) {
                                             <p className="text-[10px] text-text-muted  uppercase font-bold">Rate</p>
                                             <p className="text-text-main ">
                                                 {formatCurrency(perSessionRate)}
-                                                {isMultiSession && <span className="text-[10px] text-text-muted">/session</span>}
+                                                {isMultiSession && <span className="text-[10px] text-text-muted">/visit</span>}
                                             </p>
                                         </div>
                                         <div>
@@ -356,7 +356,7 @@ export default function PayoutHistoryTable({ payments }) {
                                     {isMultiSession && (
                                         <div className="mt-2">
                                             <p className="text-[10px] text-text-muted ">
-                                                {figures.confirmedCount} of {figures.deliverableCount} sessions confirmed
+                                                {figures.confirmedCount} of {figures.deliverableCount} visits confirmed
                                                 {figures.hasReducedScope && ` (${[
                                                     figures.missedOrCancelledCount > 0 && `${figures.missedOrCancelledCount} missed/cancelled`,
                                                     figures.attemptedCount > 0 && `${figures.attemptedCount} attempted`,

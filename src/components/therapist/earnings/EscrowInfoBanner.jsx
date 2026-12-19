@@ -11,7 +11,7 @@ export default function EscrowInfoBanner({ hasEscrowedPayments }) {
             <div className="flex-1">
                 <h4 className="text-sm font-bold text-text-main  mb-1">About Escrow Protection</h4>
                 <p className="text-sm text-text-muted  leading-relaxed">
-                    Payments in escrow are held securely and released after the customer confirms session completion, or automatically after 72 hours.
+                    Payments in escrow are held securely and released after the customer confirms visit completion, or automatically after 72 hours.
                 </p>
             </div>
         </div>
