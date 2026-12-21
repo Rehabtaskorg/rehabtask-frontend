@@ -9,6 +9,7 @@ import {
 import { useBookingDetail } from "@/hooks/useBookings";
 import { bookingsApi } from "@/services/booking.api";
 import { BOOKING_STATUS, USER_ROLES, SESSION_STATUS } from "@/lib/constants";
+import { computePaymentView } from "@/lib/paymentView";
 import { showToast } from "@/lib/toast";
 import BookingStatusBadge from "@/components/bookings/BookingStatusBadge";
 import BookingTimeline from "@/components/bookings/BookingTimeline";
@@ -293,6 +294,7 @@ export default function TherapistBookingDetailPage() {
     const sessions = booking.sessions || [];
     const session = sessions[0];
     const payment = booking.payment;
+    const pay = computePaymentView(booking);
     const offer = booking.offer;
     const request = offer?.request;
     const customerInitial = customer?.fullName?.charAt(0) || "?";
@@ -724,11 +726,11 @@ export default function TherapistBookingDetailPage() {
                                     <div>
                                         <p className="text-sm font-bold text-emerald-900 ">Payment Released</p>
                                         <p className="text-xs text-emerald-700  mt-0.5">
-                                            {formatCurrency(parseFloat(payment.releasedAmount ?? payment.therapistPayout))} has been transferred to your payout account.
+                                            {formatCurrency(pay.released || pay.therapistPayout)} has been transferred to your payout account.
                                         </p>
                                         {payment.platformFee && (
                                             <p className="text-xs text-emerald-600  mt-1">
-                                                Visit rate: {formatCurrency(parseFloat(payment.therapistGross ?? payment.amount))} — Platform fee: {formatCurrency(parseFloat(payment.platformFee))} — Your earnings: {formatCurrency(parseFloat(payment.releasedAmount ?? payment.therapistPayout))}
+                                                Visit rate: {formatCurrency(pay.subtotal)} — Platform fee: {formatCurrency(pay.commission)} — Your earnings: {formatCurrency(pay.released || pay.therapistPayout)}
                                             </p>
                                         )}
                                     </div>
@@ -856,38 +858,20 @@ export default function TherapistBookingDetailPage() {
                             </div>
                         </div>
                     )}
-                    {payment?.status === "partially_released" && (() => {
-                        const totalSessionCount = sessions.length;
-                        const missedOrCancelled = sessions.filter(s => s.status === "missed" || s.status === "cancelled").length;
-                        const attempted = sessions.filter(s => s.status === "attempted").length;
-                        const attemptedRevenue = sessions
-                            .filter(s => s.status === "attempted")
-                            .reduce((sum, s) => sum + (s.attemptedRateCharged != null ? parseFloat(s.attemptedRateCharged) : 0), 0);
-                        const deliverable = Math.max(0, totalSessionCount - missedOrCancelled);
-                        const therapistGross = parseFloat(payment.therapistGross ?? payment.amount);
-                        const perSessionValue = totalSessionCount > 0 ? therapistGross / totalSessionCount : 0;
-                        const feeRatio = therapistGross > 0 ? parseFloat(payment.platformFee) / therapistGross : 0;
-                        // Discount from missed/cancelled (full loss) + attempted (partial loss)
-                        const lossFromMissedCancelled = missedOrCancelled * perSessionValue;
-                        const lossFromAttempted = Math.max(0, attempted * perSessionValue - attemptedRevenue);
-                        const totalDiscount = lossFromMissedCancelled + lossFromAttempted;
-                        const adjustedTotal = therapistGross - totalDiscount;
-                        const adjustedMaxPayout = parseFloat((adjustedTotal - adjustedTotal * feeRatio).toFixed(2));
-                        const released = parseFloat(payment.releasedAmount ?? 0);
-                        // Build a readable summary of what happened
+                    {pay.isPartiallyReleased && (() => {
+                        const { confirmed, attempted, missedOrCancelled, deliverable } = pay.visits;
                         const parts = [];
-                        if (confirmedSessionCount > 0) parts.push(`${confirmedSessionCount} confirmed`);
+                        if (confirmed > 0) parts.push(`${confirmed} confirmed`);
                         if (attempted > 0) parts.push(`${attempted} attempted`);
                         const progressLabel = parts.length > 0 ? parts.join(" + ") : "0";
                         const reducedParts = [];
                         if (missedOrCancelled > 0) reducedParts.push(`${missedOrCancelled} ${sessions.some(s => s.status === "missed") ? "missed" : "cancelled"}`);
-                        if (attempted > 0 && !parts.includes(`${attempted} attempted`)) reducedParts.push(`${attempted} attempted`);
                         return (
                             <div className="bg-emerald-50  border border-emerald-200  rounded-xl p-4">
                                 <div className="flex items-start gap-2">
                                     <MdCheckCircle className="text-emerald-600  text-sm mt-0.5 shrink-0" />
                                     <p className="text-xs text-emerald-700 ">
-                                        {formatCurrency(released)} of {formatCurrency(adjustedMaxPayout)} released ({progressLabel} of {deliverable} deliverable session{deliverable !== 1 ? "s" : ""}{reducedParts.length > 0 ? `, ${reducedParts.join(" · ")}` : ""}).
+                                        {formatCurrency(pay.released)} of {formatCurrency(pay.maxReleasable)} released ({progressLabel} of {deliverable} deliverable visit{deliverable !== 1 ? "s" : ""}{reducedParts.length > 0 ? `, ${reducedParts.join(" · ")}` : ""}).
                                     </p>
                                 </div>
                             </div>

@@ -165,6 +165,15 @@ export const SESSION_STATUS = {
     CANCELLATION_REQUESTED: "cancellation_requested",
 };
 
+export const PAYMENT_STATUS = {
+    INTENT_CREATED: "intent_created",
+    ESCROWED: "escrowed",
+    PARTIALLY_RELEASED: "partially_released",
+    RELEASED: "released",
+    REFUNDED: "refunded",
+    FAILED: "failed",
+};
+
 export const PLAN_TYPES = {
     FREE: "free",
     PRO: "pro",
