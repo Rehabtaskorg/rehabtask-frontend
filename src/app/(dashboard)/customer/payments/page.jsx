@@ -4,7 +4,7 @@ import { useState, useMemo, Fragment } from "react";
 import Link from "next/link";
 import { usePageTitle } from "@/hooks/usePageTitle";
 import { usePaymentHistory, useRefundSummary, useCustomerConnectStatus } from "@/hooks/usePayments";
-import { CUSTOMER_REFUND_STATUS, formatTherapistDisplayName } from "@/lib/constants";
+import { CUSTOMER_REFUND_STATUS, PAYMENT_STATUS, BOOKING_STATUS, SESSION_STATUS, formatTherapistDisplayName } from "@/lib/constants";
 import { TherapistDisplayName } from "@/components/ui/TherapistDisplayName";
 import {
     MdPayments, MdLock, MdAccountBalance,
@@ -15,12 +15,12 @@ import {
 const ROWS_PER_PAGE = 10;
 
 const STATUS_CONFIG = {
-    intent_created: { label: "Pending",   color: "bg-amber-50  text-amber-600  border border-amber-200 " },
-    escrowed:       { label: "In Escrow", color: "bg-blue-50   text-blue-600   border border-blue-200 " },
-    partially_released: { label: "In Escrow", color: "bg-blue-50 text-blue-600 border border-blue-200 " },
-    released:       { label: "Completed", color: "bg-emerald-50 text-emerald-600 border border-emerald-200 " },
-    refunded:       { label: "Credited",  color: "bg-slate-100  text-slate-600  border border-slate-200 " },
-    failed:         { label: "Failed",    color: "bg-red-50    text-red-600    border border-red-200 " },
+    [PAYMENT_STATUS.INTENT_CREATED]:     { label: "Pending",   color: "bg-amber-50  text-amber-600  border border-amber-200 " },
+    [PAYMENT_STATUS.ESCROWED]:           { label: "In Escrow", color: "bg-blue-50   text-blue-600   border border-blue-200 " },
+    [PAYMENT_STATUS.PARTIALLY_RELEASED]: { label: "In Escrow", color: "bg-blue-50 text-blue-600 border border-blue-200 " },
+    [PAYMENT_STATUS.RELEASED]:           { label: "Completed", color: "bg-emerald-50 text-emerald-600 border border-emerald-200 " },
+    [PAYMENT_STATUS.REFUNDED]:           { label: "Credited",  color: "bg-slate-100  text-slate-600  border border-slate-200 " },
+    [PAYMENT_STATUS.FAILED]:             { label: "Failed",    color: "bg-red-50    text-red-600    border border-red-200 " },
 };
 
 /**
@@ -29,8 +29,20 @@ const STATUS_CONFIG = {
  */
 const getEffectiveStatus = (payment) => {
     const bookingStatus = payment.booking?.status;
-    if (payment.status === "escrowed" && ["finalized", "cancelled"].includes(bookingStatus)) return "refunded";
+    const isFinalized = [BOOKING_STATUS.FINALIZED, BOOKING_STATUS.CANCELLED].includes(bookingStatus);
+    if (payment.status === PAYMENT_STATUS.ESCROWED && isFinalized) return PAYMENT_STATUS.REFUNDED;
     return payment.status;
+};
+
+const ESCROW_STATUSES = [PAYMENT_STATUS.ESCROWED, PAYMENT_STATUS.PARTIALLY_RELEASED];
+
+const isCreditedRefund = (payment) => {
+    if (getEffectiveStatus(payment) === PAYMENT_STATUS.REFUNDED) return true;
+    const refunds = payment.customerRefunds || [];
+    const hasCompletedRefund = refunds.some(
+        (r) => r.status === CUSTOMER_REFUND_STATUS.TRANSFERRED || r.status === CUSTOMER_REFUND_STATUS.REFUNDED_TO_CARD
+    );
+    return hasCompletedRefund && !ESCROW_STATUSES.includes(payment.status);
 };
 
 /**
@@ -116,15 +128,9 @@ export default function CustomerPaymentsPage() {
     const filtered = useMemo(() => {
         if (!payments) return [];
         if (filter === "all")       return payments;
-        if (filter === "escrow")    return payments.filter(p => ["escrowed", "partially_released"].includes(p.status));
-        if (filter === "completed") return payments.filter(p => p.status === "released");
-        if (filter === "refunded")  return payments.filter(p => {
-            if (getEffectiveStatus(p) === "refunded") return true;
-            const refunds = p.customerRefunds || [];
-            const hasCompletedRefund = refunds.some(r => r.status === CUSTOMER_REFUND_STATUS.TRANSFERRED || r.status === CUSTOMER_REFUND_STATUS.REFUNDED_TO_CARD);
-            const isStillEscrowed = p.status === "escrowed" || p.status === "partially_released";
-            return hasCompletedRefund && !isStillEscrowed;
-        });
+        if (filter === "escrow")    return payments.filter(p => ESCROW_STATUSES.includes(p.status));
+        if (filter === "completed") return payments.filter(p => p.status === PAYMENT_STATUS.RELEASED);
+        if (filter === "refunded")  return payments.filter(isCreditedRefund);
         return payments;
     }, [payments, filter]);
 
@@ -132,15 +138,9 @@ export default function CustomerPaymentsPage() {
         if (!payments) return { all: 0, escrow: 0, completed: 0, refunded: 0 };
         return {
             all:       payments.length,
-            escrow:    payments.filter(p => ["escrowed", "partially_released"].includes(p.status)).length,
-            completed: payments.filter(p => p.status === "released").length,
-            refunded:  payments.filter(p => {
-                if (getEffectiveStatus(p) === "refunded") return true;
-                const refunds = p.customerRefunds || [];
-                const hasCompletedRefund = refunds.some(r => r.status === CUSTOMER_REFUND_STATUS.TRANSFERRED || r.status === CUSTOMER_REFUND_STATUS.REFUNDED_TO_CARD);
-                const isStillEscrowed = p.status === "escrowed" || p.status === "partially_released";
-                return hasCompletedRefund && !isStillEscrowed;
-            }).length,
+            escrow:    payments.filter(p => ESCROW_STATUSES.includes(p.status)).length,
+            completed: payments.filter(p => p.status === PAYMENT_STATUS.RELEASED).length,
+            refunded:  payments.filter(isCreditedRefund).length,
         };
     }, [payments]);
 
@@ -508,13 +508,13 @@ export default function CustomerPaymentsPage() {
                                 <div className="divide-y divide-border-light ">
                                     {paginated.map((payment) => {
                                         const effectiveStatus = getEffectiveStatus(payment);
-                                        const config          = STATUS_CONFIG[effectiveStatus] || STATUS_CONFIG.escrowed;
+                                        const config          = STATUS_CONFIG[effectiveStatus] || STATUS_CONFIG[PAYMENT_STATUS.ESCROWED];
                                         const isExpanded      = expandedId === payment.id;
                                         const therapist       = payment.booking?.therapist;
                                         const serviceType     = payment.booking?.offer?.request?.serviceType || payment.booking?.sessionType;
                                         const sessions        = payment.booking?.sessions || [];
                                         const sessionCount    = sessions.length;
-                                        const confirmedCount  = sessions.filter(s => s.status === "confirmed_by_customer").length;
+                                        const confirmedCount  = sessions.filter(s => s.status === SESSION_STATUS.CONFIRMED_BY_CUSTOMER).length;
                                         const refundDisplay   = getRefundDisplay(payment.customerRefunds, payment.refundedAmount);
 
                                         return (
@@ -620,12 +620,12 @@ export default function CustomerPaymentsPage() {
                                                                     const grossReleased  = feeRatio < 1 ? parseFloat((released / (1 - feeRatio)).toFixed(2)) : released;
                                                                     const refunds        = payment.customerRefunds || [];
                                                                     const sumByStatus    = (status) => refunds.filter(r => r.status === status).reduce((s, r) => s + parseFloat(r.amount), 0);
-                                                                    const pendingRefund  = sumByStatus("pending_connect");
-                                                                    const transferredRefund = sumByStatus("transferred");
-                                                                    const cardRefund     = sumByStatus("refunded_to_card");
+                                                                    const pendingRefund  = sumByStatus(CUSTOMER_REFUND_STATUS.PENDING_CONNECT);
+                                                                    const transferredRefund = sumByStatus(CUSTOMER_REFUND_STATUS.TRANSFERRED);
+                                                                    const cardRefund     = sumByStatus(CUSTOMER_REFUND_STATUS.REFUNDED_TO_CARD);
                                                                     const legacyRefund   = refunds.length === 0 && payment.refundedAmount ? parseFloat(payment.refundedAmount) : 0;
                                                                     const totalRefunded  = pendingRefund + transferredRefund + cardRefund + legacyRefund;
-                                                                    const effectiveReleased = effectiveStatus === "refunded" ? 0 : grossReleased;
+                                                                    const effectiveReleased = effectiveStatus === PAYMENT_STATUS.REFUNDED ? 0 : grossReleased;
                                                                     const remaining      = Math.max(0, parseFloat((total - effectiveReleased - totalRefunded).toFixed(2)));
 
                                                                     return (
@@ -802,7 +802,7 @@ export default function CustomerPaymentsPage() {
                     </div>
 
                     {/* Escrow info note */}
-                    {payments?.some(p => ["escrowed", "partially_released"].includes(p.status)) && (
+                    {payments?.some(p => ESCROW_STATUSES.includes(p.status)) && (
                         <div className="flex items-start gap-3 bg-blue-50  border border-blue-200  rounded-xl p-4">
                             <MdInfo className="text-blue-500 text-lg shrink-0 mt-0.5" />
                             <p className="text-xs text-blue-700  leading-relaxed">
