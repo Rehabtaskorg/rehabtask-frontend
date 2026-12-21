@@ -20,7 +20,8 @@ import {
     useAdminApproveCancellation,
     useAdminRejectCancellation,
 } from "@/hooks/useAdmin";
-import { BOOKING_STATUS, formatTherapistDisplayName } from "@/lib/constants";
+import { BOOKING_STATUS, PAYMENT_STATUS, formatTherapistDisplayName } from "@/lib/constants";
+import { computePaymentView } from "@/lib/paymentView";
 import { TherapistDisplayName } from "@/components/ui/TherapistDisplayName";
 import { MdWarning } from "react-icons/md";
 
@@ -127,7 +128,8 @@ function PaymentSidePanel({ payment, onClose }) {
     const approveCancellationMutation = useAdminApproveCancellation();
     const rejectCancellationMutation = useAdminRejectCancellation();
 
-    const maxPayout = payment ? parseFloat(payment.therapistPayout ?? 0) : 0;
+    const pay = payment ? computePaymentView({ ...payment.booking, payment }) : null;
+    const maxPayout = pay?.maxReleasable ?? 0;
 
     useEffect(() => {
         // eslint-disable-next-line react-hooks/set-state-in-effect
@@ -140,24 +142,15 @@ function PaymentSidePanel({ payment, onClose }) {
 
     if (!payment) return null;
 
-    const bookingStatus = payment.booking?.status;
-    const isBookingFinalized = ["finalized", "cancelled"].includes(bookingStatus);
-    const effectiveStatus = (isBookingFinalized && payment.status === "escrowed") ? "refunded" : payment.status;
+    const isBookingFinalized = pay.isFinalized;
+    const effectiveStatus = pay.effectiveStatus;
+    const isReleasable = pay.isReleasable;
+    const isPartiallyReleased = pay.isPartiallyReleased;
+    const isRefundable = pay.isRefundable;
 
-    const isReleasable = effectiveStatus === "escrowed" && !isBookingFinalized;
-    const isPartiallyReleased = payment.status === "partially_released";
-    const isRefundable = ["escrowed", "intent_created"].includes(payment.status) && !isBookingFinalized;
-
-    const sessions = payment.booking?.sessions || [];
-    const missedOrCancelled = sessions.filter(s => ["missed", "cancelled", "attempted"].includes(s.status)).length;
-    const totalSessions = sessions.length || 1;
-    const deliverable = Math.max(0, totalSessions - missedOrCancelled);
-    const adjustedMaxPayout = totalSessions > 1 && missedOrCancelled > 0
-        ? parseFloat(((maxPayout / totalSessions) * deliverable).toFixed(2))
-        : maxPayout;
-
-    const alreadyReleased = parseFloat(payment.releasedAmount ?? 0);
-    const remainderAmount = isPartiallyReleased ? parseFloat((adjustedMaxPayout - alreadyReleased).toFixed(2)) : 0;
+    const adjustedMaxPayout = pay.maxReleasable;
+    const alreadyReleased = pay.released;
+    const remainderAmount = pay.remainderToRelease;
 
     const parsedReleaseAmount = parseFloat(releaseAmount);
     const releaseAmountValid =
@@ -242,7 +235,7 @@ function PaymentSidePanel({ payment, onClose }) {
                         <div className="flex justify-between">
                             <span className="text-text-muted">Therapist Payout</span>
                             <span className="text-text-main  font-medium">
-                                {fmt$(isBookingFinalized && payment.status === "escrowed" ? 0 : adjustedMaxPayout)}
+                                {fmt$(effectiveStatus === PAYMENT_STATUS.REFUNDED ? 0 : adjustedMaxPayout)}
                             </span>
                         </div>
                         {payment.stripePaymentIntentId && (
@@ -456,7 +449,8 @@ function PaymentSidePanel({ payment, onClose }) {
                             <div className="bg-orange-50  border border-orange-200  rounded-lg p-3">
                                 <p className="text-xs font-medium text-orange-800 ">
                                     Partially released: {fmt$(alreadyReleased)} of {fmt$(adjustedMaxPayout)}
-                                    {missedOrCancelled > 0 && ` (${missedOrCancelled} missed/cancelled excluded)`}
+                                    {pay.visits.missedOrCancelled > 0 &&
+                                        ` (${pay.visits.missedOrCancelled} missed/cancelled excluded)`}
                                 </p>
                                 <p className="text-xs text-orange-600  mt-0.5">
                                     Remaining: {fmt$(remainderAmount)}
