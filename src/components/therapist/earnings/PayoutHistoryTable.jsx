@@ -4,28 +4,30 @@ import { useState, useMemo } from "react";
 import { useRouter } from "next/navigation";
 import { MdChevronLeft, MdChevronRight, MdAccountBalanceWallet } from "react-icons/md";
 import { formatCurrency } from "@/utils/messages";
+import { PAYMENT_STATUS } from "@/lib/constants";
+import { computePaymentView } from "@/lib/paymentView";
 
 const ITEMS_PER_PAGE = 10;
 
 const FILTER_TABS = [
     { key: "all", label: "All" },
-    { key: "released", label: "Paid Out", dotColor: "bg-emerald-500" },
-    { key: "escrowed", label: "In Escrow", dotColor: "bg-amber-500" },
-    { key: "partially_released", label: "Partially Paid", dotColor: "bg-orange-500" },
+    { key: PAYMENT_STATUS.RELEASED, label: "Paid Out", dotColor: "bg-emerald-500" },
+    { key: PAYMENT_STATUS.ESCROWED, label: "In Escrow", dotColor: "bg-amber-500" },
+    { key: PAYMENT_STATUS.PARTIALLY_RELEASED, label: "Partially Paid", dotColor: "bg-orange-500" },
 ];
 
 const STATUS_STYLES = {
-    released: "bg-emerald-100  text-emerald-700 ",
-    escrowed: "bg-amber-100  text-amber-700 ",
-    partially_released: "bg-orange-100  text-orange-700 ",
-    refunded: "bg-slate-100  text-slate-600 ",
+    [PAYMENT_STATUS.RELEASED]: "bg-emerald-100  text-emerald-700 ",
+    [PAYMENT_STATUS.ESCROWED]: "bg-amber-100  text-amber-700 ",
+    [PAYMENT_STATUS.PARTIALLY_RELEASED]: "bg-orange-100  text-orange-700 ",
+    [PAYMENT_STATUS.REFUNDED]: "bg-slate-100  text-slate-600 ",
 };
 
 const STATUS_TEXT = {
-    released: "Paid Out",
-    escrowed: "In Escrow",
-    partially_released: "Partially Paid",
-    refunded: "Refunded",
+    [PAYMENT_STATUS.RELEASED]: "Paid Out",
+    [PAYMENT_STATUS.ESCROWED]: "In Escrow",
+    [PAYMENT_STATUS.PARTIALLY_RELEASED]: "Partially Paid",
+    [PAYMENT_STATUS.REFUNDED]: "Refunded",
 };
 
 function formatDate(dateStr) {
@@ -33,71 +35,22 @@ function formatDate(dateStr) {
     return new Date(dateStr).toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" });
 }
 
-/**
- * Compute adjusted payout figures accounting for missed/cancelled sessions.
- *
- * Missed and cancelled sessions have already been refunded to the customer
- * (per-session), so they can never contribute to the therapist's earnings.
- * The UI should reflect the adjusted ceiling, not the original booking total.
- */
-function computePayoutFigures(payment) {
-    const sessions = payment.booking?.sessions || [];
-    const totalSessionCount = sessions.length || 1;
-    const totalAmount = parseFloat(payment.amount);
-    const fullFee = parseFloat(payment.platformFee);
-    const fullPayout = parseFloat(payment.therapistPayout);
-
-    const confirmedCount = sessions.filter(s => s.status === "confirmed_by_customer").length;
-    const missedOrCancelledCount = sessions.filter(s => s.status === "missed" || s.status === "cancelled").length;
-    // Attempted sessions earn the therapist a partial fee (attemptedRateCharged)
-    // instead of the full per-session rate. We treat them as "delivered at a discount."
-    const attemptedSessions = sessions.filter(s => s.status === "attempted");
-    const attemptedCount = attemptedSessions.length;
-    const attemptedRevenue = attemptedSessions.reduce(
-        (sum, s) => sum + (s.attemptedRateCharged != null ? parseFloat(s.attemptedRateCharged) : 0),
-        0
-    );
-    const deliverableCount = Math.max(0, totalSessionCount - missedOrCancelledCount);
-    // Discount accumulator (gross dollars lost vs. an all-confirmed booking)
-    const perSessionValue = totalSessionCount > 0 ? totalAmount / totalSessionCount : 0;
-    const lossFromMissedCancelled = missedOrCancelledCount * perSessionValue;
-    const lossFromAttempted = Math.max(0, attemptedCount * perSessionValue - attemptedRevenue);
-    const totalDiscount = parseFloat((lossFromMissedCancelled + lossFromAttempted).toFixed(2));
-    const hasReducedScope = totalDiscount > 0 && totalSessionCount > 1;
-
-    // Adjusted totals subtract the discount, with commission held at the same ratio
-    // so the therapist's net split stays consistent with the original escrow math.
-    const adjustedTotalAmount = hasReducedScope
-        ? parseFloat((totalAmount - totalDiscount).toFixed(2))
-        : totalAmount;
-    const feeRatio = totalAmount > 0 ? fullFee / totalAmount : 0;
-    const adjustedFee = hasReducedScope
-        ? parseFloat((adjustedTotalAmount * feeRatio).toFixed(2))
-        : fullFee;
-    const adjustedPayout = hasReducedScope
-        ? parseFloat((adjustedTotalAmount - adjustedFee).toFixed(2))
-        : fullPayout;
-
-    const feePercent = adjustedTotalAmount > 0
-        ? Math.round((adjustedFee / adjustedTotalAmount) * 100)
-        : 0;
-
-    const bookingStatus = payment.booking?.status;
-    const isBookingFinalized = bookingStatus === "finalized" || bookingStatus === "cancelled";
-    const effectiveStatus = (isBookingFinalized && payment.status === "escrowed") ? "refunded" : payment.status;
-
+function payoutFigures(payment) {
+    const v = computePaymentView({ ...payment.booking, payment });
+    const fee = v.effectiveCommission ?? 0;
     return {
-        totalSessionCount,
-        confirmedCount,
-        missedOrCancelledCount,
-        attemptedCount,
-        deliverableCount,
-        hasReducedScope,
-        fee: adjustedFee,
-        feePercent,
-        totalPayout: isBookingFinalized && payment.status === "escrowed" ? 0 : adjustedPayout,
-        released: isBookingFinalized && payment.status === "escrowed" ? 0 : parseFloat(payment.releasedAmount ?? 0),
-        effectiveStatus,
+        perVisitRate: v.perVisitRate,
+        totalSessionCount: v.visits.total,
+        confirmedCount: v.visits.confirmed,
+        missedOrCancelledCount: v.visits.missedOrCancelled,
+        attemptedCount: v.visits.attempted,
+        deliverableCount: v.visits.deliverable,
+        hasReducedScope: v.hasReducedScope,
+        fee,
+        feePercent: v.effectiveSubtotal > 0 ? Math.round((fee / v.effectiveSubtotal) * 100) : 0,
+        totalPayout: v.effectivePayout ?? 0,
+        released: v.released,
+        effectiveStatus: v.effectiveStatus,
     };
 }
 
@@ -128,14 +81,9 @@ function StatusBadge({ status }) {
 }
 
 /** Session progress bar — shows confirmed / deliverable with a mini bar */
-function SessionProgress({ payment }) {
-    const sessions = payment.booking?.sessions;
-    if (!sessions || sessions.length <= 1) return null;
+function SessionProgress({ total, confirmed, deliverable }) {
+    if (total <= 1) return null;
 
-    const total = sessions.length;
-    const confirmed = sessions.filter(s => s.status === "confirmed_by_customer").length;
-    const missedOrCancelled = sessions.filter(s => s.status === "missed" || s.status === "cancelled").length;
-    const deliverable = Math.max(0, total - missedOrCancelled);
     const denominator = deliverable > 0 ? deliverable : total;
     const pct = denominator > 0 ? Math.round((confirmed / denominator) * 100) : 0;
 
@@ -244,9 +192,7 @@ export default function PayoutHistoryTable({ payments }) {
                             </thead>
                             <tbody className="divide-y divide-border-light ">
                                 {paginated.map((p) => {
-                                    const totalAmount = parseFloat(p.amount);
-                                    const perSessionRate = p.booking?.rate ? parseFloat(p.booking.rate) : totalAmount;
-                                    const figures = computePayoutFigures(p);
+                                    const figures = payoutFigures(p);
                                     const isMultiSession = figures.totalSessionCount > 1;
 
                                     return (
@@ -258,7 +204,7 @@ export default function PayoutHistoryTable({ payments }) {
                                             <td className="px-6 py-4"><CustomerCell payment={p} /></td>
                                             <td className="px-4 py-4">
                                                 <span className="text-sm text-text-main ">
-                                                    {formatCurrency(perSessionRate)}
+                                                    {formatCurrency(figures.perVisitRate)}
                                                 </span>
                                                 {isMultiSession && (
                                                     <span className="text-[10px] text-text-muted ">/visit</span>
@@ -278,7 +224,7 @@ export default function PayoutHistoryTable({ payments }) {
                                                                 ].filter(Boolean).join(" · ")}
                                                             </p>
                                                         )}
-                                                        <SessionProgress payment={p} />
+                                                        <SessionProgress total={figures.totalSessionCount} confirmed={figures.confirmedCount} deliverable={figures.deliverableCount} />
                                                     </div>
                                                 ) : (
                                                     <span className="text-sm text-text-muted ">1</span>
@@ -287,9 +233,9 @@ export default function PayoutHistoryTable({ payments }) {
                                             <td className="px-4 py-4 text-sm text-red-500">-{formatCurrency(figures.fee)} ({figures.feePercent}%)</td>
                                             <td className="px-4 py-4">
                                                 <span className="text-sm font-bold text-emerald-600 ">
-                                                    {formatCurrency(figures.effectiveStatus === "escrowed" ? figures.totalPayout : figures.released)}
+                                                    {formatCurrency(figures.effectiveStatus === PAYMENT_STATUS.ESCROWED ? figures.totalPayout : figures.released)}
                                                 </span>
-                                                {figures.effectiveStatus === "partially_released" && (
+                                                {figures.effectiveStatus === PAYMENT_STATUS.PARTIALLY_RELEASED && (
                                                     <p className="text-[10px] text-text-muted  mt-0.5">
                                                         of {formatCurrency(figures.totalPayout)}
                                                     </p>
@@ -297,11 +243,11 @@ export default function PayoutHistoryTable({ payments }) {
                                             </td>
                                             <td className="px-4 py-4"><StatusBadge status={figures.effectiveStatus} /></td>
                                             <td className="px-6 py-4 text-sm text-text-muted ">
-                                                {figures.effectiveStatus === "released"
+                                                {figures.effectiveStatus === PAYMENT_STATUS.RELEASED
                                                     ? formatDate(p.releasedAt)
-                                                    : figures.effectiveStatus === "partially_released"
+                                                    : figures.effectiveStatus === PAYMENT_STATUS.PARTIALLY_RELEASED
                                                         ? <span className="text-orange-500 font-medium">In progress</span>
-                                                        : figures.effectiveStatus === "refunded"
+                                                        : figures.effectiveStatus === PAYMENT_STATUS.REFUNDED
                                                             ? <span className="text-slate-500">Refunded</span>
                                                             : <span className="italic text-text-muted ">Pending</span>
                                                 }
@@ -316,9 +262,7 @@ export default function PayoutHistoryTable({ payments }) {
                     {/* Mobile cards */}
                     <div className="lg:hidden divide-y divide-border-light ">
                         {paginated.map((p) => {
-                            const totalAmount = parseFloat(p.amount);
-                            const perSessionRate = p.booking?.rate ? parseFloat(p.booking.rate) : totalAmount;
-                            const figures = computePayoutFigures(p);
+                            const figures = payoutFigures(p);
                             const isMultiSession = figures.totalSessionCount > 1;
 
                             return (
@@ -335,7 +279,7 @@ export default function PayoutHistoryTable({ payments }) {
                                         <div>
                                             <p className="text-[10px] text-text-muted  uppercase font-bold">Rate</p>
                                             <p className="text-text-main ">
-                                                {formatCurrency(perSessionRate)}
+                                                {formatCurrency(figures.perVisitRate)}
                                                 {isMultiSession && <span className="text-[10px] text-text-muted">/visit</span>}
                                             </p>
                                         </div>
@@ -346,9 +290,9 @@ export default function PayoutHistoryTable({ payments }) {
                                         <div>
                                             <p className="text-[10px] text-text-muted  uppercase font-bold">Released</p>
                                             <p className="font-bold text-emerald-600 ">
-                                                {formatCurrency(figures.effectiveStatus === "escrowed" ? figures.totalPayout : figures.released)}
+                                                {formatCurrency(figures.effectiveStatus === PAYMENT_STATUS.ESCROWED ? figures.totalPayout : figures.released)}
                                             </p>
-                                            {figures.effectiveStatus === "partially_released" && (
+                                            {figures.effectiveStatus === PAYMENT_STATUS.PARTIALLY_RELEASED && (
                                                 <p className="text-[10px] text-text-muted mt-0.5">of {formatCurrency(figures.totalPayout)}</p>
                                             )}
                                         </div>
@@ -362,7 +306,7 @@ export default function PayoutHistoryTable({ payments }) {
                                                     figures.attemptedCount > 0 && `${figures.attemptedCount} attempted`,
                                                 ].filter(Boolean).join(" · ")})`}
                                             </p>
-                                            <SessionProgress payment={p} />
+                                            <SessionProgress total={figures.totalSessionCount} confirmed={figures.confirmedCount} deliverable={figures.deliverableCount} />
                                         </div>
                                     )}
                                 </div>
